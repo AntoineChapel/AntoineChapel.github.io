@@ -3,7 +3,7 @@
 <html lang="en">
 <head><meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Bayes_Ep3</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
+<title>Bayesian Methods, Episode 3: Quasi-Bayesian GMM</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
 <style type="text/css">
     pre { line-height: 125%; }
 td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
@@ -7807,13 +7807,14 @@ a.anchor-link {
 <nav class="ac-homebar" aria-label="Site navigation"><a class="ac-home" href="/">&larr; Home</a><a class="ac-name" href="/">Antoine Chapel</a><a class="ac-back" href="/codes.html">Back to Notes and Code</a></nav>
 <!-- /site-home-bar -->
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5a3591a1-77cd-42e1-83d0-a950102bdd6b">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Bayesian-Econometrics-for-Empirical-IO----A-journey">Bayesian Econometrics for Empirical IO -- A journey<a class="anchor-link" href="#Bayesian-Econometrics-for-Empirical-IO----A-journey">¶</a></h1><h2 id="Episode-3:-A-Berry-(1994)-style-Discrete-Choice-model">Episode 3: A Berry (1994)-style Discrete Choice model<a class="anchor-link" href="#Episode-3:-A-Berry-(1994)-style-Discrete-Choice-model">¶</a></h2>
+<h1>Bayesian Methods for Empirical IO</h1>
+<h2>Episode 3: Quasi-Bayesian GMM for a Berry (1994) model</h2>
 </div>
 </div>
 </div>
@@ -7829,65 +7830,38 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4251d5db-d37e-4be8-ad7b-0376971ade05">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>There are still (J) inside goods, sold by (J) one-product sellers, in each of (M) markets. Each buyer has unit demand and buys at most one good. Prices are endogenous: we simulate equilibrium prices and show how unaddressed endogeneity may lead to bias.</p>
-<p>Someone unfamiliar with the IO literature may wonder why we introduce several markets. The reason is that observing how firms compete across different markets gives rise to layers of variation that help identification. Feel free to modify this notebook and try it yourself: a simulation with a single market is usually too fragile to cleanly resolve the endogeneity problem that we discuss below.</p>
-<p>The following specification is adopted from Berry (1994). Note that there is still no modelling of random coefficients:
+<p>The focus of this series is on Bayesian techniques: priors, posteriors, and the samplers used to draw from them. Each episode reuses a model from the Empirical IO series, where the same model is estimated by maximum likelihood or instrumental variables. Here, we only recap what is needed to follow along.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="The-model-in-brief">The model in brief<a class="anchor-link" href="#The-model-in-brief">¶</a></h2><p>In each of $M = 50$ markets, $J = 15$ single-product firms sell differentiated goods. The utility of consumer $i$ for product $j$ in market $m$ is:
 \begin{align*}
-    u_{ijm} &amp;= x_{jm}'\theta - \alpha p_{jm} + \xi_{jm} + \varepsilon_{ijm}, \qquad \varepsilon_{ijm} \sim_{\text{iid}} \text{Gumbel}.
-\end{align*}</p>
-<p>Here $\xi_{jm}$ is the unobserved systematic quality of alternative $j$ in market $m$. The econometrician observes $x_{jm}$, $p_{jm}$, and market shares, but not $\xi_{jm}$. Firms, however, observe $\xi_{jm}$ when setting prices.</p>
-<p>The implied market shares are:
-\begin{align*}
-    s_{jm} &amp;= \frac{\exp(x_{jm}'\theta - \alpha p_{jm} + \xi_{jm})}{1+\sum_{k \in \mathcal{J}_m} \exp(x_{km}'\theta - \alpha p_{km} + \xi_{km})},\\
-    s_{0m} &amp;= \frac{1}{1+\sum_{k \in \mathcal{J}_m} \exp(x_{km}'\theta - \alpha p_{km} + \xi_{km})}.
-\end{align*}</p>
-<p>Therefore, taking the log ratio of product (j)'s share to the outside share gives the Berry inversion:
+    u_{ijm} &amp;= x_{jm}'\theta - \alpha p_{jm} + \xi_{jm} + \varepsilon_{ijm}, \qquad \varepsilon_{ijm} \sim_{\text{iid}} \text{Gumbel},
+\end{align*}
+where $\xi_{jm}$ is a product quality that firms observe but the econometrician does not. The Berry (1994) inversion turns market shares into a linear equation:
 \begin{align*}
     \log\left(\frac{s_{jm}}{s_{0m}}\right) &amp;= x_{jm}'\theta - \alpha p_{jm} + \xi_{jm}.
-\end{align*}</p>
-<p>This equation looks like a linear regression. The problem is that $p_{jm}$ is endogenous. Products with high unobserved quality $\xi_{jm}$ have higher demand, and firms respond by charging higher prices. Therefore:
-\begin{align*}
-    \operatorname{Cov}(p_{jm},\xi_{jm}) \neq 0.
-\end{align*}</p>
-<p>As a result, OLS gives a biased estimate of the price coefficient.</p>
-<p>We assume Bertrand competition. Each firm fixes a price optimally given the best response of all other firms. Firm (j)'s profit in market (m) is:
-\begin{align*}
-    \pi_{jm}(p_{jm};p_{-jm}) &amp;= (p_{jm} - mc_{jm}) \cdot s_{jm}(p_m).
-\end{align*}</p>
-<p>The first-order condition is:
-\begin{align*}
-    \frac{\partial}{\partial p_{jm}}\pi_{jm}(p_{jm};p_{-jm}) &amp;= s_{jm}(p_m) + (p_{jm} - mc_{jm})\frac{\partial}{\partial p_{jm}}s_{jm}(p_m) = 0.
-\end{align*}</p>
-<p>Under our logit assumption:
-\begin{align*}
-    \frac{\partial s_{jm}}{\partial p_{jm}} &amp;= -\alpha s_{jm}(1-s_{jm}).
-\end{align*}</p>
-<p>So the Bertrand first-order condition can be written as:
-\begin{align*}
-    p_{jm} &amp;= mc_{jm} + \frac{1}{\alpha(1-s_{jm}(p_{jm}))}.
-\end{align*}</p>
-<p>Note the fixed-point nature of the equation above: the price of product (j) depends on its market share, but its market share depends on the full vector of prices. We solve this fixed point numerically in each market.</p>
-<p>We model marginal cost linearly:
-\begin{align*}
-    mc_{jm} &amp;= \gamma_0 + \gamma_w w_{jm} + x_{jm}'\gamma + \omega_{jm}.
-\end{align*}</p>
-<p>Here $w_{jm}$ is an observed cost shifter. It affects marginal cost and therefore equilibrium prices, but it does not enter consumer utility directly. The term $\omega_{jm}$ is an unobserved cost shock.</p>
-<p>This structure gives us the IV logic. A valid instrument must shift equilibrium prices, but must be excluded from demand:
-\begin{align*}
-    \operatorname{Cov}(Z_{jm},p_{jm}) &amp;\neq 0,\\
-    \operatorname{Cov}(Z_{jm},\xi_{jm}) &amp;= 0.
-\end{align*}</p>
-<p>In the simulation, true marginal cost (mc_{jm}) is available to us because we generated the data. We first use it as an oracle instrument to illustrate the IV logic as clearly as possible. In real data, marginal costs are usually not observed. The realistic analogue is to use observed cost shifters such as (w_{jm}), or BLP-style instruments based on rival product characteristics.</p>
+\end{align*}
+Firms set prices in a Bertrand equilibrium, so products with high $\xi_{jm}$ carry high prices, and OLS is biased. Valid instruments shift prices but are excluded from demand: here, an observed cost shifter $w_{jm}$ and BLP instruments (sums of rival products' characteristics).</p>
+<p>The simulation and the OLS/IV estimates are covered in <a href="/EmpiricalIO/IO_Ep3.html">Empirical IO, Episode 3</a>. The simulation code is collapsed below.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=88d5ffa7-d9c2-4c51-ad22-cbf586cae432">
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=88d5ffa7-d9c2-4c51-ad22-cbf586cae432">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7917,6 +7891,8 @@ a.anchor-link {
 </div>
 </div>
 </div>
+<details class="ac-setup" style="margin:12px 0 18px;border:1px solid #d9e0e4;border-radius:6px;padding:6px 10px">
+<summary style="cursor:pointer;font-weight:600;padding:4px 0">Data simulation and instruments (click to expand)</summary>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4a1a9c53-e9e4-4105-acdd-77e5345ec982">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -8324,71 +8300,6 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8ef5b193-af7d-4a0b-a688-709f54031f00">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Warm-up:-Frequentist-approach">Warm-up: Frequentist approach<a class="anchor-link" href="#Warm-up:-Frequentist-approach">¶</a></h2><p>The model above is specified so that it can be estimated with linear models. $v_j$ is an alternative fixed effect, and we treat $\log\left(\frac{s_j}{s_0}\right)$ and prices as data. As is now usual, we do a frequentist warmup, before introducing Bayesian methods. First, we show that OLS yields biased estimates.</p>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=fd06c54f-8fc2-429b-ae22-b8b5f6476fb9">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">ols_model</span> <span class="o">=</span> <span class="n">smf</span><span class="o">.</span><span class="n">ols</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">agg_data</span><span class="p">,</span> <span class="n">formula</span><span class="o">=</span><span class="s1">'logratio ~ 0 + prices + x1 + x2'</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">cov_type</span><span class="o">=</span><span class="s1">'HC1'</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">ols_model</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span> <span class="c1">#see that the coefficients are biased, which should not be a surprise given the price endogeneity</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>                                 OLS Regression Results                                
-=======================================================================================
-Dep. Variable:               logratio   R-squared (uncentered):                   0.257
-Model:                            OLS   Adj. R-squared (uncentered):              0.254
-Method:                 Least Squares   F-statistic:                              78.35
-Date:                Mon, 18 May 2026   Prob (F-statistic):                    4.51e-44
-Time:                        11:29:53   Log-Likelihood:                         -1352.1
-No. Observations:                 750   AIC:                                      2710.
-Df Residuals:                     747   BIC:                                      2724.
-Df Model:                           3                                                  
-Covariance Type:                  HC1                                                  
-==============================================================================
-                 coef    std err          z      P&gt;|z|      [0.025      0.975]
-------------------------------------------------------------------------------
-prices        -0.4120      0.067     -6.113      0.000      -0.544      -0.280
-x1             0.1998      0.184      1.084      0.278      -0.162       0.561
-x2            -0.0469      0.189     -0.249      0.804      -0.417       0.323
-==============================================================================
-Omnibus:                        1.894   Durbin-Watson:                   2.008
-Prob(Omnibus):                  0.388   Jarque-Bera (JB):                1.959
-Skew:                          -0.118   Prob(JB):                        0.375
-Kurtosis:                       2.916   Cond. No.                         8.74
-==============================================================================
-
-Notes:
-[1] R² is computed without centering (uncentered) since the model does not contain a constant.
-[2] Standard Errors are heteroscedasticity robust (HC1)
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c76e4c22-64ad-4cdf-9525-5f7a51cb98ba">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -8558,407 +8469,7 @@ Notes:
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0fd06ef2-d3e4-4778-a951-6366731658f4">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>First: see a first-best IV. If we could observe the true marginal cost, it would be an ideal instrument, theoretically grounded in the FOC of the firm's profit maximization problem.</p>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a9c768a7-de09-4bad-90bf-9b2d0dcd33e9">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">iv_mc_model</span> <span class="o">=</span> <span class="n">IV2SLS</span><span class="o">.</span><span class="n">from_formula</span><span class="p">(</span>
-    <span class="s2">"logratio ~ 0 + x1 + x2 + [prices ~ mc_true]"</span><span class="p">,</span>
-    <span class="n">data</span><span class="o">=</span><span class="n">agg_data</span><span class="p">,</span>
-<span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">cov_type</span><span class="o">=</span><span class="s2">"robust"</span><span class="p">)</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="n">iv_mc_model</span><span class="o">.</span><span class="n">summary</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>                          IV-2SLS Estimation Summary                          
-==============================================================================
-Dep. Variable:               logratio   R-squared:                      0.2376
-Estimator:                    IV-2SLS   Adj. R-squared:                 0.2345
-No. Observations:                 750   F-statistic:                    301.89
-Date:                Mon, May 18 2026   P-value (F-stat)                0.0000
-Time:                        11:29:53   Distribution:                  chi2(3)
-Cov. Estimator:                robust                                         
-                                                                              
-                             Parameter Estimates                              
-==============================================================================
-            Parameter  Std. Err.     T-stat    P-value    Lower CI    Upper CI
-------------------------------------------------------------------------------
-x1             0.7354     0.1941     3.7893     0.0002      0.3550      1.1158
-x2             0.5025     0.1941     2.5886     0.0096      0.1220      0.8829
-prices        -0.6888     0.0692    -9.9522     0.0000     -0.8244     -0.5531
-==============================================================================
-
-Endogenous: prices
-Instruments: mc_true
-Robust Covariance (Heteroskedastic)
-Debiased: False
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5a2a7872-53bd-4ef3-a22c-5a729cf46cdd">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>And indeed, the estimates are very close to the true value. But using the marginal cost as an instrument is not realistic: we do not observe it ! At best, we may have access to a cost-shifter like $w$.</p>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ae0d557f-6aa2-4ff3-80cc-ece99ed176fd">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">iv_w_model</span> <span class="o">=</span> <span class="n">IV2SLS</span><span class="o">.</span><span class="n">from_formula</span><span class="p">(</span>
-    <span class="s2">"logratio ~ 0 + x1 + x2 + [prices ~ demand_instruments0]"</span><span class="p">,</span>
-    <span class="n">data</span><span class="o">=</span><span class="n">agg_data</span><span class="p">,</span>
-<span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">cov_type</span><span class="o">=</span><span class="s2">"robust"</span><span class="p">)</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="n">iv_w_model</span><span class="o">.</span><span class="n">summary</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>                          IV-2SLS Estimation Summary                          
-==============================================================================
-Dep. Variable:               logratio   R-squared:                      0.2423
-Estimator:                    IV-2SLS   Adj. R-squared:                 0.2393
-No. Observations:                 750   F-statistic:                    254.15
-Date:                Mon, May 18 2026   P-value (F-stat)                0.0000
-Time:                        11:29:53   Distribution:                  chi2(3)
-Cov. Estimator:                robust                                         
-                                                                              
-                             Parameter Estimates                              
-==============================================================================
-            Parameter  Std. Err.     T-stat    P-value    Lower CI    Upper CI
-------------------------------------------------------------------------------
-x1             0.6647     0.2440     2.7241     0.0064      0.1865      1.1430
-x2             0.4299     0.2352     1.8278     0.0676     -0.0311      0.8910
-prices        -0.6522     0.0995    -6.5554     0.0000     -0.8472     -0.4572
-==============================================================================
-
-Endogenous: prices
-Instruments: demand_instruments0
-Robust Covariance (Heteroskedastic)
-Debiased: False
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9bbdc48e-4708-4a96-9d50-3b7690e59c03">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>We get something very close. If we try our BLP instruments:</p>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=299d63a1-d085-492e-ad3d-08f0a12d877b">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">iv_blp_model</span> <span class="o">=</span> <span class="n">IV2SLS</span><span class="o">.</span><span class="n">from_formula</span><span class="p">(</span>
-    <span class="s2">"logratio ~ 0 + x1 + x2 + [prices ~ demand_instruments1 + demand_instruments2]"</span><span class="p">,</span>
-    <span class="n">data</span><span class="o">=</span><span class="n">agg_data</span><span class="p">,</span>
-<span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">cov_type</span><span class="o">=</span><span class="s2">"robust"</span><span class="p">)</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="n">iv_blp_model</span><span class="o">.</span><span class="n">summary</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>                          IV-2SLS Estimation Summary                          
-==============================================================================
-Dep. Variable:               logratio   R-squared:                      0.2394
-Estimator:                    IV-2SLS   Adj. R-squared:                 0.2363
-No. Observations:                 750   F-statistic:                    309.42
-Date:                Mon, May 18 2026   P-value (F-stat)                0.0000
-Time:                        11:29:53   Distribution:                  chi2(3)
-Cov. Estimator:                robust                                         
-                                                                              
-                             Parameter Estimates                              
-==============================================================================
-            Parameter  Std. Err.     T-stat    P-value    Lower CI    Upper CI
-------------------------------------------------------------------------------
-x1             0.7101     0.1938     3.6639     0.0002      0.3303      1.0900
-x2             0.4765     0.1983     2.4026     0.0163      0.0878      0.8652
-prices        -0.6757     0.0697    -9.6967     0.0000     -0.8123     -0.5391
-==============================================================================
-
-Endogenous: prices
-Instruments: demand_instruments1, demand_instruments2
-Robust Covariance (Heteroskedastic)
-Debiased: False
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6b9715ad-3961-42d0-bca8-b397ca5c65e8">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Also very close. Finally, with all instruments:</p>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5a50d9cf-8ac8-444e-bb56-fa1759a66e2c">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">iv_all_model</span> <span class="o">=</span> <span class="n">IV2SLS</span><span class="o">.</span><span class="n">from_formula</span><span class="p">(</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    logratio ~ 0 + x1 + x2</span>
-<span class="sd">    + [prices ~ demand_instruments0 + demand_instruments1 + demand_instruments2]</span>
-<span class="sd">    """</span><span class="p">,</span>
-    <span class="n">data</span><span class="o">=</span><span class="n">agg_data</span><span class="p">,</span>
-<span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">cov_type</span><span class="o">=</span><span class="s2">"robust"</span><span class="p">)</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="n">iv_all_model</span><span class="o">.</span><span class="n">summary</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>                          IV-2SLS Estimation Summary                          
-==============================================================================
-Dep. Variable:               logratio   R-squared:                      0.2398
-Estimator:                    IV-2SLS   Adj. R-squared:                 0.2367
-No. Observations:                 750   F-statistic:                    310.86
-Date:                Mon, May 18 2026   P-value (F-stat)                0.0000
-Time:                        11:29:53   Distribution:                  chi2(3)
-Cov. Estimator:                robust                                         
-                                                                              
-                             Parameter Estimates                              
-==============================================================================
-            Parameter  Std. Err.     T-stat    P-value    Lower CI    Upper CI
-------------------------------------------------------------------------------
-x1             0.7039     0.1932     3.6433     0.0003      0.3252      1.0826
-x2             0.4701     0.1953     2.4070     0.0161      0.0873      0.8529
-prices        -0.6725     0.0684    -9.8260     0.0000     -0.8066     -0.5383
-==============================================================================
-
-Endogenous: prices
-Instruments: demand_instruments0, demand_instruments1, demand_instruments2
-Robust Covariance (Heteroskedastic)
-Debiased: False
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=72bb7362-1960-4ced-aa8f-9deadf8d5912">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Note that we can also use a dedicated package, pyBLP, for this.
-<a href="https://jeffgortmaker.com/files/Best_Practices_for_Differentiated_Products_Demand_Estimation_with_PyBLP.pdf">https://jeffgortmaker.com/files/Best_Practices_for_Differentiated_Products_Demand_Estimation_with_PyBLP.pdf</a></p>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=9b04d016-dda0-4ea0-845a-8ff1cb9ef945">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">formulation</span> <span class="o">=</span> <span class="n">pyblp</span><span class="o">.</span><span class="n">Formulation</span><span class="p">(</span><span class="s2">"0 + prices + x1 + x2"</span><span class="p">)</span>
-
-<span class="n">problem</span> <span class="o">=</span> <span class="n">pyblp</span><span class="o">.</span><span class="n">Problem</span><span class="p">(</span>
-    <span class="n">product_formulations</span><span class="o">=</span><span class="n">formulation</span><span class="p">,</span>
-    <span class="n">product_data</span><span class="o">=</span><span class="n">agg_data</span><span class="p">,</span>
-<span class="p">)</span>
-
-<span class="n">results</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">solve</span><span class="p">()</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">extract_beta</span><span class="p">(</span><span class="n">results</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
-        <span class="n">results</span><span class="o">.</span><span class="n">beta</span><span class="o">.</span><span class="n">flatten</span><span class="p">(),</span>
-        <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"prices"</span><span class="p">,</span> <span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">],</span>
-    <span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8da52572-a11d-4ee8-87ca-0efc2859940f">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1">## Final comparison of the frequentist estimates:</span>
-
-<span class="n">truth</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span>
-    <span class="s2">"prices"</span><span class="p">:</span> <span class="o">-</span><span class="nb">float</span><span class="p">(</span><span class="n">alpha_true</span><span class="p">),</span>
-    <span class="s2">"x1"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">theta_true</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
-    <span class="s2">"x2"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">theta_true</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span>
-<span class="p">})</span>
-
-<span class="n">comparison</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-    <span class="s2">"True"</span><span class="p">:</span> <span class="n">truth</span><span class="p">,</span>
-    <span class="s2">"OLS"</span><span class="p">:</span> <span class="n">ols_model</span><span class="o">.</span><span class="n">params</span><span class="p">[[</span><span class="s2">"prices"</span><span class="p">,</span> <span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">]],</span>
-    <span class="s2">"IV: oracle mc"</span><span class="p">:</span> <span class="n">iv_mc_model</span><span class="o">.</span><span class="n">params</span><span class="p">[[</span><span class="s2">"prices"</span><span class="p">,</span> <span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">]],</span>
-    <span class="s2">"IV: w"</span><span class="p">:</span> <span class="n">iv_w_model</span><span class="o">.</span><span class="n">params</span><span class="p">[[</span><span class="s2">"prices"</span><span class="p">,</span> <span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">]],</span>
-    <span class="s2">"IV: BLP"</span><span class="p">:</span> <span class="n">iv_blp_model</span><span class="o">.</span><span class="n">params</span><span class="p">[[</span><span class="s2">"prices"</span><span class="p">,</span> <span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">]],</span>
-    <span class="s2">"IV: all"</span><span class="p">:</span> <span class="n">iv_all_model</span><span class="o">.</span><span class="n">params</span><span class="p">[[</span><span class="s2">"prices"</span><span class="p">,</span> <span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">]],</span>
-    <span class="s2">"PyBLP"</span><span class="p">:</span> <span class="n">extract_beta</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
-<span class="p">})</span>
-
-<span class="n">display</span><span class="p">(</span><span class="n">comparison</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
-<div>
-<style scoped="">
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-<thead>
-<tr style="text-align: right;">
-<th></th>
-<th>True</th>
-<th>OLS</th>
-<th>IV: oracle mc</th>
-<th>IV: w</th>
-<th>IV: BLP</th>
-<th>IV: all</th>
-<th>PyBLP</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<th>prices</th>
-<td>-0.7</td>
-<td>-0.411961</td>
-<td>-0.688755</td>
-<td>-0.652227</td>
-<td>-0.675682</td>
-<td>-0.672459</td>
-<td>-0.672286</td>
-</tr>
-<tr>
-<th>x1</th>
-<td>0.8</td>
-<td>0.199829</td>
-<td>0.735427</td>
-<td>0.664745</td>
-<td>0.710131</td>
-<td>0.703894</td>
-<td>0.707738</td>
-</tr>
-<tr>
-<th>x2</th>
-<td>0.6</td>
-<td>-0.046943</td>
-<td>0.502450</td>
-<td>0.429948</td>
-<td>0.476503</td>
-<td>0.470106</td>
-<td>0.464750</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
+</details>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=96109102-918b-4a61-bc05-f4cc7292b981">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -9240,43 +8751,18 @@ mean acceptance rate: 0.9076951
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=185d8e6b-185b-4e9c-bb48-91297ba199e6">
+</div><div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [25]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">param_names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"prices"</span><span class="p">,</span> <span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">]</span>
-
-<span class="n">truth</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span>
-    <span class="s2">"prices"</span><span class="p">:</span> <span class="o">-</span><span class="nb">float</span><span class="p">(</span><span class="n">alpha_true</span><span class="p">),</span>
-    <span class="s2">"x1"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">theta_true</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
-    <span class="s2">"x2"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">theta_true</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span>
-<span class="p">})</span>
-
-<span class="c1"># Bayesian GMM posterior summaries</span>
-<span class="n">bayes_mean</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">beta_samples</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)),</span> <span class="n">index</span><span class="o">=</span><span class="n">param_names</span><span class="p">)</span>
-
-<span class="n">comparison</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-    <span class="s2">"True"</span><span class="p">:</span> <span class="n">truth</span><span class="p">,</span>
-    <span class="s2">"OLS"</span><span class="p">:</span> <span class="n">ols_model</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="n">param_names</span><span class="p">],</span>
-    <span class="s2">"IV: MC shifter"</span><span class="p">:</span> <span class="n">iv_w_model</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="n">param_names</span><span class="p">],</span>
-    <span class="s2">"IV: BLP"</span><span class="p">:</span> <span class="n">iv_blp_model</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="n">param_names</span><span class="p">],</span>
-    <span class="s2">"IV: all"</span><span class="p">:</span> <span class="n">iv_all_model</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="n">param_names</span><span class="p">],</span>
-    <span class="s2">"PyBLP"</span><span class="p">:</span> <span class="n">extract_beta</span><span class="p">(</span><span class="n">results</span><span class="p">)[</span><span class="n">param_names</span><span class="p">],</span>
-    <span class="s2">"Quasi-Bayes GMM"</span><span class="p">:</span> <span class="n">bayes_mean</span><span class="p">,</span>
-<span class="p">})</span>
-
-<span class="n">comparison</span> <span class="o">=</span> <span class="n">comparison</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
-
-<span class="n">display</span><span class="p">(</span><span class="n">comparison</span><span class="p">)</span>
-</pre></div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Comparison">Comparison with the frequentist estimates<a class="anchor-link" href="#Comparison">¶</a></h2><p>The OLS, IV and PyBLP columns are computed in <a href="/EmpiricalIO/IO_Ep3.html">Empirical IO, Episode 3</a>, on the same simulated data.</p>
 </div>
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=185d8e6b-185b-4e9c-bb48-91297ba199e6">
 <div class="jp-Cell-outputWrapper">
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>

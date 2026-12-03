@@ -3,7 +3,7 @@
 <html lang="en">
 <head><meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Bayes_Ep2</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
+<title>Bayesian Methods, Episode 2: Multinomial Discrete Choice</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
 <style type="text/css">
     pre { line-height: 125%; }
 td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
@@ -7807,13 +7807,14 @@ a.anchor-link {
 <nav class="ac-homebar" aria-label="Site navigation"><a class="ac-home" href="/">&larr; Home</a><a class="ac-name" href="/">Antoine Chapel</a><a class="ac-back" href="/codes.html">Back to Notes and Code</a></nav>
 <!-- /site-home-bar -->
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7df4157c-c51e-4cb5-8927-977fe2e66e0e">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Bayesian-Econometrics-for-Empirical-IO----A-Journey">Bayesian Econometrics for Empirical IO -- A Journey<a class="anchor-link" href="#Bayesian-Econometrics-for-Empirical-IO----A-Journey">¶</a></h1><h2 id="Episode-2:-Multinomial-Discrete-Choice">Episode 2: Multinomial Discrete Choice<a class="anchor-link" href="#Episode-2:-Multinomial-Discrete-Choice">¶</a></h2>
+<h1>Bayesian Methods for Empirical IO</h1>
+<h2>Episode 2: Multinomial Discrete Choice</h2>
 </div>
 </div>
 </div>
@@ -7824,7 +7825,18 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>In this episode, I will apply the frequentist and Bayesian approaches to a very basic discrete choice problem. No prices, no endogeneity, no random coefficients. Instead, we explore one of the benefits that come with the Bayesian approach: a lighter distributional assumption on the distribution of the unobserved taste shocks.</p>
+<p>In this episode, I will apply the Bayesian approach to a very basic discrete choice problem. No prices, no endogeneity, no random coefficients. Instead, we explore one of the benefits that come with the Bayesian approach: a lighter distributional assumption on the distribution of the unobserved taste shocks.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The focus of this series is on Bayesian techniques: priors, posteriors, and the samplers used to draw from them. Each episode reuses a model from the Empirical IO series, where the same model is estimated by maximum likelihood or instrumental variables. Here, we only recap what is needed to follow along.</p>
 </div>
 </div>
 </div>
@@ -7844,26 +7856,22 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=41499f4e-bc68-4d52-8608-a0a5e441c526">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="The-Frequentist-Approach:-Maximum-Likelihood-Estimation">The Frequentist Approach: Maximum Likelihood Estimation<a class="anchor-link" href="#The-Frequentist-Approach:-Maximum-Likelihood-Estimation">¶</a></h3><p>The approach typically followed consists in:</p>
-<ul>
-<li>Making an assumption on the distribution of the unobserved component $\varepsilon_{ij}$</li>
-<li>Write the likelihood function, and maximize it to recover the vector of systematic utilities $\widehat{v}$</li>
-</ul>
-<p>Assumptions are generally:</p>
-<ul>
-<li>Logit: $\varepsilon_{ij} \sim_{\text{iid}} \text{Gumbel}$</li>
-<li>Probit: $\varepsilon_{ij} \sim_{\text{iid}} \mathcal{N}(0, 1)$</li>
-</ul>
+<p>Assuming iid Gumbel (logit) shocks and normalizing the outside option to $v_0 = 0$, the probability that individual $i$ chooses $j$ is:
+\begin{align*}
+    s_j &amp;= \frac{\exp(v_j)}{1 + \sum_{k=1}^J \exp(v_k)}
+\end{align*}
+so the log-likelihood of the observed choices $d$ is $\mathcal{L}(v; d) = \sum_{i=1}^N \log s_{d_i}(v)$. The maximum likelihood estimation of this model is in <a href="/EmpiricalIO/IO_Ep2.html">Empirical IO, Episode 2</a>; here we only need the likelihood, which enters the posterior.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=b7c23fe2-78b0-48ab-994c-3e545b47b17d">
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=b7c23fe2-78b0-48ab-994c-3e545b47b17d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7921,25 +7929,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b213625f-dc9b-410e-bc98-4f85825ffd0c">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Under the logit shocks, a well-known result allows us to write the probability that any individual $i$ chooses alternative $j$ in closed form:
-\begin{align*}
-    \text{Pr}(i \text{ chooses } j) \equiv s_j &amp;= \frac{\exp(v_j)}{1 + \sum_{k=1}^J \exp(v_k)}
-\end{align*}</p>
-<p>Where we have normalized the utility of the outside option to $0$: $v_0 = 0$. In fact, $s_j$ represents economically the <strong>market share</strong> of alternative $j$. This allows us to write the likelihood function. Write $d_i$ for the recorded choice of agent $i$. The MLE solves:
-\begin{align*}
-    \max_v &amp;\frac{1}{N} \sum_{i=1}^N  \log\Big(\widehat{\text{Pr}}(i \text{ chooses } d_i \mid v)\Big)\\
-    &amp;\frac{1}{N} \sum_{i=1}^N  \log\Bigg(\frac{\exp(v_j)}{1 + \sum_{k=1}^J \exp(v_k)}\Bigg)
-\end{align*}</p>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=e8249c3d-7bd3-4a82-8213-cc2428946379">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=e8249c3d-7bd3-4a82-8213-cc2428946379">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7957,147 +7947,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=3bf4451a-85d4-47e1-be61-672e1377291c">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">optimize_adam</span><span class="p">(</span>
-    <span class="n">f</span><span class="p">,</span>
-    <span class="n">init_params</span><span class="p">,</span>
-    <span class="n">args</span><span class="o">=</span><span class="p">(),</span>
-    <span class="n">kwargs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-    <span class="n">learning_rate</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">,</span>
-    <span class="n">max_steps</span><span class="o">=</span><span class="mi">1_000</span><span class="p">,</span>
-    <span class="n">grad_tol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span>
-    <span class="n">return_history</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<span class="p">):</span>
-    <span class="k">if</span> <span class="n">kwargs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{}</span>
-
-    <span class="n">optimizer</span> <span class="o">=</span> <span class="n">optax</span><span class="o">.</span><span class="n">adam</span><span class="p">(</span><span class="n">learning_rate</span><span class="p">)</span>
-    <span class="n">opt_state</span> <span class="o">=</span> <span class="n">optimizer</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">init_params</span><span class="p">)</span>
-    <span class="n">params</span> <span class="o">=</span> <span class="n">init_params</span>
-    <span class="n">history</span> <span class="o">=</span> <span class="p">[]</span>
-
-    <span class="n">loss_and_grad_fn</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">value_and_grad</span><span class="p">(</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">f</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">))</span>
-    
-    <span class="nd">@jax</span><span class="o">.</span><span class="n">jit</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">update_step</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">opt_state</span><span class="p">):</span>
-        <span class="n">loss</span><span class="p">,</span> <span class="n">grads</span> <span class="o">=</span> <span class="n">loss_and_grad_fn</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
-        <span class="n">grad_norm</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">grads</span><span class="p">)</span>
-        <span class="n">updates</span><span class="p">,</span> <span class="n">new_opt_state</span> <span class="o">=</span> <span class="n">optimizer</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">grads</span><span class="p">,</span> <span class="n">opt_state</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
-        <span class="n">new_params</span> <span class="o">=</span> <span class="n">optax</span><span class="o">.</span><span class="n">apply_updates</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">updates</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">new_params</span><span class="p">,</span> <span class="n">new_opt_state</span><span class="p">,</span> <span class="n">loss</span><span class="p">,</span> <span class="n">grad_norm</span>
-
-    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_steps</span><span class="p">):</span>
-        <span class="n">params</span><span class="p">,</span> <span class="n">opt_state</span><span class="p">,</span> <span class="n">loss</span><span class="p">,</span> <span class="n">grad_norm</span> <span class="o">=</span> <span class="n">update_step</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">opt_state</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">return_history</span><span class="p">:</span>
-            <span class="n">history</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">loss</span><span class="p">,</span> <span class="n">grad_norm</span><span class="p">))</span>
-
-        <span class="k">if</span> <span class="n">grad_norm</span> <span class="o">&lt;=</span> <span class="n">grad_tol</span><span class="p">:</span>
-            <span class="k">break</span>
-
-    <span class="k">if</span> <span class="n">return_history</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">params</span><span class="p">,</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">history</span><span class="p">)</span>
-
-    <span class="k">return</span> <span class="n">params</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=79816578-f66b-48f3-94c0-b4dbb948d9c1">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">init_v</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">J</span><span class="p">)</span>
-
-<span class="n">v_hat</span><span class="p">,</span> <span class="n">history</span> <span class="o">=</span> <span class="n">optimize_adam</span><span class="p">(</span>
-    <span class="n">neg_log_likelihood_logit</span><span class="p">,</span>
-    <span class="n">init_v</span><span class="p">,</span>
-    <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">choice_logit_oh</span><span class="p">,),</span>
-    <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
-    <span class="n">max_steps</span><span class="o">=</span><span class="mi">10_000</span><span class="p">,</span>
-<span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'v MLE obtained by numerical optimization: </span><span class="si">{</span><span class="n">v_hat</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>v MLE obtained by numerical optimization: [0.962938  2.0065932 2.1694036 2.479695  1.4999783]
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c2637a65-177d-4575-a66d-4073aae08705">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Now we compute the standard errors, where $d$ below stands for choice data.
-\begin{align*}
-    \text{SE}(\widehat{\theta}) &amp;= \sqrt{\widehat{\text{Var}}(\widehat{v})}\\
-    &amp;= \sqrt{\Bigg(\frac{d^2}{dv dv'}\mathcal{L}(v; d)\Big |_{v = \widehat{v}}\Bigg)^{-1}}
-\end{align*}</p>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8c17521f-d525-482f-bae7-3918f9dc9487">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">H</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">hessian</span><span class="p">(</span>
-    <span class="k">lambda</span> <span class="n">theta</span><span class="p">:</span> <span class="n">neg_log_likelihood_logit</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">choice_logit_oh</span><span class="p">)</span>
-<span class="p">)(</span><span class="n">v_hat</span><span class="p">)</span>
-
-<span class="n">cov_hat</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">H</span><span class="p">)</span> <span class="o">/</span> <span class="n">N</span>
-<span class="n">se_hat</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">cov_hat</span><span class="p">))</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="s2">"SE(v_hat):"</span><span class="p">,</span> <span class="n">se_hat</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>SE(v_hat): [0.07075374 0.06410967 0.06353633 0.06266137 0.06656851]
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=35c77bbe-146d-4d6e-b79a-a25fd2563be6">
+</div><div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=35c77bbe-146d-4d6e-b79a-a25fd2563be6">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8355,7 +8205,28 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>We recover meaningful parameter distributions, with distributions that match almost exactly the frequentist estimates. Here the notion of a "True" v is a bit meaningless, since Bayesian estimation recovers the posterior distribution of v, not some true, fixed value of the parameter. But the mean and std of the posterior distributions match very closely the one reconstructed by the frequentist estimates.</p>
+<p>We recover meaningful parameter distributions, with distributions that match almost exactly the maximum likelihood estimates from <a href="/EmpiricalIO/IO_Ep2.html">Empirical IO, Episode 2</a>. Here the notion of a "True" v is a bit meaningless, since Bayesian estimation recovers the posterior distribution of v, not some true, fixed value of the parameter. But the mean and std of the posterior distributions match very closely the MLE point estimates and standard errors.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Numbers from the two notebooks, on the same simulated data:</p>
+<table>
+<thead><tr><th></th><th>True $v$</th><th>MLE</th><th>MLE s.e.</th><th>Posterior mean</th><th>Posterior s.d.</th></tr></thead>
+<tbody>
+<tr><td>$v_1$</td><td>1.0</td><td>0.963</td><td>0.071</td><td>0.964</td><td>0.071</td></tr>
+<tr><td>$v_2$</td><td>2.0</td><td>2.007</td><td>0.064</td><td>2.008</td><td>0.064</td></tr>
+<tr><td>$v_3$</td><td>2.2</td><td>2.169</td><td>0.064</td><td>2.170</td><td>0.063</td></tr>
+<tr><td>$v_4$</td><td>2.5</td><td>2.480</td><td>0.063</td><td>2.481</td><td>0.062</td></tr>
+<tr><td>$v_5$</td><td>1.5</td><td>1.500</td><td>0.067</td><td>1.501</td><td>0.066</td></tr>
+</tbody>
+</table>
 </div>
 </div>
 </div>

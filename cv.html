@@ -1,35 +1,62 @@
----
----
 <!doctype html>
 <html lang="en">
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="robots" content="noindex" />
-        <meta
-            http-equiv="refresh"
-            content="0; url={{ site.cv_url }}"
-        />
-        <link
-            rel="canonical"
-            href="{{ site.cv_url }}"
-        />
-        <title>CV | Antoine Chapel</title>
         <link rel="stylesheet" href="styles.css" />
+        <title>CV | Antoine Chapel</title>
     </head>
     <body>
+        <header class="site-header">
+            <nav class="site-nav" aria-label="Main navigation">
+                <a class="site-logo" href="index.html">Antoine Chapel</a>
+                <div class="nav-links">
+                    <a href="index.html">Home</a>
+                    <a href="research.html">Research</a>
+                    <a href="codes.html">Notes and Code</a>
+                    <a href="teaching.html">Teaching</a>
+                    <a href="personal.html">Personal</a>
+                    <a href="cv.html" aria-current="page">CV</a>
+                </div>
+            </nav>
+        </header>
+
         <main class="page-shell">
             <div class="page-title">
-                <p class="eyebrow">CV</p>
-                <h1>Redirecting to CV</h1>
-                <p>
-                    If the redirect does not start automatically,
-                    <a
-                        href="{{ site.cv_url }}"
-                        >open the CV here</a
-                    >.
-                </p>
+                <h1>Curriculum Vitae</h1>
+                <div class="cta-row">
+                    <a class="button primary" href="Antoine_Chapel_CV.pdf"
+                        >Download PDF</a
+                    >
+                </div>
             </div>
+
+            <iframe
+                class="pdf-frame"
+                src="Antoine_Chapel_CV.pdf#view=FitH"
+                title="Curriculum Vitae of Antoine Chapel (PDF)"
+            ></iframe>
         </main>
+
+        <footer class="site-footer">
+            <div class="footer-inner">
+                <span>Antoine Chapel</span>
+                <span class="footer-links">
+                    <a href="mailto:ac5452@columbia.edu">Email</a>
+                    <a
+                        href="https://github.com/AntoineChapel"
+                        target="_blank"
+                        rel="noopener"
+                        >GitHub</a
+                    >
+                    <a
+                        href="https://orcid.org/0009-0003-0020-4230"
+                        target="_blank"
+                        rel="me noopener"
+                        >ORCID</a
+                    >
+                </span>
+            </div>
+        </footer>
     </body>
 </html>

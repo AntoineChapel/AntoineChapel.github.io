@@ -1,0 +1,145 @@
+\documentclass[paper=letter,fontsize=11pt]{scrartcl}
+
+\usepackage[english]{babel}
+\usepackage[utf8x]{inputenc}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage{amsmath,amsfonts,amsthm}
+\usepackage{graphicx}
+\usepackage[svgnames]{xcolor}
+% --- REPLACED MANUAL MARGINS WITH GEOMETRY ---
+\usepackage[top=0.75in, bottom=0.75in, left=1in, right=1in]{geometry}
+
+\usepackage[colorlinks=true, linkcolor=blue, urlcolor=blue]{hyperref}
+\usepackage{float}
+\usepackage{etaremune}
+\usepackage{wrapfig}
+\usepackage{dirtytalk}
+\usepackage{attachfile}
+
+\frenchspacing
+\pagestyle{empty}
+
+\usepackage{sectsty}
+\sectionfont{%
+	\usefont{OT1}{phv}{b}{n}%
+	\sectionrule{0pt}{0pt}{-5pt}{1pt}}
+
+%%% Macros
+\newlength{\spacebox}
+\settowidth{\spacebox}{8888888888}
+\newcommand{\sepspace}{\vspace*{0.6em}} % Slightly reduced from 1em
+
+\newcommand{\MyName}[1]{ 
+		\Huge \usefont{OT1}{phv}{b}{n} \hfill #1
+		\par \normalsize \normalfont}
+
+% Adjusted NewPart to be less greedy with vertical space
+\newcommand{\NewPart}[2]{\section*{\uppercase{#1} \small \normalfont #2}\vspace{-0.5em}}
+
+\newcommand{\PersonalEntry}[2]{\small
+		\noindent\hangindent=2em\hangafter=0 
+		\parbox{\spacebox}{\textit{#1}}
+		\small\hspace{1.5em} #2 \par}
+
+\newcommand{\EducationEntry}[4]{
+		\noindent \textbf{#1} \hfill 
+		\colorbox{White}{\parbox{6em}{\hfill\color{Black}#2}} \par
+		\noindent \textit{#3} \par
+		\noindent\hangindent=2em\hangafter=0 \small #4 
+		\normalsize \par}
+
+\newcommand{\WorkEntry}[5]{
+		\noindent \textbf{#1}
+        \noindent \small \textit{#2}
+        \hfill 
+        \colorbox{White}{\parbox{6em}{\hfill\color{Black}#3}} \par
+		\noindent \textit{#4} \par
+		\noindent\hangindent=2em\hangafter=0 \small #5 
+		\normalsize \par}
+
+\begin{document}
+
+%\layout
+
+% you can upload a photo and include it here...
+%\begin{wrapfigure}{l}{0.5\textwidth}
+%	\vspace*{-2em}
+%		\includegraphics[width=0.15\textwidth]{pic.jpg}
+%\end{wrapfigure}
+
+\MyName{Antoine Chapel}
+
+
+\sepspace
+\sepspace
+
+\NewPart{}{}
+
+\PersonalEntry{Fields}{Empirical IO, Matching}
+\PersonalEntry{Nationality}{France}
+\PersonalEntry{Address}{400 W 119th Street, 10027, New York City, NY}
+\PersonalEntry{Phone}{+1 (917) 207-2538}
+\PersonalEntry{Mail}{\url{ac5452@columbia.edu}}
+\PersonalEntry{Website}{\url{https://antoinechapel.github.io}}
+\PersonalEntry{Office}{Columbia University, International Affairs Building, 5th floor}
+
+\NewPart{Employment}{}
+\WorkEntry{4th year PhD Student in Economics}{Columbia University}{2023-}{GSAS: Economics Department}{}
+\sepspace
+\WorkEntry{Pre-Doctoral Fellow}{Paris School of Economics/University of Lausanne}{2022-2023}{Principal Investigator: Olivier Tercieux (PSE). Research Project on Dynamic Matching}{}{}
+
+\NewPart{Research}{}
+\WorkEntry{Allocating Appointments}{(Working Paper)}{}{With Yeon-Koo Che}{Appointments provide scheduling certainty through exclusive access to future service. However, exclusivity can exclude higher-value agents, and changing costs of attending can make holders delay socially desirable release. We study privately informed agents and repeated reassignment before a fixed deadline. Anonymous admission optimally opens booking at a common date. Efficiency instead gives higher types earlier access and, at the same current net value, greater tolerance for conflicts. A common booking payment, refund, and attendance credit implement these decisions. A screening menu implements revenue maximization. Information rents alter both incumbent rewards and replacement opportunities, sometimes favoring retention of the highest type.}
+\sepspace
+\WorkEntry{The Dynamics of Bank Mergers}{(Work in Progress)}{}{}{}
+\sepspace
+
+
+\NewPart{Teaching}{}
+\WorkEntry{Teaching Observation Fellow}{Columbia University}{2026-2027}{}{}
+\sepspace
+\WorkEntry{TA: Economics of Uncertainty and Information}{Columbia University}{Fall 2026}{Instructor: Pierre-André Chiappori}{}{}
+\sepspace
+\WorkEntry{TA: Industrial Organization}{Columbia University}{Spring 2026}{Instructor: Gautam Gowrisankaran}{}{}
+\sepspace
+\WorkEntry{TA: Undergraduate Econometrics}{Columbia University}{Fall 2025}{Instructor: Sokbae (Simon) Lee. Focus: Quasi-experimental methods.}{}{}
+\sepspace
+\WorkEntry{TA: Undergraduate Econometrics}{Columbia University}{Fall 2024}{Instructor: Jushan Bai}{}{}
+\sepspace
+\WorkEntry{TA: math+econ+code masterclass}{Sciences Po/NYU}{2022-2023}{Instructor: Alfred Galichon. Optimal Transport, Structural Econometrics, Numerical Optimization.}{}{}
+\sepspace
+\WorkEntry{Instructor: Introductory Statistics}{Sciences Po}{Spring 2023}{}{}{}
+\sepspace
+\WorkEntry{TA: Intermediate Microeconomics}{Sciences Po}{Fall 2022}{Instructor: Jean-Marc Robin}{}{}{}
+
+\sepspace
+
+\NewPart{Education}{}
+\EducationEntry{PhD in Economics}{2023-}{GSAS Department of Economics\\Columbia University in the City of New York\\Fields: Industrial Organization, Theory, Trade\\MA GPA: 4.01(4.00)}
+\sepspace
+\EducationEntry{Dual Master's Degree in Economics and Quantitative Economics}{2022}{Paris I Panthéon-Sorbonne (2021) and Sciences Po Paris (2022)\\ Sciences Po GPA: 17.73(20.00); Cum Laude (top 10\%) \\Paris I GPA : 3.97(4.00); Rank 3/40}
+\sepspace
+\EducationEntry{Sciences Po Paris Bachelor of Arts}{2020}{Sciences Po Paris, Reims campus\\GPA: 3.70(4.00)}
+
+\NewPart{Skills}{}
+
+\begin{itemize}
+  \item Languages : French, English (C2), Dutch (B2), Spanish (B1), Mandarin (A1)
+  \item Programming : Python (Google JAX), R, Stata, Julia
+  \item Technical Economic Tools : Causal methods, Structural Econometrics, Optimal Transport
+  \item Miscellaneous : \LaTeX, Containerization (Docker), Self-hosting (Linux)
+\end{itemize}
+
+\NewPart{Certifications and Awards}{}
+
+\begin{itemize}
+    \item 2025: PER Summer DRA Award
+    \item 2024: PER Summer DRA Award
+    \item 2023: PhD Fellowship
+    \item 2022: \textit{Cum Laude} Award; \say{Best Master Thesis in Economics} (Shared, Sciences Po)
+    \item GRE (2022): Verbal 167 (98th percentile), Quantitative 169 (93rd percentile)
+    \item IELTS (2022): 9.0
+\end{itemize}
+
+
+\end{document}

@@ -1,0 +1,112 @@
+// Navigation for the notebook series: sidebar with the episodes of the series,
+// and previous/next buttons at the bottom of each notebook.
+// To add an episode, add a line to the matching list below.
+(function () {
+    var SERIES = {
+        "empirical-io": {
+            title: "Empirical IO",
+            home: "/codes.html#empirical-io",
+            items: [
+                ["/EmpiricalIO/IO_Ep1.html", "Episode 1", "Maximum Likelihood Refresher"],
+                ["/EmpiricalIO/IO_Ep2.html", "Episode 2", "Multinomial Logit"],
+                ["/EmpiricalIO/IO_Ep3.html", "Episode 3", "Berry (1994)"],
+            ],
+        },
+        "bayesian-methods": {
+            title: "Bayesian Methods",
+            home: "/codes.html#bayesian-methods",
+            items: [
+                ["/BayesSeries/Bayes_Ep1.html", "Episode 1", "Mean of Binary Data"],
+                ["/BayesSeries/Bayes_Ep2.html", "Episode 2", "Multinomial Discrete Choice"],
+                ["/BayesSeries/Bayes_Ep3.html", "Episode 3", "Quasi-Bayesian GMM for Berry (1994)"],
+            ],
+        },
+        "math-econ-code": {
+            title: "Math+Econ+Code Materials",
+            home: "/codes.html#math-econ-code",
+            items: [
+                ["/mec1_python.html", "Lecture 1", "Introduction to Python"],
+                ["/mec2_opti.html", "Lecture 2", "Optimization"],
+                ["/mec3_dynprog.html", "Lecture 3", "Dynamic Programming"],
+                ["/mec4_numopt.html", "Lecture 4", "Numerical Methods for Optimization"],
+                ["/mec5_maxlik.html", "Lecture 5", "Maximum Likelihood and Discrete Choice"],
+                ["/mec6_blprust.html", "Lecture 6", "Nested Fixed-Point Algorithms: BLP, Rust"],
+            ],
+        },
+    };
+
+    var bar = document.querySelector(".ac-homebar");
+    if (!bar) return;
+    var series = SERIES[bar.getAttribute("data-series")];
+    if (!series) return;
+
+    var path = window.location.pathname;
+    var current = -1;
+    series.items.forEach(function (item, i) {
+        if (path === item[0]) current = i;
+    });
+
+    function el(tag, attrs, children) {
+        var node = document.createElement(tag);
+        Object.keys(attrs || {}).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+        (children || []).forEach(function (c) {
+            node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+        });
+        return node;
+    }
+
+    // Section headings of the current notebook (h2), shown under the current episode
+    function headingLinks() {
+        var list = el("ul", { class: "ac-toc" });
+        var firstCell = document.querySelector(".jp-Cell");
+        document.querySelectorAll(".jp-RenderedMarkdown h2[id]").forEach(function (h) {
+            if (firstCell && firstCell.contains(h)) return; // skip the title block (title, author)
+            var text = h.textContent.replace(/¶\s*$/, "").trim();
+            list.appendChild(el("li", {}, [el("a", { href: "#" + h.id }, [text])]));
+        });
+        return list.children.length ? list : null;
+    }
+
+    // Sidebar
+    var sidebar = el("aside", { class: "ac-sidebar", id: "ac-sidebar", "aria-label": series.title });
+    sidebar.appendChild(el("a", { class: "ac-series", href: series.home }, [series.title]));
+    var list = el("ol", { class: "ac-episodes" });
+    series.items.forEach(function (item, i) {
+        var link = el("a", { href: item[0] }, [el("span", { class: "ac-ep" }, [item[1]]), item[2]]);
+        var li = el("li", {}, [link]);
+        if (i === current) {
+            link.setAttribute("aria-current", "page");
+            var toc = headingLinks();
+            if (toc) li.appendChild(toc);
+        }
+        list.appendChild(li);
+    });
+    sidebar.appendChild(list);
+    document.body.appendChild(sidebar);
+    document.body.classList.add("ac-has-sidebar");
+
+    // Toggle button for small screens
+    var toggle = el("button", { class: "ac-toggle", type: "button", "aria-controls": "ac-sidebar", "aria-expanded": "false" }, ["\u2630 Episodes"]);
+    bar.insertBefore(toggle, bar.firstChild);
+    toggle.addEventListener("click", function () {
+        var open = sidebar.classList.toggle("open");
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    sidebar.addEventListener("click", function (e) {
+        if (e.target.closest("a")) sidebar.classList.remove("open");
+    });
+
+    // Previous / next buttons at the bottom
+    if (current >= 0) {
+        var pager = el("nav", { class: "ac-pager", "aria-label": "Previous and next notebooks" });
+        var prev = series.items[current - 1];
+        var next = series.items[current + 1];
+        pager.appendChild(prev
+            ? el("a", { class: "ac-prev", href: prev[0] }, [el("span", {}, ["\u2190 Previous"]), prev[1] + ": " + prev[2]])
+            : el("a", { class: "ac-prev", href: series.home }, [el("span", {}, ["\u2190 Back"]), series.title]));
+        pager.appendChild(next
+            ? el("a", { class: "ac-next", href: next[0] }, [el("span", {}, ["Next \u2192"]), next[1] + ": " + next[2]])
+            : el("a", { class: "ac-next", href: series.home }, [el("span", {}, ["Back \u2192"]), "All " + series.title]));
+        (document.querySelector("main") || document.body).appendChild(pager);
+    }
+})();

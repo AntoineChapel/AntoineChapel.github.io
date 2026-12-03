@@ -297,6 +297,10 @@ p {
     padding-top: 34px;
 }
 
+.section[id] {
+    scroll-margin-top: 90px;
+}
+
 .section + .section {
     margin-top: 46px;
 }

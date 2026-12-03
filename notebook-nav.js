@@ -10,6 +10,7 @@
                 ["/EmpiricalIO/IO_Ep1.html", "Episode 1", "Maximum Likelihood Refresher"],
                 ["/EmpiricalIO/IO_Ep2.html", "Episode 2", "Multinomial Logit"],
                 ["/EmpiricalIO/IO_Ep3.html", "Episode 3", "Berry (1994)"],
+                ["/EmpiricalIO/IO_Ep4.html", "Episode 4", "GMM Refresher"],
             ],
         },
         "bayesian-methods": {

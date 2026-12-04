@@ -7830,13 +7830,13 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="The-Generalized-Method-of-Moments">The Generalized Method of Moments<a class="anchor-link" href="#The-Generalized-Method-of-Moments">¶</a></h2><p>We observe data $W_i$, $i = 1, \dots, N$, and want to estimate a parameter $\beta \in \mathbb{R}^K$, whose true value is $\beta_0$. The economic model does not need to deliver a full likelihood. It only needs to deliver $L$ <strong>moment conditions</strong>: functions $g(W_i, \beta) \in \mathbb{R}^L$ whose expectation is zero at the true parameter:
+<h2 id="The-Generalized-Method-of-Moments">The Generalized Method of Moments<a class="anchor-link" href="#The-Generalized-Method-of-Moments">¶</a></h2><p>We observe data $T_i$, $i = 1, \dots, N$ (in this episode, $T_i$ collects the outcome $y_i$, the regressors $x_i$ and, later, the instruments $z_i$), and want to estimate a parameter $\beta \in \mathbb{R}^K$, whose true value is $\beta_0$. The economic model does not need to deliver a full likelihood. It only needs to deliver $L$ <strong>moment conditions</strong>: functions $g(T_i, \beta) \in \mathbb{R}^L$ whose expectation is zero at the true parameter:
 \begin{align*}
-    \mathbb{E}\left[g(W_i, \beta_0)\right] &amp;= 0.
+    \mathbb{E}\left[g(T_i, \beta_0)\right] &amp;= 0.
 \end{align*}
 We replace the expectation by its sample analogue:
 \begin{align*}
-    g_N(\beta) &amp;= \frac{1}{N}\sum_{i=1}^N g(W_i, \beta).
+    g_N(\beta) &amp;= \frac{1}{N}\sum_{i=1}^N g(T_i, \beta).
 \end{align*}
 If $L = K$, we can usually find $\widehat{\beta}$ such that $g_N(\widehat{\beta}) = 0$ exactly. If $L &gt; K$, we have more equations than unknowns, and in a finite sample we cannot set all of them to zero at once. Instead, we make them as close to zero as possible, according to a quadratic distance:
 \begin{align*}
@@ -7848,7 +7848,7 @@ where $W$ is an $L \times L$ positive definite <strong>weighting matrix</strong>
 \end{align*}
 with
 \begin{align*}
-    G &amp;= \mathbb{E}\left[\frac{\partial g(W_i, \beta_0)}{\partial \beta'}\right] \quad (L \times K), \qquad S = \mathbb{E}\left[g(W_i, \beta_0) \, g(W_i, \beta_0)'\right] \quad (L \times L).
+    G &amp;= \mathbb{E}\left[\frac{\partial g(T_i, \beta_0)}{\partial \beta'}\right] \quad (L \times K), \qquad S = \mathbb{E}\left[g(T_i, \beta_0) \, g(T_i, \beta_0)'\right] \quad (L \times L).
 \end{align*}
 Many familiar estimators are special cases: OLS, IV, 2SLS, and even maximum likelihood (where the moment conditions are the first-order conditions of the likelihood, the score).</p>
 </div>
@@ -7867,7 +7867,7 @@ Many familiar estimators are special cases: OLS, IV, 2SLS, and even maximum like
 \end{align*}
 with $x_i \in \mathbb{R}^K$. The OLS assumption is that the regressors are uncorrelated with the error: $\mathbb{E}[x_i \varepsilon_i] = 0$. This is a set of $K$ moment conditions:
 \begin{align*}
-    g(W_i, \beta) &amp;= x_i\,(y_i - x_i'\beta), \qquad g_N(\beta) = \frac{1}{N} X'(y - X\beta).
+    g(T_i, \beta) &amp;= x_i\,(y_i - x_i'\beta), \qquad g_N(\beta) = \frac{1}{N} X'(y - X\beta).
 \end{align*}
 Here $L = K$, so we can set the sample moments exactly to zero:
 \begin{align*}
@@ -7892,7 +7892,7 @@ This is the OLS estimator: the "normal equations" of OLS are just its sample mom
 </ul>
 <p>Exogenous regressors (like the constant) are their own instruments. The moment conditions become:
 \begin{align*}
-    g(W_i, \beta) &amp;= z_i\,(y_i - x_i'\beta), \qquad g_N(\beta) = \frac{1}{N} Z'(y - X\beta).
+    g(T_i, \beta) &amp;= z_i\,(y_i - x_i'\beta), \qquad g_N(\beta) = \frac{1}{N} Z'(y - X\beta).
 \end{align*}
 Since $g_N$ is linear in $\beta$, the minimizer of $Q_N(\beta) = g_N(\beta)' W g_N(\beta)$ has a closed form:
 \begin{align*}

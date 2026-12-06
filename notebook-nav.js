@@ -12,6 +12,7 @@
                 ["/EmpiricalIO/IO_Ep3.html", "Episode 3", "Berry (1994)"],
                 ["/EmpiricalIO/IO_Ep4.html", "Episode 4", "GMM Refresher"],
                 ["/EmpiricalIO/IO_Ep5.html", "Episode 5", "BLP"],
+                ["/EmpiricalIO/IO_Ep6.html", "Episode 6", "MPEC"],
             ],
         },
         "bayesian-methods": {

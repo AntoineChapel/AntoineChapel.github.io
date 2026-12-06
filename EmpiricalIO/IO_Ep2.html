@@ -7801,19 +7801,18 @@ a.anchor-link {
 <script src="/notebook-nav.js" defer></script>
 <!-- /site-home-bar -->
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=469313eb">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1>Empirical IO</h1>
-<h2>Episode 2: Multinomial Logit</h2>
+<h1 id="Empirical-IO">Empirical IO<a class="anchor-link" href="#Empirical-IO">¶</a></h1><h2 id="Episode-2:-Multinomial-Logit">Episode 2: Multinomial Logit<a class="anchor-link" href="#Episode-2:-Multinomial-Logit">¶</a></h2>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d9d50eb2">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7824,7 +7823,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c460b776-1aee-4daf-b465-5ef07ddfdb90">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=486a2044">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7832,14 +7831,14 @@ a.anchor-link {
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h4 id="Discrete-Choice-Basics">Discrete Choice Basics<a class="anchor-link" href="#Discrete-Choice-Basics">¶</a></h4><p>A crowd of individuals can choose between $J$ options or an outside option. The choice set is $\mathcal{J} = \{0, 1, \dots, J\}$. Choosing option $j$ brings utility:
 \begin{align*}
-    u_{ij} &amp;= v_j + \varepsilon_{ij}
+u_{ij} &amp;= v_j + \varepsilon_{ij}
 \end{align*}</p>
 <p>Where $v_j$ can be thought of as the objective/systematic value of alternative $j$, while $\varepsilon_{ij}$ reflect the taste shock encountered by individual $i$ when facing option $j$.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=41499f4e-bc68-4d52-8608-a0a5e441c526">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=dfa42095">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7858,7 +7857,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=b7c23fe2-78b0-48ab-994c-3e545b47b17d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=54633d44">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7880,7 +7879,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=55c950b7-2f6d-46cf-af3e-5add8884679f">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=05b5b6b8">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7915,7 +7914,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b213625f-dc9b-410e-bc98-4f85825ffd0c">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b2e860a4">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7923,17 +7922,17 @@ a.anchor-link {
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Under the logit shocks, a well-known result allows us to write the probability that any individual $i$ chooses alternative $j$ in closed form:
 \begin{align*}
-    \text{Pr}(i \text{ chooses } j) \equiv s_j &amp;= \frac{\exp(v_j)}{1 + \sum_{k=1}^J \exp(v_k)}
+\text{Pr}(i \text{ chooses } j) \equiv s_j &amp;= \frac{\exp(v_j)}{1 + \sum_{k=1}^J \exp(v_k)}
 \end{align*}</p>
 <p>Where we have normalized the utility of the outside option to $0$: $v_0 = 0$. In fact, $s_j$ represents economically the <strong>market share</strong> of alternative $j$. This allows us to write the likelihood function. Write $d_i$ for the recorded choice of agent $i$. The MLE solves:
 \begin{align*}
-    \max_v &amp;\frac{1}{N} \sum_{i=1}^N  \log\Big(\widehat{\text{Pr}}(i \text{ chooses } d_i \mid v)\Big)\\
-    &amp;\frac{1}{N} \sum_{i=1}^N  \log\Bigg(\frac{\exp(v_j)}{1 + \sum_{k=1}^J \exp(v_k)}\Bigg)
+\max_v &amp;\frac{1}{N} \sum_{i=1}^N \log\Big(\widehat{\text{Pr}}(i \text{ chooses } d_i \mid v)\Big)\\
+&amp;\frac{1}{N} \sum_{i=1}^N \log\Bigg(\frac{\exp(v_j)}{1 + \sum_{k=1}^J \exp(v_k)}\Bigg)
 \end{align*}</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=e8249c3d-7bd3-4a82-8213-cc2428946379">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=89852b4f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7951,7 +7950,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=3bf4451a-85d4-47e1-be61-672e1377291c">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=63752c75">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8005,7 +8004,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=79816578-f66b-48f3-94c0-b4dbb948d9c1">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d1ef9816">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8035,14 +8034,14 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>v MLE obtained by numerical optimization: [0.962938  2.0065932 2.1694036 2.479695  1.4999783]
+<pre>v MLE obtained by numerical optimization: [0.9629369 2.0065918 2.1694024 2.4796941 1.4999775]
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c2637a65-177d-4575-a66d-4073aae08705">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7630f7a1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8050,13 +8049,13 @@ a.anchor-link {
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Now we compute the standard errors, where $d$ below stands for choice data.
 \begin{align*}
-    \text{SE}(\widehat{\theta}) &amp;= \sqrt{\widehat{\text{Var}}(\widehat{v})}\\
-    &amp;= \sqrt{\Bigg(\frac{d^2}{dv dv'}\mathcal{L}(v; d)\Big |_{v = \widehat{v}}\Bigg)^{-1}}
+\text{SE}(\widehat{\theta}) &amp;= \sqrt{\widehat{\text{Var}}(\widehat{v})}\\
+&amp;= \sqrt{\Bigg(\frac{d^2}{dv dv'}\mathcal{L}(v; d)\Big |_{v = \widehat{v}}\Bigg)^{-1}}
 \end{align*}</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8c17521f-d525-482f-bae7-3918f9dc9487">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=af2d0ac8">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8084,14 +8083,14 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>SE(v_hat): [0.07075374 0.06410967 0.06353633 0.06266137 0.06656851]
+<pre>SE(v_hat): [0.07075375 0.06410966 0.06353632 0.06266137 0.06656849]
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1449635c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>

@@ -13,6 +13,7 @@
                 ["/EmpiricalIO/IO_Ep4.html", "Episode 4", "GMM Refresher"],
                 ["/EmpiricalIO/IO_Ep5.html", "Episode 5", "BLP"],
                 ["/EmpiricalIO/IO_Ep6.html", "Episode 6", "MPEC"],
+                ["/EmpiricalIO/IO_Ep7.html", "Episode 7", "Merger Simulation"],
             ],
         },
         "bayesian-methods": {

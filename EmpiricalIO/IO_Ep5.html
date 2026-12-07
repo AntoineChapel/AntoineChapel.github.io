@@ -7830,7 +7830,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Why-random-coefficients?-Substitution-patterns">Why random coefficients? Substitution patterns<a class="anchor-link" href="#Why-random-coefficients?-Substitution-patterns">¶</a></h2><p>In the logit model of Episode 3, consumer $i$'s utility for product $j$ in market $m$ is $u_{ijm} = \delta_{jm} + \varepsilon_{ijm}$, with $\delta_{jm} = x_{jm}'\theta - \alpha p_{jm} + \xi_{jm}$, and all consumers share the same tastes $(\theta, \alpha)$. The implied price elasticities are:
+<h2 id="Why-random-coefficients?-Substitution-patterns">Why random coefficients? Substitution patterns<a class="anchor-link" href="#Why-random-coefficients?-Substitution-patterns">¶</a></h2><p>In the logit model of Episode 3, consumer $i$'s utility for product $j$ in market $m$ is $u_{ijm} = \delta_{jm} + \varepsilon_{ijm}$, with $\delta_{jm} = -\alpha p_{jm} + \sum_{k=1}^{K}\beta_k x_{jm,k} + \xi_{jm}$, and every consumer has the same price coefficient $-\alpha$ and the same tastes $\beta_k$ for the $K$ characteristics. The implied price elasticities are:
 \begin{align*}
     \eta_{jj} &amp;= \frac{\partial s_{j}}{\partial p_{j}}\frac{p_{j}}{s_{j}} = -\alpha \, p_{j}(1 - s_{j}), \qquad
     \eta_{jk} = \frac{\partial s_{j}}{\partial p_{k}}\frac{p_{k}}{s_{j}} = \alpha \, p_{k} s_{k} \quad (k \neq j).
@@ -7841,71 +7841,100 @@ These formulas are very restrictive:</p>
 <li><strong>Own elasticities.</strong> Up to $(1 - s_j)$, the own elasticity is proportional to the price: expensive products are mechanically more price elastic. In the Bertrand equilibrium of Episode 3, the markup $p_j - mc_j = 1/(\alpha(1 - s_j))$ is almost the same for every product.</li>
 </ul>
 <p>These patterns are imposed by the functional form, not learned from the data. They matter for almost everything we do with a demand model: markups, merger simulation (Episode 7), the welfare effects of new products, or of taxes.</p>
-<h2 id="The-random-coefficients-logit-model">The random coefficients logit model<a class="anchor-link" href="#The-random-coefficients-logit-model">¶</a></h2><p>BLP let tastes vary across consumers:
+<h2 id="The-random-coefficients-logit-model">The random coefficients logit model<a class="anchor-link" href="#The-random-coefficients-logit-model">¶</a></h2><p>Let $i$ index consumers, $j$ products, and $m$ markets. A product has a price $p_{jm}$ and $K$ other characteristics $x_{jm,1},\ldots,x_{jm,K}$. Start with the utility of one consumer for one product:
 \begin{align*}
-    u_{ijm} &amp;= x_{jm}'\theta_i - \alpha_i \, p_{jm} + \xi_{jm} + \varepsilon_{ijm}, \qquad \varepsilon_{ijm} \sim_{\text{iid}} \text{Gumbel},
+    u_{ijm} &amp;= -\alpha_{im}p_{jm}
+        + \sum_{k=1}^{K} \beta_{k,im} x_{jm,k}
+        + \xi_{jm} + \varepsilon_{ijm}.
 \end{align*}
-where each consumer's taste parameters depend on observed demographics $D_i$ (e.g. income) and unobserved taste shocks $\nu_i \sim \mathcal{N}(0, I)$:
+The price coefficient is $-\alpha_{im}$. Each $\beta_{k,im}$ is consumer $i$'s taste for characteristic $k$ in market $m$. For example, when $K=2$, the sum is just $\beta_{1,im}x_{jm,1}+\beta_{2,im}x_{jm,2}$. The product's unobserved quality $\xi_{jm}$ is the same for everyone in that market; the choice shock $\varepsilon_{ijm}$ is individual-specific and i.i.d. type-I extreme value (Gumbel).</p>
+<p>Write each taste as a baseline plus a deviation. For price, $-\alpha_{im}=-\alpha+a_{p,im}$, and for characteristic $k$, $\beta_{k,im}=\beta_k+a_{k,im}$. This gives two pieces of utility before the choice shock:
 \begin{align*}
-    \begin{pmatrix} -\alpha_i \\ \theta_i \end{pmatrix} &amp;= \begin{pmatrix} -\alpha \\ \theta \end{pmatrix} + \Pi D_i + \Sigma \nu_i.
+    \delta_{jm} &amp;= -\alpha p_{jm} + \sum_{k=1}^{K}\beta_k x_{jm,k} + \xi_{jm},\\
+    \mu_{ijm} &amp;= a_{p,im}p_{jm} + \sum_{k=1}^{K} a_{k,im}x_{jm,k},\\
+    u_{ijm} &amp;= \delta_{jm} + \mu_{ijm} + \varepsilon_{ijm}.
 \end{align*}
-It is convenient to split utility into a part common to all consumers, the <em>mean utility</em> $\delta_{jm}$, and a consumer-specific deviation $\mu_{ijm}$:
+We call $\delta_{jm}$ <em>mean utility</em>: it is the baseline utility shared by all consumers in the market. The deviation $\mu_{ijm}$ can have a nonzero mean within a market, for instance if that market's average income differs from the overall average.</p>
+<h3 id="The-same-utility-in-matrix-notation">The same utility in matrix notation<a class="anchor-link" href="#The-same-utility-in-matrix-notation">¶</a></h3><p>Put price first and stack the $K$ characteristics after it. Let $x_{jm}$ be the column vector of characteristics, $\beta=(\beta_1,\ldots,\beta_K)'$ the corresponding baseline tastes, and define
 \begin{align*}
-    u_{ijm} &amp;= \underbrace{x_{jm}'\theta - \alpha p_{jm} + \xi_{jm}}_{\delta_{jm}} + \underbrace{\left[p_{jm}, x_{jm}'\right] \left(\Pi D_i + \Sigma \nu_i\right)}_{\mu_{ijm}} + \varepsilon_{ijm}.
+    r_{jm} &amp;= \begin{pmatrix}p_{jm}\\ x_{jm}\end{pmatrix},
+    \qquad \theta_1 = \begin{pmatrix}-\alpha\\ \beta\end{pmatrix},\\
+    a_{im} &amp;= \begin{pmatrix}a_{p,im}\\ a_{1,im}\\ \vdots\\ a_{K,im}\end{pmatrix}
+             = \Pi D_{im} + \Sigma\nu_{im}.
 \end{align*}
-The parameters split into the <em>linear</em> parameters $\beta = (-\alpha, \theta)$, which only enter $\delta$, and the <em>nonlinear</em> parameters $\theta_2 = (\Sigma, \Pi)$, which enter $\mu$. Conditional on her tastes, a consumer still makes logit choices, so market shares are an integral of logit probabilities over the distribution of consumers:
+The vector $D_{im}$ contains observed demographics (e.g. centered log income), so $\Pi$ tells us how tastes vary with demographics. The vector $\nu_{im}$ contains independent standard normal draws, so $\Sigma$ determines how much unobserved tastes vary and how they covary. The scalar sums above are just dot products:
 \begin{align*}
-    s_{jm}(\delta_m, \theta_2) &amp;= \int \frac{\exp(\delta_{jm} + \mu_{ijm})}{1 + \sum_{k} \exp(\delta_{km} + \mu_{ikm})} \, dF(D_i, \nu_i) \approx \frac{1}{I}\sum_{i=1}^{I} \frac{\exp(\delta_{jm} + \mu_{ijm})}{1 + \sum_{k} \exp(\delta_{km} + \mu_{ikm})},
+    \delta_{jm} &amp;= r_{jm}'\theta_1 + \xi_{jm},\\
+    \mu_{ijm} &amp;= r_{jm}'(\Pi D_{im} + \Sigma\nu_{im}),\\
+    u_{ijm} &amp;= r_{jm}'\theta_1 + \xi_{jm} + r_{jm}'(\Pi D_{im} + \Sigma\nu_{im}) + \varepsilon_{ijm}.
 \end{align*}
-where, in practice, the integral is approximated by averaging over $I$ simulated consumers. The elasticities become:
+Our <strong>linear demand parameters</strong> are $\theta_1$. Our <strong>nonlinear demand parameters</strong>, $\theta_2$, collect the free entries of $\Sigma$ and $\Pi$. The names describe how we estimate them: after recovering $\delta$, the demand equation is linear in $\theta_1$, whereas $\theta_2$ enters the share formula used to recover $\delta$.</p>
+<h3 id="From-consumer-choices-to-market-shares">From consumer choices to market shares<a class="anchor-link" href="#From-consumer-choices-to-market-shares">¶</a></h3><p>Conditional on their tastes, consumers still make logit choices. Let $\delta_m$ collect the $J$ mean utilities in market $m$ and normalize the systematic utility of the outside option to zero. For given $\delta_m$ and $\theta_2$ we compute
 \begin{align*}
-    \eta_{jj} = -\frac{p_{j}}{s_{j}} \frac{1}{I}\sum_i \alpha_i \, s_{ij}(1 - s_{ij}), \qquad
-    \eta_{jk} = \frac{p_{k}}{s_{j}} \frac{1}{I}\sum_i \alpha_i \, s_{ij} s_{ik},
+    q_{ijm}(\delta_m,\theta_2)
+        &amp;= \frac{\exp(\delta_{jm}+\mu_{ijm})}
+        {1 + \sum_{\ell=1}^{J}\exp(\delta_{\ell m}+\mu_{i\ell m})},\\
+    s_{jm}(\delta_m,\theta_2)
+        &amp;= \mathbb E_m[q_{ijm}(\delta_m,\theta_2)]
+        \approx \frac{1}{I}\sum_{i=1}^{I}q_{ijm}(\delta_m,\theta_2).
 \end{align*}
-where $s_{ij}$ is consumer $i$'s choice probability. Now, products $j$ and $k$ are close substitutes if they are bought by the <em>same consumers</em> (those with a high $s_{ij} s_{ik}$): consumers who like characteristic $x_1$ substitute towards other products with a high $x_1$, and price-sensitive consumers substitute towards cheap products. The own elasticity is no longer mechanically proportional to the price: expensive products are bought by the least price-sensitive consumers.</p>
-<h2 id="Estimation:-the-nested-fixed-point-(NFXP)">Estimation: the nested fixed point (NFXP)<a class="anchor-link" href="#Estimation:-the-nested-fixed-point-(NFXP)">¶</a></h2><p>As in Episode 3, the econometrician observes the market shares $S_{jm}$, prices and characteristics, and the moment conditions are:
+Here $q_{ijm}$ is an individual choice probability, while $s_{jm}$ is the <strong>model-predicted market share</strong>. The expectation is over consumers' demographics and taste draws in market $m$; in the code we average over $I$ simulated consumers. The denominator sums over <em>products</em>, indexed by $\ell$, and the market-share calculation averages over <em>consumers</em>, indexed by $i$.</p>
+<p>For example, the simulated share derivatives imply the elasticities
 \begin{align*}
-    \mathbb{E}\left[z_{jm} \, \xi_{jm}\right] &amp;= 0.
+    \eta_{jj,m} &amp;=-\frac{p_{jm}}{s_{jm}}\frac{1}{I}
+        \sum_{i=1}^{I}\alpha_{im}q_{ijm}(1-q_{ijm}),\\
+    \eta_{j\ell,m} &amp;= \frac{p_{\ell m}}{s_{jm}}\frac{1}{I}
+        \sum_{i=1}^{I}\alpha_{im}q_{ijm}q_{i\ell m},\qquad \ell\ne j.
 \end{align*}
-The difficulty is that $\xi_{jm}$ enters the market shares nonlinearly, through $\delta_{jm}$. BLP proceed in two layers:</p>
-<ol>
-<li><strong>Inversion (inner loop).</strong> For given nonlinear parameters $\theta_2$, Berry (1994) shows that there is a unique vector of mean utilities $\delta_m(\theta_2)$ such that predicted and observed shares coincide, $s_m(\delta_m, \theta_2) = S_m$. BLP show that it is the fixed point of a contraction mapping:
+The two products are close substitutes when many price-sensitive consumers are likely to buy either one. A price increase for one luxury car can then send more of its buyers to another luxury car than to a compact with the same market share. The own elasticity, too, depends on who buys the product, not just on its price and share.</p>
+<h2 id="Estimation:-the-nested-fixed-point-(NFXP)">Estimation: the nested fixed point (NFXP)<a class="anchor-link" href="#Estimation:-the-nested-fixed-point-(NFXP)">¶</a></h2><p>For now we estimate demand alone. We observe prices, characteristics and market shares $S_{jm}$ (capital $S$). The model predicts shares $s_{jm}$ (lowercase $s$). We don't observe $\delta_{jm}$ or the demand shock $\xi_{jm}$. As in Episode 3, we use the restriction $\mathbb E[z_{jm}\xi_{jm}]=0$, where $z_{jm}$ is the vector of instruments for product $j$ in market $m$.</p>
+<h3 id="Inner-loop:-match-the-observed-shares">Inner loop: match the observed shares<a class="anchor-link" href="#Inner-loop:-match-the-observed-shares">¶</a></h3><p>Suppose the outer optimizer proposes a trial value of $\theta_2$. Keep that value fixed, along with observed prices, characteristics and the same consumer draws. The trial value fixes $\mu_{ijm}$ for every consumer and product. What we still need is a vector $\delta_m(\theta_2)$ that makes the model reproduce <strong>all</strong> the observed shares $S_m$ in market $m$:
 \begin{align*}
- \delta_m^{h+1} &amp;= \delta_m^{h} + \log S_m - \log s_m(\delta_m^{h}, \theta_2).
+    s_m\big(\delta_m(\theta_2),\theta_2\big) &amp;= S_m.
 \end{align*}
-In the plain logit model, the contraction converges in one step to $\log(S_{jm}/S_{0m})$: the Berry inversion of Episode 3.</li>
-<li><strong>GMM (outer loop).</strong> Given $\delta(\theta_2)$, the demand shock is linear in the linear parameters: $\xi(\theta_2, \beta) = \delta(\theta_2) - X_1\beta$, with $X_1 = [p, x_1, x_2]$. For a given $\theta_2$, the optimal $\beta$ has the IV-GMM closed form of Episode 4, so we can <em>concentrate it out</em>:
+Start from a guess for $\delta_m$, then update all the products' mean utilities together. Let $h$ count iterations of this share inversion:
 \begin{align*}
- \beta(\theta_2) &amp;= \left(X_1'Z W Z'X_1\right)^{-1} X_1'Z W Z'\delta(\theta_2),
+    \delta_{jm}^{(h+1)} &amp;= \delta_{jm}^{(h)} + \log S_{jm}
+        - \log s_{jm}\big(\delta_m^{(h)},\theta_2\big).
 \end{align*}
-and minimize the GMM objective over $\theta_2$ only:
+If a product's observed share is 12% and its predicted share is 10%, the update raises its mean utility by $\log(0.12/0.10)$. This changes other products' predicted shares too, so we recompute all shares and repeat until the updates are negligible. At a fixed point, the log share differences are zero and the update leaves $\delta_m$ unchanged. This is the contraction in <a href="https://www.its.caltech.edu/~mshum/gradio/papers/BerryLevinsohnPakes1995.pdf#page=26">Berry, Levinsohn and Pakes (1995), equation (6.8)</a>. In plain logit, we can skip the iteration and use $\delta_{jm}=\log(S_{jm}/S_{0m})$ directly. We don't need a guess for $\theta_1$ in either inversion: the input to the share formula is $\delta_m$ itself.</p>
+<h3 id="Outer-loop:-compare-trials-using-the-IV-moments">Outer loop: compare trials using the IV moments<a class="anchor-link" href="#Outer-loop:-compare-trials-using-the-IV-moments">¶</a></h3><p>The inner loop matches shares for each trial $\theta_2$. That match doesn't tell us which trial to prefer: different trials generally need different mean utilities to match the same shares. To compare trials, we ask which recovered mean utilities give demand residuals that are closest to orthogonal to the instruments.</p>
+<p>Stack the recovered $\delta_m(\theta_2)$ into one $N$-vector $\delta(\theta_2)$, where $N$ is the number of product-market observations. Let $X_1$ stack the rows $r_{jm}'$ and $Z$ stack the rows $z_{jm}'$ in the same order. Hold the GMM weighting matrix $W$ fixed for this estimation step. Then $\xi(\theta_1,\theta_2)=\delta(\theta_2)-X_1\theta_1$, so we can use the linear IV-GMM formula from Episode 4 to get the best $\theta_1$ for that trial:
 \begin{align*}
- \min_{\theta_2} \; Q(\theta_2) &amp;= g(\theta_2)' W g(\theta_2), \qquad g(\theta_2) = \frac{1}{N} Z'\xi\big(\theta_2, \beta(\theta_2)\big).
+    \widehat\theta_1(\theta_2)
+        &amp;= (X_1' Z W Z' X_1)^{-1} X_1' Z W Z'\delta(\theta_2),\\
+    g(\theta_2) &amp;= \frac{1}{N}Z'\big[\delta(\theta_2)-X_1\widehat\theta_1(\theta_2)\big],\\
+    Q(\theta_2) &amp;= g(\theta_2)'Wg(\theta_2).
 \end{align*}
-The fixed point is "nested" inside the optimization: every evaluation of $Q$ requires solving the contraction in every market. To use a gradient-based optimizer, we need the derivative of $\delta$ with respect to $\theta_2$, which we get from the implicit function theorem applied to $s_m(\delta_m(\theta_2), \theta_2) = S_m$:
+Solving for $\widehat\theta_1(\theta_2)$ this way is called <em>concentrating out</em> $\theta_1$. The optimizer uses $Q$ and its gradient to propose another $\theta_2$. <strong>Every new trial triggers a fresh share inversion in every market</strong>, followed by the linear IV-GMM calculation. This is why the fixed point is <em>nested</em> inside the search. At the end we report both $\widehat\theta_2$ and $\widehat\theta_1(\widehat\theta_2)$.</p>
+<h3 id="The-gradient-used-in-the-code">The gradient used in the code<a class="anchor-link" href="#The-gradient-used-in-the-code">¶</a></h3><p>When $\theta_2$ changes, the recovered $\delta_m(\theta_2)$ has to change to keep $s_m=S_m$. Differentiating this equality gives
 \begin{align*}
- \frac{\partial \delta_m}{\partial \theta_2'} &amp;= -\left(\frac{\partial s_m}{\partial \delta_m'}\right)^{-1} \frac{\partial s_m}{\partial \theta_2'}.
+    \frac{d\delta_m}{d\theta_2'}
+        &amp;= -\left(\frac{\partial s_m}{\partial\delta_m'}\right)^{-1}
+              \frac{\partial s_m}{\partial\theta_2'}.
 \end{align*}
-JAX computes the two Jacobians on the right-hand side by automatic differentiation. Since $\partial Q / \partial \beta = 0$ at $\beta(\theta_2)$, the gradient of the concentrated objective is simply $\nabla Q(\theta_2) = 2 \left(\frac{1}{N} Z' \frac{\partial \delta}{\partial \theta_2'}\right)' W g(\theta_2)$.</li>
-</ol>
+On the right, the first partial derivative holds $\theta_2$ fixed; the second holds $\delta_m$ fixed. JAX computes these two Jacobians at the inner-loop solution, and we solve the resulting linear system. Because $\widehat\theta_1(\theta_2)$ minimizes the criterion at that trial, its derivative drops out of the gradient:
+\begin{align*}
+    \nabla Q(\theta_2) &amp;= 2\left(\frac{1}{N}Z'\frac{d\delta}{d\theta_2'}\right)'Wg(\theta_2).
+\end{align*}</p>
 <p>Two practical remarks:</p>
 <ul>
-<li>The contraction must be solved to a tight tolerance. With a loose tolerance, $Q(\theta_2)$ becomes a noisy function of $\theta_2$, and the outer optimizer can stop at the wrong place, or report convergence when it has not converged (Dubé, Fox and Su, 2012). We use $10^{-13}$, and double precision.</li>
-<li>BLP is <em>not</em> a convex problem. It is good practice to try several starting values.</li>
+<li>An inaccurate share inversion makes the outer objective and gradient inaccurate. We use a tolerance of $10^{-13}$ on the largest change in $\delta$ and double precision (<a href="https://doi.org/10.3982/ECTA8585">Dubé, Fox and Su, 2012</a>).</li>
+<li>The outer objective need not be convex, so it is good practice to try several starting values.</li>
 </ul>
-<h2 id="Two-step-efficient-GMM,-standard-errors-and-instruments">Two-step efficient GMM, standard errors and instruments<a class="anchor-link" href="#Two-step-efficient-GMM,-standard-errors-and-instruments">¶</a></h2><p>Everything from Episode 4 carries over: we first estimate with $W = (Z'Z/N)^{-1}$, then with $W = \widehat{S}^{-1}$, where $\widehat{S} = \frac{1}{N}\sum_{j,m} \widehat{\xi}_{jm}^2 z_{jm}z_{jm}'$ is computed from the first-step residuals. The standard errors use the GMM formula with
+<h2 id="Two-step-efficient-GMM,-standard-errors-and-instruments">Two-step efficient GMM, standard errors and instruments<a class="anchor-link" href="#Two-step-efficient-GMM,-standard-errors-and-instruments">¶</a></h2><p>Everything from Episode 4 carries over: we first estimate with $W = (Z'Z/N)^{-1}$, then with $W = \widehat{\Omega}^{-1}$, where $\widehat{\Omega} = \frac{1}{N}\sum_{j,m} \widehat{\xi}_{jm}^2 z_{jm}z_{jm}'$ is computed from the first-step residuals. These are two choices of $W$, not the inner and outer loops: we run the entire nested algorithm once for each choice. The standard errors use the GMM formula with
 \begin{align*}
-    G &amp;= \frac{1}{N} Z' \left[\frac{\partial \delta}{\partial \theta_2'}, \; -X_1\right],
+    G &amp;= \frac{1}{N} Z' \left[\frac{d\delta}{d\theta_2'}, \; -X_1\right],
 \end{align*}
-the Jacobian of the moments with respect to all the parameters $(\theta_2, \beta)$.</p>
-<p>We now need instruments for the nonlinear parameters too: at least $\dim(\theta_2) + \dim(\beta)$ of them. The random coefficients govern <em>how shares respond to the choice set</em>, so good instruments describe each product's competitive environment. We use:</p>
+the Jacobian of the moments with respect to all the parameters $(\theta_2, \theta_1)$.</p>
+<p>We now need instruments for the nonlinear parameters too: at least $\dim(\theta_2) + \dim(\theta_1)$ of them. The random coefficients govern <em>how shares respond to the choice set</em>, so good instruments describe each product's competitive environment. We use:</p>
 <ul>
 <li>the exogenous characteristics $x_1, x_2$ and the cost shifter $w$ (and $w^2$), as in Episode 3;</li>
 <li>the BLP instruments: the sums of the rivals' characteristics;</li>
 <li>the <em>differentiation instruments</em> of Gandhi and Houde (2019), $\sum_{k \neq j} (x_{k} - x_{j})^2$, which measure how isolated a product is in the characteristics space;</li>
 <li>interactions of the market's mean income with $x_1$ and $w$, which help identify the income interaction $\Pi$.</li>
 </ul>
-<p>Finally, the optimal instruments of Episode 4 are particularly valuable here (Reynaert and Verboven, 2014). Following Berry, Levinsohn and Pakes (1999), we approximate $\mathbb{E}\left[\partial \xi_{jm}/\partial(\theta_2, \beta) \mid z\right]$ by evaluating the derivatives at the expected value of the unobservables, $\xi = 0$ and $\omega = 0$, and at the equilibrium prices that this implies. We describe the steps below, once we have a first estimate.</p>
+<p>Finally, the optimal instruments of Episode 4 are particularly valuable here (Reynaert and Verboven, 2014). Following Berry, Levinsohn and Pakes (1999), we approximate $\mathbb{E}\left[\partial \xi_{jm}/\partial(\theta_2, \theta_1) \mid z\right]$ by evaluating the derivatives at the expected value of the unobservables, $\xi = 0$ and $\omega = 0$, and at the equilibrium prices that this implies. We describe the steps below, once we have a first estimate.</p>
 </div>
 </div>
 </div>
@@ -7916,13 +7945,14 @@ the Jacobian of the moments with respect to all the parameters $(\theta_2, \beta
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Simulation">Simulation<a class="anchor-link" href="#Simulation">¶</a></h2><p>We keep the structure of Episode 3: $J = 15$ single-product firms per market, two characteristics, the same mean tastes $\alpha = 0.7$ and $\theta = (0.8, 0.6)$, the same marginal costs and cost shifter, and Bertrand-Nash pricing. We add:</p>
+<h2 id="Simulation">Simulation<a class="anchor-link" href="#Simulation">¶</a></h2><p>We keep the structure of Episode 3: $J = 15$ single-product firms per market, two characteristics, the same mean tastes $\alpha = 0.7$ and $\beta=(0.8,0.6)$, the same marginal costs and cost shifter, and Bertrand-Nash pricing. We add:</p>
 <ul>
-<li>a <strong>random coefficient on the price</strong>, with a standard deviation $\sigma_p = 0.2$, and an <strong>interaction with income</strong>, $\pi_p = 0.3$: richer consumers are less price sensitive. Consumer $i$'s price coefficient is $-\alpha_i = -0.7 + 0.3 \, D_i + 0.2 \, \nu_{ip}$;</li>
-<li>a <strong>random coefficient on $x_1$</strong>, with standard deviation $\sigma_1 = 1$: $\theta_{1i} = 0.8 + \nu_{i1}$;</li>
-<li><strong>demographics</strong>: $D_i$ is a (demeaned) log income. Its mean varies across markets (uniform on $[-0.5, 0.5]$), with a within-market standard deviation of $0.5$. We draw $I = 200$ consumers per market. As in most Monte Carlo studies, the econometrician observes the same consumer draws that generated the data, so there is no simulation error.</li>
+<li>a <strong>random coefficient on the price</strong>, with a standard deviation $\sigma_p = 0.2$, and an <strong>interaction with income</strong>, $\pi_p = 0.3$: richer consumers are less price sensitive. Consumer $i$'s price coefficient is $-\alpha_{im}=-0.7+0.3D_{im}+0.2\nu_{im,p}$;</li>
+<li>a <strong>random coefficient on $x_1$</strong>, with standard deviation $\sigma_1 = 1$: $\beta_{1,im}=0.8+\nu_{im,1}$;</li>
+<li><strong>demographics</strong>: $D_{im}$ is centered log income. Its mean varies across markets (uniform on $[-0.5, 0.5]$), with a within-market standard deviation of $0.5$. We draw $I = 200$ consumers per market. As in most Monte Carlo studies, the econometrician observes the same consumer draws that generated the data, so there is no simulation error.</li>
 </ul>
 <p>Two departures from Episode 3: we use $M = 100$ markets instead of $50$, and we reduce the standard deviation of the demand shock $\xi$ from $1.5$ to $0.5$. The nonlinear parameters are identified by how shares respond to changes in the choice set, which is a much weaker source of variation than what identifies the linear parameters: with the data of Episode 3, the random coefficients are estimated very imprecisely.</p>
+<p>In this simulation $\theta_1=(-\alpha,\beta_1,\beta_2)\prime$ and $\theta_2=(\sigma_p,\sigma_1,\pi_p)\prime$. In the Python code, <code>beta_true</code> stores the full $\theta_1$ vector (including price), <code>theta_true</code> stores just $\beta$, and <code>theta2_true</code> stores $\theta_2$.</p>
 </div>
 </div>
 </div>
@@ -8048,11 +8078,11 @@ the Jacobian of the moments with respect to all the parameters $(\theta_2, \beta
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>For prices, we need the derivatives of the market shares with respect to prices. With $\alpha_i$ the price sensitivity of consumer $i$:
+<p>For prices, we need the derivatives of the market shares with respect to prices. Drop the market subscript for this calculation: $\alpha_i$ is consumer $i$'s price sensitivity and $q_{ij}$ is their choice probability for product $j$:
 \begin{align*}
-    \frac{\partial s_j}{\partial p_k} &amp;= -\frac{1}{I}\sum_i \alpha_i s_{ij}\left(\mathbb{1}\{j = k\} - s_{ik}\right), \qquad \text{so} \qquad \frac{\partial s}{\partial p'} = -\Lambda + \Gamma,
+    \frac{\partial s_j}{\partial p_k} &amp;= -\frac{1}{I}\sum_i \alpha_i q_{ij}\left(\mathbb{1}\{j = k\} - q_{ik}\right), \qquad \text{so} \qquad \frac{\partial s}{\partial p'} = -\Lambda + \Gamma,
 \end{align*}
-with $\Lambda = \text{diag}\left(\frac{1}{I}\sum_i \alpha_i s_{ij}\right)$ and $\Gamma = \frac{1}{I}\sum_i \alpha_i s_{i} s_{i}'$. With an ownership matrix $H$ ($H_{jk} = 1$ if the same firm sells $j$ and $k$; here $H = I_J$, since all firms sell one product), the Bertrand first-order conditions $s + \left(H \odot \frac{\partial s}{\partial p'}\right)'(p - mc) = 0$ can be rewritten as a fixed point (Morrow and Skerlos, 2011):
+with $\Lambda = \text{diag}\left(\frac{1}{I}\sum_i \alpha_i q_{ij}\right)$ and $\Gamma = \frac{1}{I}\sum_i \alpha_i q_{i} q_{i}'$. With an ownership matrix $H$ ($H_{jk} = 1$ if the same firm sells $j$ and $k$; here $H = I_J$, since all firms sell one product), the Bertrand first-order conditions $s + \left(H \odot \frac{\partial s}{\partial p'}\right)'(p - mc) = 0$ can be rewritten as a fixed point (Morrow and Skerlos, 2011):
 \begin{align*}
     p &amp;= mc + \Lambda^{-1}\left[s + (H \odot \Gamma)(p - mc)\right].
 \end{align*}
@@ -8497,6 +8527,7 @@ Name: parameter, dtype: float64
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="The-NFXP-estimator,-by-hand">The NFXP estimator, by hand<a class="anchor-link" href="#The-NFXP-estimator,-by-hand">¶</a></h3><p>We stack the data by market (arrays of shape $M \times J$), as the contraction mapping is solved market by market. <code>jax.vmap</code> runs it in all markets at once, and <code>jax.lax.while_loop</code> iterates until the largest change in $\delta$ is below the tolerance.</p>
+<p>In the code, <code>S_data</code> contains observed shares $S$. <code>solve_delta</code> runs the inner loop for one trial <code>theta2</code>. <code>concentrated_beta</code> computes $\widehat\theta_1(\theta_2)$ for that trial. <code>estimate_blp</code> runs the outer search by calling <code>gmm_objective_and_gradient</code>, which repeats both calculations every time the optimizer tries a new <code>theta2</code>.</p>
 </div>
 </div>
 </div>
@@ -8637,7 +8668,7 @@ Name: parameter, dtype: float64
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>To compute the standard errors, we need the Jacobian of the moments with respect to all the parameters, $G = \frac{1}{N}Z'[\partial \delta / \partial \theta_2', \; -X_1]$, and the covariance of the moments $\widehat{S}$, exactly as in Episode 4.</p>
+<p>To compute the standard errors, we need the Jacobian of the moments with respect to all the parameters, $G = \frac{1}{N}Z'[d\delta / d\theta_2', \; -X_1]$, and the covariance of the moments $\widehat{\Omega}$, exactly as in Episode 4.</p>
 </div>
 </div>
 </div>
@@ -8726,7 +8757,7 @@ beta (price, x1, x2):            [-0.70082743  0.86082307  0.62097889]
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Step-2:-efficient-GMM">Step 2: efficient GMM<a class="anchor-link" href="#Step-2:-efficient-GMM">¶</a></h3><p>We use the first-step residuals to compute $\widehat{S}$, set $W = \widehat{S}^{-1}$, and re-estimate, starting from the first-step estimates.</p>
+<h3 id="Step-2:-efficient-GMM">Step 2: efficient GMM<a class="anchor-link" href="#Step-2:-efficient-GMM">¶</a></h3><p>We use the first-step residuals to compute $\widehat{\Omega}$, set $W = \widehat{\Omega}^{-1}$, and re-estimate, starting from the first-step estimates.</p>
 </div>
 </div>
 </div>
@@ -9141,12 +9172,12 @@ beta (price, x1, x2):            [-0.70082743  0.86082307  0.62097889]
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Optimal-instruments">Optimal instruments<a class="anchor-link" href="#Optimal-instruments">¶</a></h2><p>We now follow the approximation of Berry, Levinsohn and Pakes (1999), the "approximate" method of PyBLP, starting from our efficient GMM estimates $(\widehat{\theta}_2, \widehat{\beta})$:</p>
+<h2 id="Optimal-instruments">Optimal instruments<a class="anchor-link" href="#Optimal-instruments">¶</a></h2><p>We now follow the approximation of Berry, Levinsohn and Pakes (1999), the "approximate" method of PyBLP, starting from our efficient GMM estimates $(\widehat{\theta}_2, \widehat{\theta}_1)$:</p>
 <ol>
 <li>Back out the marginal costs from the first-order conditions, $\widehat{mc} = p - \Lambda^{-1}\left[s + (H \odot \Gamma)(p - \widehat{mc})\right]$; with one product per firm, $\widehat{mc}_j = p_j - s_j / (\Lambda_{jj} - \Gamma_{jj})$.</li>
 <li>Regress $\widehat{mc}$ on the exogenous cost shifters $(1, x_1, x_2, w)$, and keep the predicted values: we set the unobserved cost shock to its mean, $\omega = 0$.</li>
-<li>Set $\xi = 0$, and solve for the equilibrium prices $p^*$ given these marginal costs and the estimated demand parameters. Mean utilities are then $\delta^* = X_1(p^*)\widehat{\beta}$.</li>
-<li>The optimal instruments are the derivatives of $\xi$ with respect to all the parameters, evaluated at $(\delta^*, p^*)$: $\left[\partial \delta / \partial \theta_2'\right]$ for the nonlinear parameters, and $X_1(p^*) = [p^*, x_1, x_2]$ for the linear parameters.</li>
+<li>Set $\xi = 0$, and solve for the equilibrium prices $p^*$ given these marginal costs and the estimated demand parameters. Mean utilities are then $\delta^* = X_1(p^*)\widehat{\theta}_1$.</li>
+<li>The optimal instruments are the derivatives of $\xi$ with respect to all the parameters, evaluated at $(\delta^*, p^*)$: $d\delta/d\theta_2'$ for the nonlinear parameters, and $-X_1(p^*)=-[p^*,x_1,x_2]$ for the linear parameters. The code uses the positive sign for those last columns; reversing an instrument's sign leaves the moment restriction unchanged.</li>
 </ol>
 <p>This gives exactly one instrument per parameter: the model is just-identified, so the weighting matrix does not matter.</p>
 <p>One caveat: the procedure relies on the first-step estimates. If they imply that some simulated consumers have a <em>positive</em> price coefficient, demand is no longer downward sloping for everyone, and the equilibrium prices of step 3 may not exist. The approximation then breaks down, and it is better to improve the first step (more instruments, or bounds on the parameters) than to push through.</p>
@@ -9370,7 +9401,7 @@ beta (price, x1, x2):            [-0.70082743  0.86082307  0.62097889]
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Benchmark:-PyBLP">Benchmark: PyBLP<a class="anchor-link" href="#Benchmark:-PyBLP">¶</a></h2><p>Finally, we estimate the same model with <a href="https://pyblp.readthedocs.io">PyBLP</a> (Conlon and Gortmaker, 2020), giving it the same data, the same simulated consumers and the same instruments. Two options make PyBLP compute exactly what we computed: <code>center_moments=False</code> (we did not center the moments when computing $\widehat{S}$), and a tight tolerance for the contraction.</p>
+<h2 id="Benchmark:-PyBLP">Benchmark: PyBLP<a class="anchor-link" href="#Benchmark:-PyBLP">¶</a></h2><p>Finally, we estimate the same model with <a href="https://pyblp.readthedocs.io">PyBLP</a> (Conlon and Gortmaker, 2020), giving it the same data, the same simulated consumers and the same instruments. Two options make PyBLP compute exactly what we computed: <code>center_moments=False</code> (we did not center the moments when computing $\widehat{\Omega}$), and a tight tolerance for the contraction.</p>
 </div>
 </div>
 </div>

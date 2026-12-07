@@ -305,6 +305,11 @@ p {
     margin-top: 46px;
 }
 
+.notebook-subsection {
+    margin-top: 32px;
+    scroll-margin-top: 90px;
+}
+
 .section-heading {
     display: flex;
     align-items: baseline;

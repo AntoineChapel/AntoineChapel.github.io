@@ -4,3 +4,5 @@
 AntoineChapel.github.io/
 .DS_Store
 .Rhistory
+notebooks/data/.ep5b_checkpoints/
+notebooks/__pycache__/

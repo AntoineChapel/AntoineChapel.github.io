@@ -93,6 +93,10 @@ body.jp-Notebook {
     text-transform: uppercase;
 }
 
+.ac-sidebar .ac-experimental {
+    margin-top: 18px;
+}
+
 .ac-episodes,
 .ac-toc {
     margin: 0;

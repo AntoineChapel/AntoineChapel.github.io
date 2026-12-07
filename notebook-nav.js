@@ -15,6 +15,9 @@
                 ["/EmpiricalIO/IO_Ep6.html", "Episode 6", "MPEC"],
                 ["/EmpiricalIO/IO_Ep7.html", "Episode 7", "Merger Simulation"],
             ],
+            experimental: [
+                ["/EmpiricalIO/IO_Ep5b.html", "Optional reading", "Machine-Learned Optimal Instruments"],
+            ],
         },
         "bayesian-methods": {
             title: "Bayesian Methods",
@@ -74,18 +77,25 @@
     // Sidebar
     var sidebar = el("aside", { class: "ac-sidebar", id: "ac-sidebar", "aria-label": series.title });
     sidebar.appendChild(el("a", { class: "ac-series", href: series.home }, [series.title]));
-    var list = el("ol", { class: "ac-episodes" });
-    series.items.forEach(function (item, i) {
-        var link = el("a", { href: item[0] }, [el("span", { class: "ac-ep" }, [item[1]]), item[2]]);
-        var li = el("li", {}, [link]);
-        if (i === current) {
-            link.setAttribute("aria-current", "page");
-            var toc = headingLinks();
-            if (toc) li.appendChild(toc);
-        }
-        list.appendChild(li);
-    });
-    sidebar.appendChild(list);
+    function episodeList(items, tag) {
+        var list = el(tag, { class: "ac-episodes" });
+        items.forEach(function (item) {
+            var link = el("a", { href: item[0] }, [el("span", { class: "ac-ep" }, [item[1]]), item[2]]);
+            var li = el("li", {}, [link]);
+            if (path === item[0]) {
+                link.setAttribute("aria-current", "page");
+                var toc = headingLinks();
+                if (toc) li.appendChild(toc);
+            }
+            list.appendChild(li);
+        });
+        return list;
+    }
+    sidebar.appendChild(episodeList(series.items, "ol"));
+    if (series.experimental) {
+        sidebar.appendChild(el("a", { class: "ac-series ac-experimental", href: "/codes.html#experimental-notebooks" }, ["Experimental Notebooks"]));
+        sidebar.appendChild(episodeList(series.experimental, "ul"));
+    }
     document.body.appendChild(sidebar);
     document.body.classList.add("ac-has-sidebar");
 

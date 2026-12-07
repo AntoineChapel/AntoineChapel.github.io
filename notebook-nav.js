@@ -16,7 +16,8 @@
                 ["/EmpiricalIO/IO_Ep7.html", "Episode 7", "Merger Simulation"],
             ],
             experimental: [
-                ["/EmpiricalIO/IO_Ep5b.html", "Optional reading", "Machine-Learned Optimal Instruments"],
+                ["/EmpiricalIO/IO_DMLIV.html", "Optional reading", "DML-IV in Berry (1994)"],
+                ["/EmpiricalIO/IO_OptimalPrice.html", "Optional reading", "Learning the Expected-Price Instrument"],
             ],
         },
         "bayesian-methods": {

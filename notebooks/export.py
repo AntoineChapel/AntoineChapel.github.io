@@ -21,7 +21,6 @@ PAGES = {
     "IO_Ep4_GMM": ("EmpiricalIO/IO_Ep4.html", "Empirical IO, Episode 4: GMM Refresher", "empirical-io"),
     "IO_Ep5_BLP": ("EmpiricalIO/IO_Ep5.html", "Empirical IO, Episode 5: BLP", "empirical-io"),
     "IO_Ep5b_MLInstruments": ("EmpiricalIO/IO_Ep5b.html", "Empirical IO, Archive: Machine-Learned Optimal Instruments", "empirical-io"),
-    "IO_DMLIV": ("EmpiricalIO/IO_DMLIV.html", "Empirical IO: DML-IV in Berry (1994)", "empirical-io"),
     "IO_OptimalPrice": ("EmpiricalIO/IO_OptimalPrice.html", "Empirical IO: Learning the Expected-Price Instrument", "empirical-io"),
     "IO_Ep6_MPEC": ("EmpiricalIO/IO_Ep6.html", "Empirical IO, Episode 6: MPEC", "empirical-io"),
     "IO_Ep7_Mergers": ("EmpiricalIO/IO_Ep7.html", "Empirical IO, Episode 7: Merger Simulation", "empirical-io"),

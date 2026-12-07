@@ -8952,6 +8952,285 @@ Debiased: False
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ep3-supply">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Estimation:-Adding-a-Supply-Side">Estimation: Adding a Supply Side<a class="anchor-link" href="#Estimation:-Adding-a-Supply-Side">¶</a></h2><p>So far we have used Bertrand pricing to <strong>simulate</strong> the data, but we did not ask the estimator to fit the pricing equation. Can that equation also tell us something about the price coefficient? We keep the same markets, the same logit demand, and the same linear cost model. As in <a href="https://www.its.caltech.edu/~mshum/gradio/papers/Berry1994.pdf#page=14">Berry (1994), Section 6</a>, we treat the pricing equation as a second estimating equation.</p>
+<h3 id="Start-with-the-pricing-equation-alone">Start with the pricing equation alone<a class="anchor-link" href="#Start-with-the-pricing-equation-alone">¶</a></h3><p>We do not observe marginal cost. But in our single-product Bertrand model we observe the price and the share, so any candidate value of $\alpha$ tells us what marginal cost must have been. Define $h_{jm}=1/(1-s_{jm})$. The pricing equation is
+\begin{align*}
+p_{jm} &amp;= \gamma_0 + x_{jm}'\gamma + \gamma_w w_{jm} + \tau h_{jm} + \omega_{jm},
+\qquad \tau = \frac{1}{\alpha}.
+\end{align*}</p>
+<p>This looks like a linear regression, just like the demand equation. But $h_{jm}$ is endogenous: a cost shock changes the equilibrium price and thus the share. We instrument $h_{jm}$ with the sums of rivals' characteristics that we constructed above. Here they play a different role: rivals' characteristics move my share and markup, but they do not enter my own marginal cost and are independent of my cost shock in this simulation. The cost shifter $w_{jm}$ stays <strong>in</strong> the cost equation.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=ep3-supply-iv">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">supply_data</span> <span class="o">=</span> <span class="n">agg_data</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">supply_data</span><span class="p">[</span><span class="s2">"w"</span><span class="p">]</span> <span class="o">=</span> <span class="n">supply_data</span><span class="p">[</span><span class="s2">"demand_instruments0"</span><span class="p">]</span>
+<span class="n">supply_data</span><span class="p">[</span><span class="s2">"rival_x1"</span><span class="p">]</span> <span class="o">=</span> <span class="n">supply_data</span><span class="p">[</span><span class="s2">"demand_instruments1"</span><span class="p">]</span>
+<span class="n">supply_data</span><span class="p">[</span><span class="s2">"rival_x2"</span><span class="p">]</span> <span class="o">=</span> <span class="n">supply_data</span><span class="p">[</span><span class="s2">"demand_instruments2"</span><span class="p">]</span>
+<span class="n">supply_data</span><span class="p">[</span><span class="s2">"markup_term"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">supply_data</span><span class="p">[</span><span class="s2">"shares"</span><span class="p">])</span>
+
+<span class="n">supply_iv</span> <span class="o">=</span> <span class="n">IV2SLS</span><span class="o">.</span><span class="n">from_formula</span><span class="p">(</span>
+    <span class="s2">"prices ~ 1 + x1 + x2 + w + [markup_term ~ rival_x1 + rival_x2]"</span><span class="p">,</span>
+    <span class="n">data</span><span class="o">=</span><span class="n">supply_data</span><span class="p">,</span>
+<span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">cov_type</span><span class="o">=</span><span class="s2">"clustered"</span><span class="p">,</span> <span class="n">clusters</span><span class="o">=</span><span class="n">supply_data</span><span class="p">[</span><span class="s2">"market_ids"</span><span class="p">])</span>
+
+<span class="n">tau_hat</span> <span class="o">=</span> <span class="n">supply_iv</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"markup_term"</span><span class="p">]</span>
+<span class="n">price_coef_supply</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span> <span class="o">/</span> <span class="n">tau_hat</span>
+<span class="c1"># Delta-method standard error for the transformation -1 / tau.</span>
+<span class="n">price_se_supply</span> <span class="o">=</span> <span class="n">supply_iv</span><span class="o">.</span><span class="n">std_errors</span><span class="p">[</span><span class="s2">"markup_term"</span><span class="p">]</span> <span class="o">/</span> <span class="n">tau_hat</span><span class="o">**</span><span class="mi">2</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ep3-joint">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="Estimate-demand-and-supply-together">Estimate demand and supply together<a class="anchor-link" href="#Estimate-demand-and-supply-together">¶</a></h3><p>Instead of estimating a separate price coefficient from each equation, we can tell the estimator that the <strong>same</strong> $\alpha$ appears in both. Given a candidate $\alpha$, subtract the implied markup from observed price to recover $mc_{jm}(\alpha)$. There is no need to solve a new pricing equilibrium: we already observe the shares. Then use both sets of IV moments:
+\begin{align*}
+\xi_{jm}(\alpha,\theta) &amp;= \log(s_{jm}/s_{0m}) + \alpha p_{jm} - x_{jm}'\theta,\\
+\omega_{jm}(\alpha,\gamma_0,\gamma,\gamma_w) &amp;= p_{jm} - \frac{h_{jm}}{\alpha}
+    - \gamma_0 - x_{jm}'\gamma - \gamma_w w_{jm},\\
+E[Z_{D,jm}\xi_{jm}] &amp;= 0, \qquad E[Z_{S,jm}\omega_{jm}] = 0.
+\end{align*}</p>
+<p>GMM chooses the parameters to bring both sets of sample moments close to zero. We keep the demand instruments from above and add the supply instruments from the pricing regression. In <a href="https://pyblp.readthedocs.io/en/stable/_api/pyblp.Problem.html">PyBLP</a>, the third formula gives the cost equation; <code>None</code> in the second slot means we are still using simple logit. We start the search for $-\alpha$ at the demand-only estimate, not at the truth. Both GMM fits use the same demand instruments and cluster by market.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=ep3-joint-fit">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">supply_data</span><span class="p">[</span><span class="s2">"firm_ids"</span><span class="p">]</span> <span class="o">=</span> <span class="n">supply_data</span><span class="p">[</span><span class="s2">"product_ids"</span><span class="p">]</span>  <span class="c1"># one firm per product in each market</span>
+<span class="n">supply_data</span><span class="p">[</span><span class="s2">"clustering_ids"</span><span class="p">]</span> <span class="o">=</span> <span class="n">supply_data</span><span class="p">[</span><span class="s2">"market_ids"</span><span class="p">]</span>
+<span class="n">supply_data</span><span class="p">[</span><span class="s2">"supply_instruments0"</span><span class="p">]</span> <span class="o">=</span> <span class="n">supply_data</span><span class="p">[</span><span class="s2">"rival_x1"</span><span class="p">]</span>
+<span class="n">supply_data</span><span class="p">[</span><span class="s2">"supply_instruments1"</span><span class="p">]</span> <span class="o">=</span> <span class="n">supply_data</span><span class="p">[</span><span class="s2">"rival_x2"</span><span class="p">]</span>
+
+<span class="n">cost_formulation</span> <span class="o">=</span> <span class="n">pyblp</span><span class="o">.</span><span class="n">Formulation</span><span class="p">(</span><span class="s2">"1 + x1 + x2 + w"</span><span class="p">)</span>
+<span class="n">demand_only</span> <span class="o">=</span> <span class="n">pyblp</span><span class="o">.</span><span class="n">Problem</span><span class="p">(</span><span class="n">formulation</span><span class="p">,</span> <span class="n">supply_data</span><span class="p">)</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span>
+    <span class="n">method</span><span class="o">=</span><span class="s2">"2s"</span><span class="p">,</span> <span class="n">W_type</span><span class="o">=</span><span class="s2">"clustered"</span><span class="p">,</span> <span class="n">se_type</span><span class="o">=</span><span class="s2">"clustered"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">joint_problem</span> <span class="o">=</span> <span class="n">pyblp</span><span class="o">.</span><span class="n">Problem</span><span class="p">(</span>
+    <span class="p">(</span><span class="n">formulation</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">cost_formulation</span><span class="p">),</span> <span class="n">supply_data</span><span class="p">,</span> <span class="n">costs_type</span><span class="o">=</span><span class="s2">"linear"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">joint_results</span> <span class="o">=</span> <span class="n">joint_problem</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span>
+    <span class="n">beta</span><span class="o">=</span><span class="p">[</span><span class="n">demand_only</span><span class="o">.</span><span class="n">beta</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">],</span>
+    <span class="n">beta_bounds</span><span class="o">=</span><span class="p">([</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">1e-3</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">]),</span>
+    <span class="n">method</span><span class="o">=</span><span class="s2">"2s"</span><span class="p">,</span> <span class="n">W_type</span><span class="o">=</span><span class="s2">"clustered"</span><span class="p">,</span> <span class="n">se_type</span><span class="o">=</span><span class="s2">"clustered"</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ep3-supply-tables">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">price_comparison</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s2">"Estimate"</span><span class="p">:</span> <span class="p">[</span><span class="n">demand_only</span><span class="o">.</span><span class="n">beta</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">price_coef_supply</span><span class="p">,</span> <span class="n">joint_results</span><span class="o">.</span><span class="n">beta</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span>
+    <span class="s2">"Std. error"</span><span class="p">:</span> <span class="p">[</span><span class="n">demand_only</span><span class="o">.</span><span class="n">beta_se</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">price_se_supply</span><span class="p">,</span> <span class="n">joint_results</span><span class="o">.</span><span class="n">beta_se</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span>
+<span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"Demand only"</span><span class="p">,</span> <span class="s2">"Pricing equation only"</span><span class="p">,</span> <span class="s2">"Joint demand and supply"</span><span class="p">])</span>
+<span class="n">display</span><span class="p">(</span><span class="n">price_comparison</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+<span class="n">display</span><span class="p">(</span><span class="n">supply_iv</span><span class="o">.</span><span class="n">first_stage</span><span class="o">.</span><span class="n">diagnostics</span><span class="p">[[</span><span class="s2">"partial.rsquared"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+
+<span class="n">cost_comparison</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s2">"True"</span><span class="p">:</span> <span class="p">[</span><span class="n">gamma_0</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">gamma_x</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">gamma_x</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="n">gamma_w</span><span class="p">],</span>
+    <span class="s2">"Pricing equation only"</span><span class="p">:</span> <span class="n">supply_iv</span><span class="o">.</span><span class="n">params</span><span class="p">[[</span><span class="s2">"Intercept"</span><span class="p">,</span> <span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
+    <span class="s2">"Joint estimate"</span><span class="p">:</span> <span class="n">joint_results</span><span class="o">.</span><span class="n">gamma</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span>
+    <span class="s2">"Joint std. error"</span><span class="p">:</span> <span class="n">joint_results</span><span class="o">.</span><span class="n">gamma_se</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span>
+<span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"Constant"</span><span class="p">,</span> <span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">])</span>
+<span class="n">display</span><span class="p">(</span><span class="n">cost_comparison</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Estimate</th>
+<th>Std. error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Demand only</th>
+<td>-0.6690</td>
+<td>0.0741</td>
+</tr>
+<tr>
+<th>Pricing equation only</th>
+<td>-0.4163</td>
+<td>0.1608</td>
+</tr>
+<tr>
+<th>Joint demand and supply</th>
+<td>-0.6701</td>
+<td>0.0725</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>partial.rsquared</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>markup_term</th>
+<td>0.001</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>True</th>
+<th>Pricing equation only</th>
+<th>Joint estimate</th>
+<th>Joint std. error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Constant</th>
+<td>0.50</td>
+<td>-0.5242</td>
+<td>0.4255</td>
+<td>0.1706</td>
+</tr>
+<tr>
+<th>x1</th>
+<td>0.05</td>
+<td>-0.0009</td>
+<td>0.0434</td>
+<td>0.0119</td>
+</tr>
+<tr>
+<th>x2</th>
+<td>0.05</td>
+<td>0.0346</td>
+<td>0.0552</td>
+<td>0.0092</td>
+</tr>
+<tr>
+<th>w</th>
+<td>0.35</td>
+<td>0.3714</td>
+<td>0.3666</td>
+<td>0.0079</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ep3-supply-takeaway">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The true price coefficient is $-0.7$. On this draw, demand alone gives $-0.669$ and the joint fit gives $-0.670$. The market-clustered standard error barely moves. The pricing equation on its own is much less precise: after accounting for own characteristics and $w$, the rival instruments explain only about 0.1% of the remaining variation in the markup term (the partial $R^2$ above). The joint fit also gives us a cost equation: for example, the estimated coefficient on $w$ is $0.367$, compared with the true $0.35$. The true costs were not used in either supply fit.</p>
+<p>The extra information comes from assuming Bertrand pricing and a valid cost equation, not just from adding more instruments to demand. If we get the pricing rule or the cost equation wrong, the supply moments can pull the demand estimates away from the truth. <a href="/EmpiricalIO/IO_Ep4.html">Episode 4</a> explains GMM in more detail.</p>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ee1fa620">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">

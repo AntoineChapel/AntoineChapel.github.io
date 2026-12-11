@@ -15,6 +15,9 @@ REPO = Path(__file__).resolve().parent.parent
 
 # notebook name -> (output HTML, page title, series id used by notebook-nav.js)
 PAGES = {
+    "Matching_Ep1_ChooSiow": ("Matching/Matching_Ep1.html", "Matching Estimation, Episode 1: Choo–Siow", "matching-estimation"),
+    "Matching_Ep2_GalichonSalanie": ("Matching/Matching_Ep2.html", "Matching Estimation, Episode 2: Galichon–Salanié", "matching-estimation"),
+    "Matching_Ep3_Fox": ("Matching/Matching_Ep3.html", "Matching Estimation, Episode 3: Fox", "matching-estimation"),
     "IO_Ep1_MLE": ("EmpiricalIO/IO_Ep1.html", "Empirical IO, Episode 1: Maximum Likelihood Refresher", "empirical-io"),
     "IO_Ep2_Logit": ("EmpiricalIO/IO_Ep2.html", "Empirical IO, Episode 2: Multinomial Logit", "empirical-io"),
     "IO_Ep3_Berry": ("EmpiricalIO/IO_Ep3.html", "Empirical IO, Episode 3: Berry (1994)", "empirical-io"),

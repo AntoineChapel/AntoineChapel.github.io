@@ -3,6 +3,15 @@
 // To add an episode, add a line to the matching list below.
 (function () {
     var SERIES = {
+        "matching-estimation": {
+            title: "Matching Estimation",
+            home: "/codes.html#matching-estimation",
+            items: [
+                ["/Matching/Matching_Ep1.html", "Episode 1", "Choo–Siow"],
+                ["/Matching/Matching_Ep2.html", "Episode 2", "Galichon–Salanié"],
+                ["/Matching/Matching_Ep3.html", "Episode 3", "Fox"],
+            ],
+        },
         "empirical-io": {
             title: "Empirical IO",
             home: "/codes.html#empirical-io",

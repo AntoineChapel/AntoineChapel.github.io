@@ -19,10 +19,11 @@
                 ["/EmpiricalIO/IO_Ep1.html", "Episode 1", "Maximum Likelihood Refresher"],
                 ["/EmpiricalIO/IO_Ep2.html", "Episode 2", "Multinomial Logit"],
                 ["/EmpiricalIO/IO_Ep3.html", "Episode 3", "Berry (1994)"],
-                ["/EmpiricalIO/IO_Ep4.html", "Episode 4", "GMM Refresher"],
-                ["/EmpiricalIO/IO_Ep5.html", "Episode 5", "BLP"],
-                ["/EmpiricalIO/IO_Ep6.html", "Episode 6", "MPEC"],
-                ["/EmpiricalIO/IO_Ep7.html", "Episode 7", "Merger Simulation"],
+                ["/EmpiricalIO/IO_Ep4.html", "Episode 4", "Estimating Demand and Supply Simultaneously"],
+                ["/EmpiricalIO/IO_Ep5.html", "Episode 5", "GMM Refresher"],
+                ["/EmpiricalIO/IO_Ep6.html", "Episode 6", "BLP"],
+                ["/EmpiricalIO/IO_Ep7.html", "Episode 7", "MPEC"],
+                ["/EmpiricalIO/IO_Ep8.html", "Episode 8", "Merger Simulation"],
             ],
             experimental: [
                 ["/EmpiricalIO/IO_OptimalPrice.html", "Optional reading", "Learning the Expected-Price Instrument"],
@@ -57,6 +58,11 @@
     if (!series) return;
 
     var path = window.location.pathname;
+    // Bookmarks to the former supply section of the Berry notebook.
+    if (path === "/EmpiricalIO/IO_Ep3.html" && window.location.hash === "#Estimation:-Adding-a-Supply-Side") {
+        window.location.replace("/EmpiricalIO/IO_Ep4.html");
+        return;
+    }
     var current = -1;
     series.items.forEach(function (item, i) {
         if (path === item[0]) current = i;

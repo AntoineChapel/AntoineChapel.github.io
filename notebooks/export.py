@@ -1,9 +1,9 @@
 """Run the notebooks of the site and export them to HTML pages with the site navigation.
 
 Usage (from the repository root, with the environment of notebooks/requirements.txt):
-    python notebooks/export.py IO_Ep4_GMM            # execute + export one notebook
+    python notebooks/export.py IO_Ep5_GMM            # execute + export one notebook
     python notebooks/export.py --all                 # execute + export every notebook below
-    python notebooks/export.py --no-execute IO_Ep4_GMM  # export only (e.g. after a markdown edit)
+    python notebooks/export.py --no-execute IO_Ep5_GMM  # export only (e.g. after a markdown edit)
 """
 import os
 import re
@@ -21,12 +21,13 @@ PAGES = {
     "IO_Ep1_MLE": ("EmpiricalIO/IO_Ep1.html", "Empirical IO, Episode 1: Maximum Likelihood Refresher", "empirical-io"),
     "IO_Ep2_Logit": ("EmpiricalIO/IO_Ep2.html", "Empirical IO, Episode 2: Multinomial Logit", "empirical-io"),
     "IO_Ep3_Berry": ("EmpiricalIO/IO_Ep3.html", "Empirical IO, Episode 3: Berry (1994)", "empirical-io"),
-    "IO_Ep4_GMM": ("EmpiricalIO/IO_Ep4.html", "Empirical IO, Episode 4: GMM Refresher", "empirical-io"),
-    "IO_Ep5_BLP": ("EmpiricalIO/IO_Ep5.html", "Empirical IO, Episode 5: BLP", "empirical-io"),
+    "IO_Ep4_Supply": ("EmpiricalIO/IO_Ep4.html", "Empirical IO, Episode 4: Estimating Demand and Supply Simultaneously", "empirical-io"),
+    "IO_Ep5_GMM": ("EmpiricalIO/IO_Ep5.html", "Empirical IO, Episode 5: GMM Refresher", "empirical-io"),
+    "IO_Ep6_BLP": ("EmpiricalIO/IO_Ep6.html", "Empirical IO, Episode 6: BLP", "empirical-io"),
     "IO_Ep5b_MLInstruments": ("EmpiricalIO/IO_Ep5b.html", "Empirical IO, Archive: Machine-Learned Optimal Instruments", "empirical-io"),
     "IO_OptimalPrice": ("EmpiricalIO/IO_OptimalPrice.html", "Empirical IO: Learning the Expected-Price Instrument", "empirical-io"),
-    "IO_Ep6_MPEC": ("EmpiricalIO/IO_Ep6.html", "Empirical IO, Episode 6: MPEC", "empirical-io"),
-    "IO_Ep7_Mergers": ("EmpiricalIO/IO_Ep7.html", "Empirical IO, Episode 7: Merger Simulation", "empirical-io"),
+    "IO_Ep7_MPEC": ("EmpiricalIO/IO_Ep7.html", "Empirical IO, Episode 7: MPEC", "empirical-io"),
+    "IO_Ep8_Mergers": ("EmpiricalIO/IO_Ep8.html", "Empirical IO, Episode 8: Merger Simulation", "empirical-io"),
     "Bayes_Ep1_Binary": ("BayesSeries/Bayes_Ep1.html", "Bayesian Methods, Episode 1: The mean of binary data", "bayesian-methods"),
     "Bayes_Ep2_Logit": ("BayesSeries/Bayes_Ep2.html", "Bayesian Methods, Episode 2: Multinomial Discrete Choice", "bayesian-methods"),
     "Bayes_Ep3_QuasiBayesGMM": ("BayesSeries/Bayes_Ep3.html", "Bayesian Methods, Episode 3: Quasi-Bayesian GMM", "bayesian-methods"),

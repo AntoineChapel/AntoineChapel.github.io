@@ -1,4 +1,4 @@
-"""Replay Episode 4's draws with five cross-fitted price learners.
+"""Replay Episode 5's draws with five cross-fitted price learners.
 
 From the repo root in the notebook environment:
     python notebooks/run_optimal_price.py --workers 4
@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-EP4 = HERE / 'IO_Ep4_GMM.ipynb'
+EP5 = HERE / 'IO_Ep5_GMM.ipynb'
 PRICE = HERE / 'IO_OptimalPrice.ipynb'
 RESULT = HERE / 'data' / 'berry_optimal_price_mc.csv'
 BENCHMARKS = ('OLS', 'IV (w only)', '2SLS', 'Two-step GMM',
@@ -42,7 +42,7 @@ def sources():
     learning = [('import optax', None), ('@jax.jit\ndef lasso_path', None),
                 ('def grow_tree', None), ('def init_network', None),
                 ('learners = ', '\n\n\nfeatures =')]
-    return ([select(EP4, *spec) for spec in setup] + [select(PRICE, *spec) for spec in learning])
+    return ([select(EP5, *spec) for spec in setup] + [select(PRICE, *spec) for spec in learning])
 
 
 def initialize(cells, cpus):

@@ -21,9 +21,10 @@
                 ["/EmpiricalIO/IO_Ep3.html", "Episode 3", "Berry (1994)"],
                 ["/EmpiricalIO/IO_Ep4.html", "Episode 4", "GMM Refresher"],
                 ["/EmpiricalIO/IO_Ep5.html", "Episode 5", "Estimating Demand and Supply Simultaneously"],
-                ["/EmpiricalIO/IO_Ep6.html", "Episode 6", "BLP"],
-                ["/EmpiricalIO/IO_Ep7.html", "Episode 7", "MPEC"],
-                ["/EmpiricalIO/IO_Ep8.html", "Episode 8", "Merger Simulation"],
+                ["/EmpiricalIO/IO_Ep6.html", "Episode 6", "Generalized Extreme Value Models (GEV)"],
+                ["/EmpiricalIO/IO_Ep7.html", "Episode 7", "BLP"],
+                ["/EmpiricalIO/IO_Ep8.html", "Episode 8", "MPEC"],
+                ["/EmpiricalIO/IO_Ep9.html", "Episode 9", "Merger Simulation"],
             ],
             experimental: [
                 ["/EmpiricalIO/IO_OptimalPrice.html", "Optional reading", "Learning the Expected-Price Instrument"],
@@ -42,12 +43,12 @@
             title: "Math+Econ+Code Materials",
             home: "/codes.html#math-econ-code",
             items: [
-                ["/mec1_python.html", "Lecture 1", "Introduction to Python"],
-                ["/mec2_opti.html", "Lecture 2", "Optimization"],
-                ["/mec3_dynprog.html", "Lecture 3", "Dynamic Programming"],
-                ["/mec4_numopt.html", "Lecture 4", "Numerical Methods for Optimization"],
-                ["/mec5_maxlik.html", "Lecture 5", "Maximum Likelihood and Discrete Choice"],
-                ["/mec6_blprust.html", "Lecture 6", "Nested Fixed-Point Algorithms: BLP, Rust"],
+                ["/MathEconCode/mec1_python.html", "Lecture 1", "Introduction to Python"],
+                ["/MathEconCode/mec2_opti.html", "Lecture 2", "Optimization"],
+                ["/MathEconCode/mec3_dynprog.html", "Lecture 3", "Dynamic Programming"],
+                ["/MathEconCode/mec4_numopt.html", "Lecture 4", "Numerical Methods for Optimization"],
+                ["/MathEconCode/mec5_maxlik.html", "Lecture 5", "Maximum Likelihood and Discrete Choice"],
+                ["/MathEconCode/mec6_blprust.html", "Lecture 6", "Nested Fixed-Point Algorithms: BLP, Rust"],
             ],
         },
     };
@@ -58,6 +59,82 @@
     if (!series) return;
 
     var path = window.location.pathname;
+    // Only redirect old section links. Shared headings (e.g. References) stay on the current page.
+    var movedSections = {
+        "/EmpiricalIO/IO_Ep6.html": {
+            page: "/EmpiricalIO/IO_Ep7.html",
+            sections: [
+                "Episode-6:-BLP",
+                "Why-random-coefficients?-Substitution-patterns",
+                "The-random-coefficients-logit-model",
+                "The-same-utility-in-matrix-notation",
+                "From-consumer-choices-to-market-shares",
+                "Estimation:-the-nested-fixed-point-(NFXP)",
+                "Inner-loop:-match-the-observed-shares",
+                "Outer-loop:-compare-trials-using-the-IV-moments",
+                "The-gradient-used-in-the-code",
+                "Two-step-efficient-GMM,-standard-errors-and-instruments",
+                "Simulation",
+                "Instruments",
+                "Benchmark:-the-plain-logit-model",
+                "The-NFXP-estimator,-by-hand",
+                "Step-1:-GMM-with-$W-=-(Z'Z/N)%5E%7B-1%7D$",
+                "Step-2:-efficient-GMM",
+                "Substitution-patterns:-logit-vs.-BLP",
+                "Adding-the-supply-side",
+                "Two-step-GMM-with-demand-and-supply",
+                "Optimal-instruments",
+                "Demand-only",
+                "Demand-and-supply-together",
+                "Benchmark:-PyBLP",
+                "PyBLP-with-a-supply-side",
+            ],
+        },
+        "/EmpiricalIO/IO_Ep7.html": {
+            page: "/EmpiricalIO/IO_Ep8.html",
+            sections: [
+                "Episode-7:-MPEC",
+                "The-principle",
+                "BLP-as-an-MPEC",
+                "The-data-and-the-NFXP-estimator-of-Episode-6",
+                "The-MPEC-estimator",
+                "NFXP-vs.-MPEC",
+                "The-inner-tolerance-of-NFXP",
+                "A-remark-on-the-sign-of-the-standard-deviations",
+            ],
+        },
+        "/EmpiricalIO/IO_Ep8.html": {
+            page: "/EmpiricalIO/IO_Ep9.html",
+            sections: [
+                "Episode-8:-Merger-Simulation",
+                "Theory",
+                "Multi-product-Bertrand-Nash-pricing",
+                "Is-the-old-price-still-optimal-?",
+                "Merger-simulation-in-three-steps",
+                "Welfare",
+                "A-merger-in-our-simulated-markets",
+                "Consumer-surplus",
+                "A-check-with-PyBLP",
+                "Nevo's-cereal-data,-with-PyBLP",
+                "Elasticities,-costs-and-markups",
+                "Simulating-a-merger",
+            ],
+        },
+    };
+    var moved = movedSections[path];
+    if (moved && window.location.hash) {
+        var fragment = window.location.hash.slice(1);
+        var section = moved.sections.find(function (id) {
+            return encodeURI(id) === fragment || id === fragment;
+        });
+        if (section && !document.getElementById(section)) {
+            section = section.replace(/^Episode-([678]):/, function (_, number) {
+                return "Episode-" + (Number(number) + 1) + ":";
+            }).replace(/-estimator-of-Episode-6$/, "-estimator-of-Episode-7");
+            window.location.replace(moved.page + window.location.search + "#" + encodeURI(section));
+            return;
+        }
+    }
     // Keep links to sections that traded episode numbers working.
     var oldSupplySections = ["#Data-Simulation", "#Recovering-Marginal-Costs", "#Estimation:-Adding-a-Supply-Side",
         "#Estimating-the-Two-Equations-Simultaneously", "#Estimation-with-PyBLP", "#Monte-Carlo:-Demand-Only-vs.-Demand-and-Supply",

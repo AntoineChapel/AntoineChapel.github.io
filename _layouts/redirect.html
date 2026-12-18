@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lecture moved | Antoine Chapel</title>
+  <link rel="canonical" href="{{ page.destination | absolute_url }}">
+  <noscript><meta http-equiv="refresh" content="0; url={{ page.destination }}"></noscript>
+</head>
+<body>
+  <p>This lecture has moved. <a id="destination" href="{{ page.destination }}">Open the lecture</a> or <a href="/">return home</a>.</p>
+  <script>
+    location.replace(document.getElementById('destination').href + location.search + location.hash);
+  </script>
+</body>
+</html>

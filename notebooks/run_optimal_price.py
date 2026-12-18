@@ -1,4 +1,4 @@
-"""Replay Episode 4's draws with five cross-fitted price learners.
+"""Replay Episode 3's saved draws with five cross-fitted price learners.
 
 From the repo root in the notebook environment:
     python notebooks/run_optimal_price.py --workers 4
@@ -12,6 +12,8 @@ import os
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+EP3 = HERE / 'IO_Ep3_Berry.ipynb'
+DRAWS = HERE / 'data' / 'berry.npz'
 EP4 = HERE / 'IO_Ep4_GMM.ipynb'
 PRICE = HERE / 'IO_OptimalPrice.ipynb'
 RESULT = HERE / 'data' / 'berry_optimal_price_mc.csv'
@@ -32,17 +34,77 @@ def select(path, prefix, stop=None):
     return source
 
 
+# JAX equivalents of Episode 5's two prediction rules for the batched experiment.
+# Executed with Episode 3's pricing solver and Episode 4's GMM functions below.
+PRICE_BENCHMARKS = """\
+def feasible_optimal_price_instrument(data, beta_first_step, return_shares=False):
+    alpha_hat = -beta_first_step[0]
+    theta_hat = beta_first_step[1:]
+    prices = data["prices"].to_numpy()
+    shares = data["shares"].to_numpy()
+
+    # Step 2: back out marginal costs from the Bertrand first-order condition
+    mc_hat = prices - 1 / (alpha_hat * (1 - shares))
+
+    # Step 3: predict marginal costs with the observed cost shifters
+    C = jnp.column_stack([jnp.ones(N), data["x1"].to_numpy(), data["x2"].to_numpy(), data["demand_instruments0"].to_numpy()])
+    gamma_hat = jnp.linalg.solve(C.T @ C, C.T @ mc_hat)
+    mc_predicted = (C @ gamma_hat).reshape(M, J)
+
+    # Step 4: equilibrium prices when xi = 0 and omega = 0
+    characteristics = jnp.array(data[["x1", "x2"]].to_numpy()).reshape(M, J, K)
+    v_hat = characteristics @ theta_hat
+    p_star, s_star = solve_prices_many_markets(v_hat, jnp.zeros((M, J)), mc_predicted, alpha_hat, price_damping, num_price_iter)
+    if return_shares:
+        return p_star.reshape(-1), s_star.reshape(-1)
+    return p_star.reshape(-1)
+
+
+def oracle_optimal_price_instrument(data, key, num_draws=100):
+    characteristics = jnp.array(data[["x1", "x2"]].to_numpy()).reshape(M, J, K)
+    w = jnp.array(data["demand_instruments0"].to_numpy()).reshape(M, J)
+
+    # Draws of the unobserved shocks, from their true distribution
+    key_xi, key_omega = jax.random.split(key)
+    xi_draws = xi_scale * jax.random.normal(key_xi, shape=(num_draws, M, J))
+    omega_draws = omega_scale * jax.random.normal(key_omega, shape=(num_draws, M, J))
+
+    # True mean utilities and marginal costs, for each draw
+    v = jnp.broadcast_to(characteristics @ theta_true, (num_draws, M, J))
+    mc_draws = gamma_0 + characteristics @ gamma_x + gamma_w * w + omega_draws
+
+    # Solve the equilibrium for every (draw, market) pair, then average the prices over draws
+    p_draws, _ = solve_prices_many_markets(
+        v.reshape(num_draws * M, J),
+        xi_draws.reshape(num_draws * M, J),
+        mc_draws.reshape(num_draws * M, J),
+        alpha_true,
+        price_damping,
+        num_price_iter,
+    )
+    return p_draws.reshape(num_draws, M, J).mean(axis=0).reshape(-1)
+
+
+def optimal_iv(y, X, price_instrument):
+    # Just-identified IV with the instruments (E[p|z], x1, x2): beta = (A'X)^{-1} A'y
+    A = jnp.column_stack([price_instrument, X[:, 1], X[:, 2]])
+    beta = jnp.linalg.solve(A.T @ X, A.T @ y)
+    se = gmm_standard_errors(beta, y, X, A, jnp.eye(3))
+    return beta, se
+"""
+
+
 def sources():
-    setup = [('import jax', None), ('M = 50', None),
-             ('@jax.jit\ndef market_shares_one_market', None),
-             ('def solve_prices_one_market', None),
-             ('def add_blp_instruments', '\n\ndata = simulate_dataset'),
-             ('def build_arrays', '\n\ny, X, Z_just, Z_over ='),
-             ('def sample_moments', None), ('def feasible_optimal_price_instrument', None)]
+    setup = [select(EP4, 'import jax'), select(EP3, 'key = jax.random.key(123)'),
+             select(EP3, '@jax.jit\ndef market_shares_one_market'),
+             select(EP3, 'def solve_prices_one_market'),
+             select(EP4, 'def build_arrays', '\n\ny, X, Z_just, Z_over ='),
+             select(EP4, 'def sample_moments'),
+             PRICE_BENCHMARKS]
     learning = [('import optax', None), ('@jax.jit\ndef lasso_path', None),
                 ('def grow_tree', None), ('def init_network', None),
                 ('learners = ', '\n\n\nfeatures =')]
-    return ([select(EP4, *spec) for spec in setup] + [select(PRICE, *spec) for spec in learning])
+    return (setup + [select(PRICE, *spec) for spec in learning])
 
 
 def initialize(cells, cpus):
@@ -57,12 +119,14 @@ def initialize(cells, cpus):
     model = {}
     for source in cells:
         exec(compile(source, '<local notebook cell>', 'exec'), model)
+    with model['np'].load(DRAWS) as fields:
+        model['berry'] = model['pd'].DataFrame(dict(fields.items())).set_index('seed')
     model['N'] = model['M'] * model['J']
 
 
 def one_seed(seed):
     np, jnp, jax = (model[k] for k in ('np', 'jnp', 'jax'))
-    sim = model['simulate_dataset'](jax.random.key(seed))
+    sim = model['berry'].loc[seed]
     y, X, Z_just, Z_over = model['build_arrays'](sim)
     n = len(y)
     gmm = model['gmm_estimate']
@@ -103,7 +167,7 @@ def main():
     if not 1 <= args.count <= N_SEEDS or args.workers < 1:
         parser.error('require 1–500 seeds and at least one worker')
     cells = sources()
-    digest = hashlib.sha256('\n'.join(cells).encode() + Path(__file__).read_bytes()).hexdigest()
+    digest = hashlib.sha256('\n'.join(cells).encode() + Path(__file__).read_bytes() + DRAWS.read_bytes()).hexdigest()
     cache = HERE / 'data' / '.berry_price_checkpoints' / digest[:16]
     cache.mkdir(parents=True, exist_ok=True)
     seeds = range(args.count)

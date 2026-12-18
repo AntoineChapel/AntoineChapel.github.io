@@ -7807,7 +7807,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Empirical-IO-%C2%B7-Experimental-Notebooks">Empirical IO · Experimental Notebooks<a class="anchor-link" href="#Empirical-IO-%C2%B7-Experimental-Notebooks">¶</a></h1><h2 id="Learning-the-expected-price-instrument-in-Berry-(1994)">Learning the expected-price instrument in Berry (1994)<a class="anchor-link" href="#Learning-the-expected-price-instrument-in-Berry-(1994)">¶</a></h2><p>This notebook changes <strong>one thing</strong>: how we predict price for the instrument. The demand regression always uses observed price; we never put its prediction in place of the actual regressor. See <a href="/EmpiricalIO/IO_Ep4.html#Chamberlain-optimal-instruments">Episode 4's Chamberlain section</a> for the structural alternative.</p>
+<h1 id="Empirical-IO-%C2%B7-Experimental-Notebooks">Empirical IO · Experimental Notebooks<a class="anchor-link" href="#Empirical-IO-%C2%B7-Experimental-Notebooks">¶</a></h1><h2 id="Learning-the-expected-price-instrument-in-Berry-(1994)">Learning the expected-price instrument in Berry (1994)<a class="anchor-link" href="#Learning-the-expected-price-instrument-in-Berry-(1994)">¶</a></h2><p>This notebook changes <strong>one thing</strong>: how we predict price for the instrument. The demand regression always uses observed price; we never put its prediction in place of the actual regressor. See <a href="/EmpiricalIO/IO_Ep5.html#Chamberlain-optimal-instruments">Episode 5's Chamberlain section</a> for the structural alternative.</p>
 </div>
 </div>
 </div>
@@ -7819,7 +7819,7 @@ a.anchor-link {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="1.-Why-might-machine-learning-help?">1. Why might machine learning help?<a class="anchor-link" href="#1.-Why-might-machine-learning-help?">¶</a></h2><p>In the homoskedastic Berry (1994) simulation, the <a href="https://doi.org/10.1016/0304-4076(87)90015-7">Chamberlain</a> instrument for the price term is the conditional mean $h_0(j,\mathcal Z_m)=\mathbb E[p_{jm}\mid\mathcal Z_m]$. Here $\mathcal Z_m$ contains the exogenous characteristics and cost shifters in market $m$. The two exogenous demand regressors, $x_1$ and $x_2$, are their own instruments. If demand shocks had different conditional variances, predicting price alone would not in general be enough for efficiency.</p>
-<p>Bertrand prices need not be linear in the exogenous variables: markups are functions of market shares. In Episode 4, the zero-shock shortcut recovers costs, predicts costs, and solves for prices at mean shocks. That route uses a supply model. Here we instead regress <strong>observed price</strong> directly on exogenous variables. No marginal costs are recovered and no additional pricing problem is solved to construct the instrument. The simulation itself still uses Bertrand pricing to generate the original data.</p>
+<p>Bertrand prices need not be linear in the exogenous variables: markups are functions of market shares. In Episode 5, the zero-shock shortcut recovers costs, predicts costs, and solves for prices at mean shocks. That route uses a supply model. Here we instead regress <strong>observed price</strong> directly on exogenous variables. No marginal costs are recovered and no additional pricing problem is solved to construct the instrument. The simulation itself still uses Bertrand pricing to generate the original data.</p>
 <p>Give every learner the same five inputs $F_{jm}=(x_{1jm},x_{2jm},w_{jm},\mathrm{BLP}_{1,jm},\mathrm{BLP}_{2,jm})$. The two BLP columns are sums of rival characteristics. These are summaries, not all of $\mathcal Z_m$: our target is $\mathbb E[p_{jm}\mid F_{jm}]$, an approximation to the full-information conditional mean. More flexibility can help approximate this regression; it cannot make questionable predictors valid instruments.</p>
 </div>
 </div>
@@ -7831,7 +7831,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Reuse-the-Berry-(1994)-market-simulation">Reuse the Berry (1994) market simulation<a class="anchor-link" href="#Reuse-the-Berry-(1994)-market-simulation">¶</a></h2><p>We use the same simulator and seed (123) as <a href="/EmpiricalIO/IO_Ep4.html">Episode 4</a>. There are 50 markets with 15 single-product firms each. Firms set prices after observing demand shocks, so actual price is endogenous. The cost shifter $w$ enters marginal cost but not utility. The outcome is the log share ratio from the Berry inversion. We retain the original truth $\beta_p=-0.70$; we do not use the simulated latent demand shock in estimation.</p>
+<h2 id="Reuse-the-Berry-(1994)-data">Reuse the Berry (1994) data<a class="anchor-link" href="#Reuse-the-Berry-(1994)-data">¶</a></h2><p>We load the <a href="/notebooks/data/berry.npz">500 samples saved in Episode 3</a>. If you are running this notebook on its own, put <code>berry.npz</code> in the <code>data</code> folder next to the notebook. Draw 123 is the one we studied by hand. Each row is a product in a market. There are 50 markets with 15 single-product firms each. Firms observe demand shocks before setting prices. The cost shifter enters marginal cost but not utility.</p>
 </div>
 </div>
 </div>
@@ -7854,7 +7854,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=93e9081c">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=bb59d3f3">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7862,159 +7862,13 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">M</span> <span class="o">=</span> <span class="mi">50</span>          <span class="c1"># number of markets</span>
-<span class="n">J</span> <span class="o">=</span> <span class="mi">15</span>           <span class="c1"># products per market</span>
-<span class="n">K</span> <span class="o">=</span> <span class="mi">2</span>            <span class="c1"># product characteristics</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"data/berry.npz"</span><span class="p">)</span> <span class="k">as</span> <span class="n">archive</span><span class="p">:</span>
+    <span class="n">berry</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">archive</span><span class="o">.</span><span class="n">items</span><span class="p">()))</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"seed"</span><span class="p">)</span>
 
+<span class="n">data</span> <span class="o">=</span> <span class="n">berry</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">123</span><span class="p">]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">M</span><span class="p">,</span> <span class="n">J</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"market_ids"</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">(),</span> <span class="n">data</span><span class="p">[</span><span class="s2">"product_ids"</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">==</span> <span class="n">M</span> <span class="o">*</span> <span class="n">J</span> <span class="o">==</span> <span class="mi">750</span> <span class="ow">and</span> <span class="n">berry</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span> <span class="o">==</span> <span class="mi">500</span>
 <span class="n">alpha_true</span> <span class="o">=</span> <span class="mf">0.7</span>
-<span class="n">theta_true</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">])</span>
-
-<span class="c1"># Demand shock strength</span>
-<span class="n">xi_scale</span> <span class="o">=</span> <span class="mf">1.5</span>
-
-<span class="c1"># Marginal cost parameters</span>
-<span class="n">gamma_0</span> <span class="o">=</span> <span class="mf">0.5</span>
-<span class="n">gamma_x</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">])</span>
-<span class="n">gamma_w</span> <span class="o">=</span> <span class="mf">0.35</span>
-<span class="n">omega_scale</span> <span class="o">=</span> <span class="mf">0.08</span>
-
-<span class="c1"># Price iteration</span>
-<span class="n">num_price_iter</span> <span class="o">=</span> <span class="mi">500</span>
-<span class="n">price_damping</span> <span class="o">=</span> <span class="mf">0.2</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=6f7acdb9">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="nd">@jax</span><span class="o">.</span><span class="n">jit</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">market_shares_one_market</span><span class="p">(</span><span class="n">v_m</span><span class="p">,</span> <span class="n">p_m</span><span class="p">,</span> <span class="n">xi_m</span><span class="p">,</span> <span class="n">alpha</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Inside-good shares in one market.</span>
-<span class="sd">    </span>
-<span class="sd">    v_m:  shape (J,)</span>
-<span class="sd">    p_m:  shape (J,)</span>
-<span class="sd">    xi_m: shape (J,)</span>
-<span class="sd">    """</span>
-    <span class="n">delta</span> <span class="o">=</span> <span class="n">v_m</span> <span class="o">-</span> <span class="n">alpha</span> <span class="o">*</span> <span class="n">p_m</span> <span class="o">+</span> <span class="n">xi_m</span>
-    <span class="n">full_delta</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">]),</span> <span class="n">delta</span><span class="p">])</span>
-    <span class="n">full_shares</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">full_delta</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">full_shares</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=a3bce3ab">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">solve_prices_one_market</span><span class="p">(</span>
-    <span class="n">v_m</span><span class="p">,</span>
-    <span class="n">xi_m</span><span class="p">,</span>
-    <span class="n">mc_m</span><span class="p">,</span>
-    <span class="n">alpha</span><span class="p">,</span>
-    <span class="n">damping</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span>
-    <span class="n">num_iter</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span>
-<span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Fixed-point algorithm, that solves single-product Bertrand equilibrium prices in one market.</span>
-<span class="sd">    """</span>
-    <span class="n">p0</span> <span class="o">=</span> <span class="n">mc_m</span> <span class="o">+</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">alpha</span>
-    <span class="nd">@jax</span><span class="o">.</span><span class="n">jit</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">body_fun</span><span class="p">(</span><span class="n">_</span><span class="p">,</span> <span class="n">p</span><span class="p">):</span>
-        <span class="n">s</span> <span class="o">=</span> <span class="n">market_shares_one_market</span><span class="p">(</span><span class="n">v_m</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">xi_m</span><span class="p">,</span> <span class="n">alpha</span><span class="p">)</span>
-        <span class="n">p_target</span> <span class="o">=</span> <span class="n">mc_m</span> <span class="o">+</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">alpha</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">s</span><span class="p">))</span>
-        <span class="k">return</span> <span class="n">p</span> <span class="o">+</span> <span class="n">damping</span> <span class="o">*</span> <span class="p">(</span><span class="n">p_target</span> <span class="o">-</span> <span class="n">p</span><span class="p">)</span>
-
-    <span class="n">p_eq</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">lax</span><span class="o">.</span><span class="n">fori_loop</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">num_iter</span><span class="p">,</span> <span class="n">body_fun</span><span class="p">,</span> <span class="n">p0</span><span class="p">)</span>
-    <span class="n">s_eq</span> <span class="o">=</span> <span class="n">market_shares_one_market</span><span class="p">(</span><span class="n">v_m</span><span class="p">,</span> <span class="n">p_eq</span><span class="p">,</span> <span class="n">xi_m</span><span class="p">,</span> <span class="n">alpha</span><span class="p">)</span>
-
-    <span class="k">return</span> <span class="n">p_eq</span><span class="p">,</span> <span class="n">s_eq</span>
-
-
-<span class="n">solve_prices_many_markets</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">jit</span><span class="p">(</span>
-    <span class="n">jax</span><span class="o">.</span><span class="n">vmap</span><span class="p">(</span>
-        <span class="n">solve_prices_one_market</span><span class="p">,</span>
-        <span class="n">in_axes</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
-    <span class="p">),</span>
-    <span class="n">static_argnames</span><span class="o">=</span><span class="p">(</span><span class="s2">"num_iter"</span><span class="p">,),</span>
-<span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=bb59d3f3">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">add_blp_instruments</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">chars</span><span class="o">=</span><span class="p">(</span><span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">),</span> <span class="n">market_col</span><span class="o">=</span><span class="s2">"market_ids"</span><span class="p">):</span>
-    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-
-    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">chars</span><span class="p">):</span>
-        <span class="n">market_total</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">market_col</span><span class="p">)[</span><span class="n">x</span><span class="p">]</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"sum"</span><span class="p">)</span>
-        <span class="n">df</span><span class="p">[</span><span class="sa">f</span><span class="s2">"demand_instruments</span><span class="si">{</span><span class="n">index</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">market_total</span> <span class="o">-</span> <span class="n">df</span><span class="p">[</span><span class="n">x</span><span class="p">]</span>
-
-    <span class="k">return</span> <span class="n">df</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">simulate_dataset</span><span class="p">(</span><span class="n">key</span><span class="p">):</span>
-    <span class="n">key_X</span><span class="p">,</span> <span class="n">key_xi</span><span class="p">,</span> <span class="n">key_w</span><span class="p">,</span> <span class="n">key_omega</span><span class="p">,</span> <span class="n">subkey</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
-
-    <span class="c1"># Observed product characteristics, shape M x J x K</span>
-    <span class="n">X</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">key_X</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">J</span><span class="p">,</span> <span class="n">K</span><span class="p">))</span>
-
-    <span class="c1"># Demand shock: observed by firms, unobserved by the econometrician</span>
-    <span class="n">xi</span> <span class="o">=</span> <span class="n">xi_scale</span> <span class="o">*</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">key_xi</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">J</span><span class="p">))</span>
-
-    <span class="c1"># Observed cost shifter: excluded from demand</span>
-    <span class="n">w</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">key_w</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">J</span><span class="p">))</span>
-
-    <span class="c1"># Unobserved cost shock</span>
-    <span class="n">omega</span> <span class="o">=</span> <span class="n">omega_scale</span> <span class="o">*</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">key_omega</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">J</span><span class="p">))</span>
-
-    <span class="c1"># Mean utility excluding price and xi, and hidden marginal cost</span>
-    <span class="n">v</span> <span class="o">=</span> <span class="n">X</span><span class="nd">@theta_true</span>
-    <span class="n">mc</span> <span class="o">=</span> <span class="n">gamma_0</span> <span class="o">+</span> <span class="n">X</span><span class="nd">@gamma_x</span> <span class="o">+</span> <span class="n">gamma_w</span> <span class="o">*</span> <span class="n">w</span> <span class="o">+</span> <span class="n">omega</span>
-
-    <span class="c1"># Bertrand equilibrium in every market</span>
-    <span class="n">p_eq</span><span class="p">,</span> <span class="n">s_eq</span> <span class="o">=</span> <span class="n">solve_prices_many_markets</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">xi</span><span class="p">,</span> <span class="n">mc</span><span class="p">,</span> <span class="n">alpha_true</span><span class="p">,</span> <span class="n">price_damping</span><span class="p">,</span> <span class="n">num_price_iter</span><span class="p">)</span>
-
-    <span class="c1"># The dataset we may see in the real world</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"market_ids"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">M</span><span class="p">),</span> <span class="n">J</span><span class="p">),</span>
-        <span class="s2">"product_ids"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">J</span><span class="p">),</span> <span class="n">M</span><span class="p">),</span>
-        <span class="s2">"shares"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">s_eq</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>
-        <span class="s2">"prices"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">p_eq</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>
-        <span class="s2">"x1"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">X</span><span class="p">[:,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>
-        <span class="s2">"x2"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">X</span><span class="p">[:,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>
-        <span class="s2">"demand_instruments0"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">w</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="c1">#this is the cost shifter w</span>
-        <span class="s2">"xi_true"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">xi</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="c1">#hidden, for diagnostics only</span>
-    <span class="p">})</span>
-    <span class="n">data</span><span class="p">[</span><span class="s2">"outside share"</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">data</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"market_ids"</span><span class="p">)[</span><span class="s2">"shares"</span><span class="p">]</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"sum"</span><span class="p">)</span>
-    <span class="n">data</span><span class="p">[</span><span class="s2">"logratio"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"shares"</span><span class="p">]</span> <span class="o">/</span> <span class="n">data</span><span class="p">[</span><span class="s2">"outside share"</span><span class="p">])</span> <span class="c1">#Berry inversion</span>
-
-    <span class="c1"># BLP instruments: sums of the rivals' characteristics</span>
-    <span class="k">return</span> <span class="n">add_blp_instruments</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">chars</span><span class="o">=</span><span class="p">(</span><span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">),</span> <span class="n">market_col</span><span class="o">=</span><span class="s2">"market_ids"</span><span class="p">)</span>
-
-
-<span class="n">data</span> <span class="o">=</span> <span class="n">simulate_dataset</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">key</span><span class="p">(</span><span class="mi">123</span><span class="p">))</span> <span class="c1">#same seed as Episode 3</span>
 </pre></div>
 </div>
 </div>
@@ -8025,7 +7879,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"demand_instruments0"</span><span class="p">:</span> <span class="s2">"w"</span><span class="p">,</span>
@@ -8149,7 +8003,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">optax</span>
@@ -8163,7 +8017,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="nd">@jax</span><span class="o">.</span><span class="n">jit</span>
@@ -8210,7 +8064,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">grow_tree</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">min_leaf</span><span class="o">=</span><span class="mi">12</span><span class="p">):</span>
@@ -8277,7 +8131,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">init_network</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">sizes</span><span class="p">):</span>
@@ -8327,7 +8181,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">learners</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"OLS"</span><span class="p">,</span> <span class="s2">"Ridge"</span><span class="p">,</span> <span class="s2">"Lasso"</span><span class="p">,</span> <span class="s2">"Random forest"</span><span class="p">,</span> <span class="s2">"Neural network"</span><span class="p">]</span>
@@ -8389,7 +8243,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">x_demand</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">p</span><span class="p">,</span> <span class="n">control</span><span class="p">])</span>
@@ -8528,7 +8382,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="What-this-comparison-tells-us">What this comparison tells us<a class="anchor-link" href="#What-this-comparison-tells-us">¶</a></h2><p>Ridge has the highest held-out price $R^2$ in this draw (0.233 versus 0.229 for OLS), but the five learned-instrument price coefficients are close, from −0.679 to −0.671. That prediction score is about <strong>price</strong>, not recovery of the causal <strong>price coefficient</strong>. The partial first-stage $R^2$ is a different diagnostic: it is calculated in the final, no-intercept IV specification and is not an out-of-sample score. We do not use the demand estimates to tune the price learner. The standard errors are the usual market-clustered plug-in IV errors, not a weak-IV correction; their asymptotic interpretation requires regularity and instrument strength. This is the common Episode 4 dataset, not a Monte Carlo ranking of bias, RMSE, or coverage. None of the learners estimates costs, demand derivatives, or the variance of the demand shock.</p>
+<h2 id="What-this-comparison-tells-us">What this comparison tells us<a class="anchor-link" href="#What-this-comparison-tells-us">¶</a></h2><p>Ridge has the highest held-out price $R^2$ in this draw (0.233 versus 0.229 for OLS), but the five learned-instrument price coefficients are close, from −0.679 to −0.671. That prediction score is about <strong>price</strong>, not recovery of the causal <strong>price coefficient</strong>. The partial first-stage $R^2$ is a different diagnostic: it is calculated in the final, no-intercept IV specification and is not an out-of-sample score. We do not use the demand estimates to tune the price learner. The standard errors are the usual market-clustered plug-in IV errors, not a weak-IV correction; their asymptotic interpretation requires regularity and instrument strength. This is the common Episode 5 dataset, not a Monte Carlo ranking of bias, RMSE, or coverage. None of the learners estimates costs, demand derivatives, or the variance of the demand shock.</p>
 </div>
 </div>
 </div>
@@ -8539,7 +8393,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="4.-Sampling-distributions:-the-same-500-datasets-as-Episode-4">4. Sampling distributions: the same 500 datasets as Episode 4<a class="anchor-link" href="#4.-Sampling-distributions:-the-same-500-datasets-as-Episode-4">¶</a></h2><p>The single dataset above cannot tell us which instrument is more precise. We now reuse <strong>exactly the same simulation seeds (0–499)</strong> as <a href="/EmpiricalIO/IO_Ep4.html#Repeating-the-experiment">Episode 4</a>. Each draw has 50 markets and 15 products per market. On each draw, we recompute all six Episode 4 benchmark estimates, including its feasible zero-shock and simulation-only oracle instruments. We also refit all five price learners with the same market folds and training/validation rule as above. Only the excluded instrument changes across the five cross-fitted estimators; the demand equation always uses observed prices.</p>
+<h2 id="4.-Sampling-distributions:-the-same-500-datasets-as-Episode-5">4. Sampling distributions: the same 500 datasets as Episode 5<a class="anchor-link" href="#4.-Sampling-distributions:-the-same-500-datasets-as-Episode-5">¶</a></h2><p>The single dataset above cannot tell us which instrument is more precise. We now reuse <strong>exactly the same simulation seeds (0–499)</strong> as <a href="/EmpiricalIO/IO_Ep5.html#Repeating-the-experiment">Episode 5</a>. Each draw has 50 markets and 15 products per market. On each draw, we recompute the six benchmarks of Episodes 4 and 5, including the feasible zero-shock and simulation-only oracle instruments. We also refit all five price learners with the same market folds and training/validation rule as above. Only the excluded instrument changes across the five cross-fitted estimators; the demand equation always uses observed prices.</p>
 <p>The <a href="/notebooks/data/berry_optimal_price_mc.csv">per-draw results</a> are saved separately so viewing or re-exporting this notebook does not retrain the learners. From the repository root, <code>python notebooks/run_optimal_price.py</code> reproduces them in the notebook environment and saves a checkpoint after every completed draw.</p>
 </div>
 </div>
@@ -8549,7 +8403,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -8719,7 +8573,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">price_r2</span> <span class="o">=</span> <span class="n">mc</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"method"</span><span class="p">)[</span><span class="s2">"price_r2"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
@@ -8830,7 +8684,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
@@ -8891,7 +8745,7 @@ a.anchor-link {
 <p>We add a standardized cost component $0.20g(w,x_1)$ to the linear part of marginal cost. The four versions of $g$ are a linear slope, a wave ($\sin(4\pi w)$), a centered quadratic, and a checkerboard. In the checkerboard, costs are higher when $w$ and $x_1$ are both above or both below their medians. Each shape has population mean zero and variance one after standardization. The intercept, slopes, and scale of the cost component are not given to the estimators.</p>
 <h3 id="What-changes-when-we-add-supply?">What changes when we add supply?<a class="anchor-link" href="#What-changes-when-we-add-supply?">¶</a></h3><ul>
 <li><strong>Demand only.</strong> The expected-price instrument replaces the excluded instruments in the demand equation, where the dependent variable is still the log share ratio and the endogenous regressor is still observed price. For comparison we keep conventional 2SLS, two-step GMM, and quadratic and cubic polynomial instruments.</li>
-<li><strong>Joint demand and supply.</strong> We use the same expected-price input, but add a cost residual. As in <a href="/EmpiricalIO/IO_Ep5.html">Episode 5</a>, we recover marginal cost by subtracting the Bertrand markup. The conventional joint fit uses rival characteristics as excluded supply instruments. The expected-price variants also add a market-cross-fitted prediction of $1/(1-s)$, proportional to the conditional mean of the supply derivative in <a href="/EmpiricalIO/IO_Ep5.html">Episode 5</a>. This extra supply instrument is held fixed across price predictors.</li>
+<li><strong>Joint demand and supply.</strong> We use the same expected-price input, but add a cost residual. As in <a href="/EmpiricalIO/IO_Ep6.html">Episode 6</a>, we recover marginal cost by subtracting the Bertrand markup. The conventional joint fit uses rival characteristics as excluded supply instruments. The expected-price variants also add a market-cross-fitted prediction of $1/(1-s)$, proportional to the conditional mean of the supply derivative in <a href="/EmpiricalIO/IO_Ep6.html">Episode 6</a>. This extra supply instrument is held fixed across price predictors.</li>
 </ul>
 <p>Within each estimation setup, compare whole-market cross-fitted OLS, Lasso, random forest and a neural network. Learners see the same raw characteristics, cost shifter and sums of rival characteristics, but not the cost shape. The structural alternative projects recovered costs on a cost basis and solves for prices with the shocks set to zero. It uses a quadratic-sieve demand fit to recover costs, and is skipped if the preliminary price coefficient is not below $-0.05$. The zero-shock price is an approximation, not the conditional mean itself.</p>
 <p>We run two versions of joint estimation: one assumes a linear cost equation, the other is given the correct basis for costs and estimates its coefficients. The latter is a benchmark the analyst would not normally have. If the maintained cost equation is wrong, a better price predictor does not necessarily make the supply moments valid. The joint fit restricts the price coefficient to $[-5,-0.05]$; demand-only fits are not subject to that bound.</p>
@@ -8903,7 +8757,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -8948,7 +8802,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">price_inputs</span> <span class="o">=</span> <span class="p">{</span>
@@ -9245,7 +9099,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">wave_summary</span> <span class="o">=</span> <span class="n">berry_summary</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">200</span><span class="p">,</span> <span class="s2">"wave"</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
@@ -9553,7 +9407,7 @@ Name: Paired RMSE, dtype: float64</pre>
     mc_{jm} &amp;= 2 + 0.3 x_{jm} + 0.3g(w_{jm},x_{jm}) + \omega_{jm},
 \end{align*}
 where $x$ is standard normal, $w$ is uniform on $[0,1]$, and $g$ has population mean zero and variance one. The checkerboard has high costs when $x$ and $w$ are both above or both below their own medians.</p>
-<h3 id="Where-the-predicted-price-goes">Where the predicted price goes<a class="anchor-link" href="#Where-the-predicted-price-goes">¶</a></h3><p>In <a href="/EmpiricalIO/IO_Ep7.html">Episode 7</a>, approximate optimal instruments use the Jacobian of the demand residual and, with supply, the cost residual. <a href="https://pyblp.readthedocs.io/en/stable/_api/pyblp.ProblemResults.compute_optimal_instruments.html">PyBLP's <code>expected_prices</code> option</a> lets us change the prices at which it evaluates these derivatives. The learner forecasts observed price from exogenous variables; it does not estimate the derivatives or replace observed prices in the final GMM fit.</p>
+<h3 id="Where-the-predicted-price-goes">Where the predicted price goes<a class="anchor-link" href="#Where-the-predicted-price-goes">¶</a></h3><p>In <a href="/EmpiricalIO/IO_Ep8.html">Episode 8</a>, approximate optimal instruments use the Jacobian of the demand residual and, with supply, the cost residual. <a href="https://pyblp.readthedocs.io/en/stable/_api/pyblp.ProblemResults.compute_optimal_instruments.html">PyBLP's <code>expected_prices</code> option</a> lets us change the prices at which it evaluates these derivatives. The learner forecasts observed price from exogenous variables; it does not estimate the derivatives or replace observed prices in the final GMM fit.</p>
 <p>We estimate (i) demand alone, (ii) demand and supply assuming linear costs, and (iii) demand and supply given the correct cost basis, but not its coefficients. Within each setup and draw we use a common conventional IV fit to construct the instruments. If a preliminary taste dispersion is below 0.1, we use 0.1 when building the derivative instruments, not as a bound on the final estimate. The final refits use one-step GMM. We cluster the weighting and standard-error calculations by market.</p>
 <p>The default expected-price rule differs across setups. Without supply it is a linear projection on the demand instruments, which include $w^2$; with supply it solves the zero-shock equilibrium at estimated costs and demand parameters. Alternatively, we pass predicted prices from cross-fitted OLS, Lasso, a forest or a neural net. Each sees the same raw inputs ($x$, $w$, rival quality sums, and two quality differentiation measures), not $w^2$ or the cost shape. Training and tuning hold out whole markets. We also report an infeasible zero-shock benchmark evaluated at the true parameters, which is not the exact conditional mean of price.</p>
 </div>
@@ -9564,7 +9418,7 @@ where $x$ is standard normal, $w$ is uniform on $[0,1]$, and $g$ has population 
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -9705,7 +9559,7 @@ Optimizer-converged price estimates, by estimation setup:
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">method_names_blp</span> <span class="o">=</span> <span class="p">{</span>
@@ -10002,7 +9856,7 @@ Optimizer-converged price estimates, by estimation setup:
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">contrasts_blp</span> <span class="o">=</span> <span class="p">[</span>
@@ -10178,7 +10032,7 @@ Optimizer-converged price estimates, by estimation setup:
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [22]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">forest_columns</span> <span class="o">=</span> <span class="p">[(</span><span class="n">mode</span><span class="p">,</span> <span class="n">cost</span><span class="p">,</span> <span class="s2">"opt_crossfit_forest"</span><span class="p">)</span> <span class="k">for</span> <span class="n">mode</span><span class="p">,</span> <span class="n">cost</span> <span class="ow">in</span> <span class="n">setup_names_blp</span><span class="p">]</span>

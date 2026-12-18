@@ -7818,12 +7818,9 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>A demand system is rarely estimated for its own sake. One of its main uses is to predict the effects of counterfactual changes in market structure, and the leading example is the review of horizontal mergers by antitrust authorities. In this episode, we:</p>
-<ol>
-<li>present the theory of merger simulation with differentiated products (Hausman, Leonard and Zona, 1994; Werden and Froeb, 1994; Nevo, 2000b);</li>
-<li>simulate a merger on the data of <a href="/EmpiricalIO/IO_Ep6.html">Episode 6</a>, where we know the true answer, and compare the predictions of the BLP and logit estimates;</li>
-<li>replicate the random coefficients estimates of Nevo (2000a) on his (fake) cereal data with PyBLP, and simulate a merger in this market.</li>
-</ol>
+<p>Suppose that, when I raise my price, I lose 100 customers. Six buy from my competitor. Yesterday my competitor kept the profits on these six sales. This morning I bought his firm. Should I still charge yesterday's price ?</p>
+<p>At yesterday's prices, nothing about the customers has changed. The six sales were already going to the other product. What changes is whose profit I take into account when setting my price.</p>
+<p>We will merge two of the firms we simulated in <a href="/EmpiricalIO/IO_Ep6.html">Episode 6</a>. We can do this first with the true demand and cost parameters, then with our estimates. We will repeat the exercise on Nevo's cereal data, where of course we cannot do the first calculation. See Hausman, Leonard and Zona (1994), Werden and Froeb (1994) and Nevo (2000b).</p>
 </div>
 </div>
 </div>
@@ -7846,6 +7843,13 @@ When it raises the price of $j$, the firm loses some customers, but some of them
 \begin{align*}
     s(p) + \left(H \odot \Delta(p)'\right)(p - mc) = 0.
 \end{align*}</p>
+<h3 id="Is-the-old-price-still-optimal-?">Is the old price still optimal ?<a class="anchor-link" href="#Is-the-old-price-still-optimal-?">¶</a></h3><p>Take two single-product firms, 0 and 1. Evaluate the derivative of their joint profit with respect to $p_0$ at the <strong>old</strong> prices:
+\begin{align*}
+ \frac{\partial(\pi_0+\pi_1)}{\partial p_0}
+ &amp;= \underbrace{s_0+(p_0-mc_0)\frac{\partial s_0}{\partial p_0}}_{=0\text{ before the merger}}
+    +(p_1-mc_1)\frac{\partial s_1}{\partial p_0}.
+\end{align*}
+Here 0 labels the first inside product in the Python code, not the outside good. With substitutes and a positive margin on 1, the last term is positive. A small increase in $p_0$ is profitable at the old prices. This argument does not give us the new equilibrium price. Product 1 and the competitors can change their prices too.</p>
 <h3 id="Merger-simulation-in-three-steps">Merger simulation in three steps<a class="anchor-link" href="#Merger-simulation-in-three-steps">¶</a></h3><ol>
 <li><strong>Estimate demand</strong> (Episode 6). This gives the shares $s(p)$ and their derivatives $\Delta(p)$ at any prices.</li>
 <li><strong>Recover marginal costs</strong> from the pre-merger first-order conditions. We do not observe costs, but we observe prices, and the first-order conditions are linear in costs:
@@ -8368,6 +8372,7 @@ Logit: beta = [-0.72916287  0.7243922   0.51305234]
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Do we use the true marginal costs for the two estimated models ? We could, but this would give the econometrician information that we will not have in the cereal data. We therefore give each model the same pre-merger prices and shares and let it infer its own costs. Within a model, we keep those costs fixed when ownership changes. In particular, we assume no cost savings from the merger.</p>
 <p>For each version of the world, we recover marginal costs (for the truth, the recovered costs are the true ones), then solve for the post-merger prices. The function <code>solve_prices_many_markets</code> of Episode 6 takes the part of the mean utility that does not depend on the price, $\delta - \beta_p \, p$, as an argument.</p>
 </div>
 </div>
@@ -8501,7 +8506,8 @@ Logit: beta = [-0.72916287  0.7243922   0.51305234]
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The merger's price effects vary across markets, depending on how close the two merging products are. Let's compare the predicted price increase of product 0 with the true one, market by market:</p>
+<p>We know the answer in these simulated markets: the merging products' prices increase by 4.36% on average. We predict 4.49% with BLP and 3.61% with logit. The average change for the rivals is close to zero. Does BLP simply predict an increase of about 4.5% everywhere, or does it also tell us <em>where</em> the merger matters most ?</p>
+<p>Each point on the left corresponds to product 0 in one market. A point on the diagonal is a correct prediction for that market.</p>
 </div>
 </div>
 </div>
@@ -8558,7 +8564,11 @@ Logit: beta = [-0.72916287  0.7243922   0.51305234]
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The diversion ratios explain the pattern:</p>
+<p>Go back to the six customers. We can measure their importance without solving for a single post-merger price. At the initial prices, divide the increase in sales of 1 by the decrease in sales of 0 when we marginally raise $p_0$:
+\begin{align*}
+ D_{0\to 1}&amp;=-\frac{\partial s_1/\partial p_0}{\partial s_0/\partial p_0}.
+\end{align*}
+Let us compare its average and its correlation with the distance between the two products in the first characteristic.</p>
 </div>
 </div>
 </div>
@@ -8637,6 +8647,7 @@ dtype: float64</pre>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>On average all three models send about six customers to product 1 out of every hundred lost by product 0. The correlation with distance is $-0.199$ in the data-generating model, $-0.203$ with BLP and $-0.122$ with logit. Even logit can give a nonzero correlation because shares vary with characteristics. What it cannot do is use similarity over and above those shares.</p>
 <h3 id="Consumer-surplus">Consumer surplus<a class="anchor-link" href="#Consumer-surplus">¶</a></h3><p>We compute the change in consumer surplus per consumer, in monetary units, with the Small-Rosen formula. It requires a positive price sensitivity $\alpha_i$ for every simulated consumer, which is not guaranteed with a normally distributed price coefficient:</p>
 </div>
 </div>
@@ -9352,7 +9363,8 @@ Beta Estimates (Robust SEs in Parentheses):
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>We reproduce the estimates of Conlon and Gortmaker (2020) with a tight tolerance (the sign of the standard deviation on sugar is not identified). They are far from the published ones: the price coefficient is twice as large ($-62.7$ instead of $-32.4$), and the income interactions are very different. The GMM objective is three times lower (4.56 instead of 14.9), so the published estimates were not at the minimum of the objective: Nevo's original code stopped too early. Dubé, Fox and Su (2012) reached the same minimum with MPEC. This is the lesson of <a href="/EmpiricalIO/IO_Ep7.html">Episode 7</a>, on real data: stopping rules matter. The price, income and squared-income interactions are nearly collinear, which makes the objective very flat in some directions. Conlon and Gortmaker (2020) show that the implied mean elasticities and markups are nonetheless close across the two sets of estimates (a mean own-price elasticity of $-3.70$ with the published estimates, against $-3.69$ at the minimum). We use the estimates at the minimum.</p>
+<p>Look at the objective before comparing the price coefficients. We obtain 4.56 rather than 14.9 at the published estimates. This is precisely why we checked the optimizer in <a href="/EmpiricalIO/IO_Ep7.html">Episode 7</a>. A lower value tells us that we found a better fit to this criterion, not that we have proved global optimality.</p>
+<p>The coefficient on price changes from about $-32.4$ to $-62.7$. Does this mean that the average consumer is twice as sensitive to price ? Price also interacts with income, income squared and the presence of children. We have to evaluate the whole expression for each consumer. Conlon and Gortmaker (2020) report very similar mean own-price elasticities, $-3.70$ and $-3.69$. We use the lower-objective estimates below.</p>
 </div>
 </div>
 </div>
@@ -9521,6 +9533,7 @@ dtype: float64</pre>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The predicted increase for the merging firms' cereals is 13.35% on average, against 0.56% for the others. Unlike the 4.36% in the simulation, 13.35% is a <strong>prediction</strong>, not an observed price change against which we can check the model. It is conditional on the demand estimates, Bertrand pricing and unchanged marginal costs.</p>
 <h2 id="Takeaways">Takeaways<a class="anchor-link" href="#Takeaways">¶</a></h2><ul>
 <li>Merger simulation combines a demand model with the first-order conditions of the firms: the pre-merger conditions give the marginal costs, and the post-merger conditions give the new prices. Our JAX implementation reproduces PyBLP's post-merger prices to $10^{-10}$.</li>
 <li>On our simulated data, the merging products' prices rise by 4.36% on average. The BLP estimates predict 4.49%; the logit estimates predict 3.61%, about a sixth too little. Market by market, the true effect is larger when the two products are close in the characteristics space, and BLP captures this; logit, whose diversion ratios only depend on market shares, less so. The rivals' prices barely move: with 15 products per market, a merger of two of them has little effect on the others.</li>

@@ -19,8 +19,8 @@
                 ["/EmpiricalIO/IO_Ep1.html", "Episode 1", "Maximum Likelihood Refresher"],
                 ["/EmpiricalIO/IO_Ep2.html", "Episode 2", "Multinomial Logit"],
                 ["/EmpiricalIO/IO_Ep3.html", "Episode 3", "Berry (1994)"],
-                ["/EmpiricalIO/IO_Ep4.html", "Episode 4", "Estimating Demand and Supply Simultaneously"],
-                ["/EmpiricalIO/IO_Ep5.html", "Episode 5", "GMM Refresher"],
+                ["/EmpiricalIO/IO_Ep4.html", "Episode 4", "GMM Refresher"],
+                ["/EmpiricalIO/IO_Ep5.html", "Episode 5", "Estimating Demand and Supply Simultaneously"],
                 ["/EmpiricalIO/IO_Ep6.html", "Episode 6", "BLP"],
                 ["/EmpiricalIO/IO_Ep7.html", "Episode 7", "MPEC"],
                 ["/EmpiricalIO/IO_Ep8.html", "Episode 8", "Merger Simulation"],
@@ -58,9 +58,33 @@
     if (!series) return;
 
     var path = window.location.pathname;
+    // Keep links to sections that traded episode numbers working.
+    var oldSupplySections = ["#Data-Simulation", "#Recovering-Marginal-Costs", "#Estimation:-Adding-a-Supply-Side",
+        "#Estimating-the-Two-Equations-Simultaneously", "#Estimation-with-PyBLP", "#Monte-Carlo:-Demand-Only-vs.-Demand-and-Supply",
+        "#What-instruments-can-we-use-?", "#Where-this-approach-comes-from"];
+    var oldGmmSections = ["#The-Generalized-Method-of-Moments", "#OLS-as-GMM", "#IV-GMM", "#Just-identified-vs.-over-identified",
+        "#Testing-the-over-identifying-restrictions", "#Optimal-instruments", "#Back-to-Berry-(1994)", "#OLS,-written-as-GMM",
+        "#Just-identified-IV", "#Over-identified-IV:-2SLS-and-the-efficient-weighting-matrix", "#Chamberlain-optimal-instruments",
+        "#Repeating-the-experiment", "#Takeaways", "#References"];
+    if (path === "/EmpiricalIO/IO_Ep4.html" && oldSupplySections.includes(window.location.hash)) {
+        window.location.replace("/EmpiricalIO/IO_Ep5.html" + window.location.hash);
+        return;
+    }
+    if (path === "/EmpiricalIO/IO_Ep5.html" && ["#Hansen's-J-test", "#Hansen%27s-J-test"].includes(window.location.hash)) {
+        window.location.replace("/EmpiricalIO/IO_Ep4.html#Testing-the-over-identifying-restrictions-on-our-sample");
+        return;
+    }
+    if (path === "/EmpiricalIO/IO_Ep5.html" && oldGmmSections.includes(window.location.hash)) {
+        window.location.replace("/EmpiricalIO/IO_Ep4.html" + window.location.hash);
+        return;
+    }
+    if (path === "/EmpiricalIO/IO_Ep5.html" && window.location.hash === "#Adding-supply-moments-and-optimal-instruments") {
+        window.location.replace("/EmpiricalIO/IO_Ep5.html#Estimating-the-Two-Equations-Simultaneously");
+        return;
+    }
     // Bookmarks to the former supply section of the Berry notebook.
     if (path === "/EmpiricalIO/IO_Ep3.html" && window.location.hash === "#Estimation:-Adding-a-Supply-Side") {
-        window.location.replace("/EmpiricalIO/IO_Ep4.html");
+        window.location.replace("/EmpiricalIO/IO_Ep5.html");
         return;
     }
     var current = -1;

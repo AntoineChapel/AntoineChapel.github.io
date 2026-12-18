@@ -7818,8 +7818,9 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>In <a href="/EmpiricalIO/IO_Ep3.html">Episode 3</a>, we estimated a logit demand model with the Berry (1994) inversion, and in <a href="/EmpiricalIO/IO_Ep5.html">Episode 5</a>, we reviewed the IV-GMM machinery behind it. This episode moves to the workhorse model of empirical IO: the random coefficients logit model of Berry, Levinsohn and Pakes (1995), or BLP.</p>
-<p>As usual, the first half is theory: why we want random coefficients (substitution patterns), how the model is written, and how it is estimated with the nested fixed point (NFXP) algorithm. In the second half, we simulate data that is as close as possible to Episode 3, but with random coefficients on the price and on a characteristic, and with consumer demographics. We estimate demand by two-step efficient GMM, coded by hand in JAX. We then add the supply side: the Bertrand first-order conditions give each product's markup, and stacking the cost residuals with the demand residuals adds moment conditions. Next, we re-estimate both versions with approximate optimal instruments, for demand alone and for demand and supply together. Finally, we compare everything with PyBLP, including computation time.</p>
+<p>Suppose that two cars each have a market share of 5%. One of them is almost identical to my car. The other is a two-seater convertible. I increase the price of my car and lose 100 customers. Which of the two firms gains more customers ?</p>
+<p>According to the logit model of <a href="/EmpiricalIO/IO_Ep3.html">Episode 3</a>, neither. They gain exactly the same number in expectation. We could estimate the price coefficient very precisely and still give this answer.</p>
+<p>Berry, Levinsohn and Pakes (1995) allow consumers to disagree about the value of a characteristic. If I sell a family car, the consumers who were buying it in the first place may be precisely those who have little use for a convertible. We will simulate such differences in tastes and then pretend that we only observe market shares, prices, product characteristics and instruments. How much can we learn about these consumers without seeing a single individual purchase ?</p>
 </div>
 </div>
 </div>
@@ -7855,6 +7856,7 @@ The price coefficient is $-\alpha_{im}$. Each $\beta_{k,im}$ is consumer $i$'s t
     u_{ijm} &amp;= \delta_{jm} + \mu_{ijm} + \varepsilon_{ijm}.
 \end{align*}
 We call $\delta_{jm}$ <em>mean utility</em>: it is the baseline utility shared by all consumers in the market. The deviation $\mu_{ijm}$ can have a nonzero mean within a market, for instance if that market's average income differs from the overall average.</p>
+<p>Before writing this in matrix form, imagine giving a consumer a particularly high taste for the first characteristic. We must use that <strong>same draw</strong> for all the cars she considers. Drawing a new taste for each car would lose the very link between her first and second choices that we wanted to introduce.</p>
 <h3 id="The-same-utility-in-matrix-notation">The same utility in matrix notation<a class="anchor-link" href="#The-same-utility-in-matrix-notation">¶</a></h3><p>Put price first and stack the $K$ characteristics after it. Let $x_{jm}$ be the column vector of characteristics, $\beta=(\beta_1,\ldots,\beta_K)'$ the corresponding baseline tastes, and define
 \begin{align*}
     r_{jm} &amp;= \begin{pmatrix}p_{jm}\\ x_{jm}\end{pmatrix},
@@ -7897,9 +7899,10 @@ Start from a guess for $\delta_m$, then update all the products' mean utilities 
     \delta_{jm}^{(h+1)} &amp;= \delta_{jm}^{(h)} + \log S_{jm}
         - \log s_{jm}\big(\delta_m^{(h)},\theta_2\big).
 \end{align*}
-If a product's observed share is 12% and its predicted share is 10%, the update raises its mean utility by $\log(0.12/0.10)$. This changes other products' predicted shares too, so we recompute all shares and repeat until the updates are negligible. At a fixed point, the log share differences are zero and the update leaves $\delta_m$ unchanged. This is the contraction in <a href="https://www.its.caltech.edu/~mshum/gradio/papers/BerryLevinsohnPakes1995.pdf#page=26">Berry, Levinsohn and Pakes (1995), equation (6.8)</a>. In plain logit, we can skip the iteration and use $\delta_{jm}=\log(S_{jm}/S_{0m})$ directly. We don't need a guess for $\theta_1$ in either inversion: the input to the share formula is $\delta_m$ itself.</p>
+If a product's observed share is 12% and its predicted share is 10%, the update raises its mean utility by $\log(0.12/0.10)$. This changes other products' predicted shares too, so we recompute all shares and repeat until the updates are negligible. At a fixed point, the log share differences are zero and the update leaves $\delta_m$ unchanged. This is the contraction in <a href="https://www.its.caltech.edu/~mshum/gradio/papers/BerryLevinsohnPakes1995.pdf#page=26" rel="noopener" target="_blank">Berry, Levinsohn and Pakes (1995), equation (6.8)</a>. In plain logit, we can skip the iteration and use $\delta_{jm}=\log(S_{jm}/S_{0m})$ directly. We don't need a guess for $\theta_1$ in either inversion: the input to the share formula is $\delta_m$ itself.</p>
+<p>A useful check: if the predicted share were 6% rather than 10%, the update would be $\log 2$. This doubles the exponential of this product's mean utility. It does not double its share, since the denominator changes too.</p>
 <h3 id="Outer-loop:-compare-trials-using-the-IV-moments">Outer loop: compare trials using the IV moments<a class="anchor-link" href="#Outer-loop:-compare-trials-using-the-IV-moments">¶</a></h3><p>The inner loop matches shares for each trial $\theta_2$. That match doesn't tell us which trial to prefer: different trials generally need different mean utilities to match the same shares. To compare trials, we ask which recovered mean utilities give demand residuals that are closest to orthogonal to the instruments.</p>
-<p>Stack the recovered $\delta_m(\theta_2)$ into one $N$-vector $\delta(\theta_2)$, where $N$ is the number of product-market observations. Let $X_1$ stack the rows $r_{jm}'$ and $Z$ stack the rows $z_{jm}'$ in the same order. Hold the GMM weighting matrix $W$ fixed for this estimation step. Then $\xi(\theta_1,\theta_2)=\delta(\theta_2)-X_1\theta_1$, so we can use the linear IV-GMM formula from Episode 5 to get the best $\theta_1$ for that trial:
+<p>Stack the recovered $\delta_m(\theta_2)$ into one $N$-vector $\delta(\theta_2)$, where $N$ is the number of product-market observations. Let $X_1$ stack the rows $r_{jm}'$ and $Z$ stack the rows $z_{jm}'$ in the same order. Hold the GMM weighting matrix $W$ fixed for this estimation step. Then $\xi(\theta_1,\theta_2)=\delta(\theta_2)-X_1\theta_1$, so we can use the linear IV-GMM formula from Episode 4 to get the best $\theta_1$ for that trial:
 \begin{align*}
     \widehat\theta_1(\theta_2)
         &amp;= (X_1' Z W Z' X_1)^{-1} X_1' Z W Z'\delta(\theta_2),\\
@@ -7919,22 +7922,22 @@ On the right, the first partial derivative holds $\theta_2$ fixed; the second ho
 \end{align*}</p>
 <p>Two practical remarks:</p>
 <ul>
-<li>An inaccurate share inversion makes the outer objective and gradient inaccurate. We use a tolerance of $10^{-13}$ on the largest change in $\delta$ and double precision (<a href="https://doi.org/10.3982/ECTA8585">Dubé, Fox and Su, 2012</a>).</li>
+<li>An inaccurate share inversion makes the outer objective and gradient inaccurate. We use a tolerance of $10^{-13}$ on the largest change in $\delta$ and double precision (<a href="https://doi.org/10.3982/ECTA8585" rel="noopener" target="_blank">Dubé, Fox and Su, 2012</a>).</li>
 <li>The outer objective need not be convex, so it is good practice to try several starting values.</li>
 </ul>
-<h2 id="Two-step-efficient-GMM,-standard-errors-and-instruments">Two-step efficient GMM, standard errors and instruments<a class="anchor-link" href="#Two-step-efficient-GMM,-standard-errors-and-instruments">¶</a></h2><p>Everything from Episode 5 carries over: we first estimate with $W = (Z'Z/N)^{-1}$, then with $W = \widehat{\Omega}^{-1}$, where $\widehat{\Omega} = \frac{1}{N}\sum_{j,m} \widehat{\xi}_{jm}^2 z_{jm}z_{jm}'$ is computed from the first-step residuals. These are two choices of $W$, not the inner and outer loops: we run the entire nested algorithm once for each choice. The standard errors use the GMM formula with
+<h2 id="Two-step-efficient-GMM,-standard-errors-and-instruments">Two-step efficient GMM, standard errors and instruments<a class="anchor-link" href="#Two-step-efficient-GMM,-standard-errors-and-instruments">¶</a></h2><p>When we update the weighting matrix, we start the entire search again. The two GMM steps of <a href="/EmpiricalIO/IO_Ep4.html">Episode 4</a> each have their own inner and outer loops: we first estimate with $W = (Z'Z/N)^{-1}$, then with $W = \widehat{\Omega}^{-1}$, where $\widehat{\Omega} = \frac{1}{N}\sum_{j,m} \widehat{\xi}_{jm}^2 z_{jm}z_{jm}'$ is computed from the first-step residuals. These are two choices of $W$, not the inner and outer loops: we run the entire nested algorithm once for each choice. The standard errors use the GMM formula with
 \begin{align*}
     G &amp;= \frac{1}{N} Z' \left[\frac{d\delta}{d\theta_2'}, \; -X_1\right],
 \end{align*}
 the Jacobian of the moments with respect to all the parameters $(\theta_2, \theta_1)$.</p>
 <p>We now need instruments for the nonlinear parameters too: at least $\dim(\theta_2) + \dim(\theta_1)$ of them. The random coefficients govern <em>how shares respond to the choice set</em>, so good instruments describe each product's competitive environment. We use:</p>
 <ul>
-<li>the exogenous characteristics $x_1, x_2$ and the cost shifter $w$ (and $w^2$), as in Episode 3;</li>
+<li>the exogenous characteristics $x_1, x_2$ and the cost shifter $w$ as in Episode 3, plus its square;</li>
 <li>the BLP instruments: the sums of the rivals' characteristics;</li>
 <li>the <em>differentiation instruments</em> of Gandhi and Houde (2019), $\sum_{k \neq j} (x_{k} - x_{j})^2$, which measure how isolated a product is in the characteristics space;</li>
 <li>interactions of the market's mean income with $x_1$ and $w$, which help identify the income interaction $\Pi$.</li>
 </ul>
-<p>Finally, the optimal instruments of Episode 5 are particularly valuable here (Reynaert and Verboven, 2014). Following Berry, Levinsohn and Pakes (1999), we approximate $\mathbb{E}\left[\partial \xi_{jm}/\partial(\theta_2, \theta_1) \mid z\right]$ by evaluating the derivatives at the expected value of the unobservables, $\xi = 0$ and $\omega = 0$, and at the equilibrium prices that this implies. We describe the steps below, once we have a first estimate.</p>
+<p>Finally, the optimal instruments of Episode 4 are particularly valuable here (Reynaert and Verboven, 2014). Following Berry, Levinsohn and Pakes (1999), we approximate $\mathbb{E}\left[\partial \xi_{jm}/\partial(\theta_2, \theta_1) \mid z\right]$ by evaluating the derivatives at the expected value of the unobservables, $\xi = 0$ and $\omega = 0$, and at the equilibrium prices that this implies. We describe the steps below, once we have a first estimate.</p>
 </div>
 </div>
 </div>
@@ -8526,7 +8529,9 @@ Name: parameter, dtype: float64
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="The-NFXP-estimator,-by-hand">The NFXP estimator, by hand<a class="anchor-link" href="#The-NFXP-estimator,-by-hand">¶</a></h3><p>We stack the data by market (arrays of shape $M \times J$), as the contraction mapping is solved market by market. <code>jax.vmap</code> runs it in all markets at once, and <code>jax.lax.while_loop</code> iterates until the largest change in $\delta$ is below the tolerance.</p>
+<h3 id="The-NFXP-estimator,-by-hand">The NFXP estimator, by hand<a class="anchor-link" href="#The-NFXP-estimator,-by-hand">¶</a></h3><p>We get $-0.729$ for the price coefficient. The mean coefficient we used to simulate the data was $-0.7$. This looks rather good ! But remember our two cars. Let us keep this estimate and check the cross-price elasticities once we have estimated BLP.</p>
+<p>When reading the code, it helps to follow one call of the objective. We hand it a guess for the dispersion of tastes and the income interaction. The inversion gives us one column of mean utilities. If I gave you just this column, the regressors and the instruments, you could run the IV regression of Episode 4. You would hand me back three coefficients and a vector of residuals. The optimizer uses the moments formed with these residuals to decide which guess to try next.</p>
+<p>We stack the data by market (arrays of shape $M \times J$), as the contraction mapping is solved market by market. <code>jax.vmap</code> runs it in all markets at once, and <code>jax.lax.while_loop</code> iterates until the largest change in $\delta$ is below the tolerance.</p>
 <p>In the code, <code>S_data</code> contains observed shares $S$. <code>solve_delta</code> runs the inner loop for one trial <code>theta2</code>. <code>concentrated_beta</code> computes $\widehat\theta_1(\theta_2)$ for that trial. <code>estimate_blp</code> runs the outer search by calling <code>gmm_objective_and_gradient</code>, which repeats both calculations every time the optimizer tries a new <code>theta2</code>.</p>
 </div>
 </div>
@@ -8606,7 +8611,7 @@ Name: parameter, dtype: float64
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">concentrated_beta</span><span class="p">(</span><span class="n">delta</span><span class="p">,</span> <span class="n">W</span><span class="p">):</span>
-    <span class="c1"># linear IV-GMM closed form, as in Episode 5</span>
+    <span class="c1"># linear IV-GMM closed form, as in Episode 4</span>
     <span class="n">XZ</span> <span class="o">=</span> <span class="n">X1</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">Z</span>
     <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">XZ</span> <span class="o">@</span> <span class="n">W</span> <span class="o">@</span> <span class="n">XZ</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">XZ</span> <span class="o">@</span> <span class="n">W</span> <span class="o">@</span> <span class="p">(</span><span class="n">Z</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">delta</span><span class="p">))</span>
 
@@ -8669,7 +8674,7 @@ Name: parameter, dtype: float64
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>To compute the standard errors, we need the Jacobian of the moments with respect to all the parameters, $G = \frac{1}{N}Z'[d\delta / d\theta_2', \; -X_1]$, and the covariance of the moments $\widehat{\Omega}$, exactly as in Episode 5.</p>
+<p>To compute the standard errors, we need the Jacobian of the moments with respect to all the parameters, $G = \frac{1}{N}Z'[d\delta / d\theta_2', \; -X_1]$, and the covariance of the moments $\widehat{\Omega}$, exactly as in Episode 4.</p>
 </div>
 </div>
 </div>
@@ -8902,7 +8907,7 @@ beta (price, x1, x2):            [-0.70082743  0.86082307  0.62097889]
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>As in Episode 5, the $J$ statistic tests the over-identifying restrictions ($11 - 6 = 5$ of them):</p>
+<p>We have eleven instruments and six parameters. As in Episode 4, we compare the minimized second-step criterion multiplied by $N$ with a chi-square distribution with $11-6=5$ degrees of freedom:</p>
 </div>
 </div>
 </div>
@@ -8915,8 +8920,8 @@ beta (price, x1, x2):            [-0.70082743  0.86082307  0.62097889]
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">g_step2</span> <span class="o">=</span> <span class="n">Z</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">xi_step2</span> <span class="o">/</span> <span class="n">N</span>
-<span class="n">J_stat</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">N</span> <span class="o">*</span> <span class="n">g_step2</span> <span class="o">@</span> <span class="n">W_2</span> <span class="o">@</span> <span class="n">g_step2</span><span class="p">)</span>   <span class="c1"># J_stat, since J is already the number of products</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"J = </span><span class="si">{</span><span class="n">J_stat</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, p-value = </span><span class="si">{</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">chi2</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">J_stat</span><span class="p">,</span><span class="w"> </span><span class="n">Z</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">6</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">test_stat</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">N</span> <span class="o">*</span> <span class="n">g_step2</span> <span class="o">@</span> <span class="n">W_2</span> <span class="o">@</span> <span class="n">g_step2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Statistic = </span><span class="si">{</span><span class="n">test_stat</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, p-value = </span><span class="si">{</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">chi2</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">test_stat</span><span class="p">,</span><span class="w"> </span><span class="n">Z</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">6</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -8929,7 +8934,7 @@ beta (price, x1, x2):            [-0.70082743  0.86082307  0.62097889]
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>J = 7.598, p-value = 0.180
+<pre>Statistic = 7.598, p-value = 0.180
 </pre>
 </div>
 </div>
@@ -9003,7 +9008,8 @@ beta (price, x1, x2):            [-0.70082743  0.86082307  0.62097889]
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>In the logit model, each column is constant: all products respond in the same proportion to a change in the price of $k$. With random coefficients, the response depends on which consumers buy $j$ and $k$.</p>
+<p>Read one column at a time, ignoring the diagonal. We raise the price of just one product. In the logit panel the colour does not change as we go down the column. This is our two-car example. Compare the same column in the simulated truth and in the BLP estimates. What we are trying to reproduce is the variation <em>within</em> a column.</p>
+<p>Why did matching every share not settle this comparison ? We matched the levels at the prices in our dataframe. The figure asks for the slopes when we move away from those prices.</p>
 </div>
 </div>
 </div>
@@ -9175,11 +9181,12 @@ beta (price, x1, x2):            [-0.70082743  0.86082307  0.62097889]
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Adding-the-supply-side">Adding the supply side<a class="anchor-link" href="#Adding-the-supply-side">¶</a></h2><p>So far we have only used the demand side. But the simulation also tells us how prices are set: firms play Bertrand-Nash, and marginal costs are
+<h2 id="Adding-the-supply-side">Adding the supply side<a class="anchor-link" href="#Adding-the-supply-side">¶</a></h2><p>Can we reuse the formula $mc=p-1/[\alpha(1-s)]$ from <a href="/EmpiricalIO/IO_Ep5.html">Episode 5</a> ? The firm still sells one product. What changed is the derivative of its share. We have to average the derivatives of individual choice probabilities, rather than insert the average probability into the logit derivative.</p>
+<p>So far we have only used the demand side. But the simulation also tells us how prices are set: firms play Bertrand-Nash, and marginal costs are
 \begin{align*}
     mc_{jm} &amp;= \gamma_0 + \gamma_{x_1} x_{1,jm} + \gamma_{x_2} x_{2,jm} + \gamma_w w_{jm} + \omega_{jm} = x_{3,jm}'\gamma + \omega_{jm},
 \end{align*}
-with $x_{3,jm} = (1, x_{1,jm}, x_{2,jm}, w_{jm})'$ and an unobserved cost shock $\omega_{jm}$. As in Episode 4, the supply side adds moment conditions that involve the demand parameters.</p>
+with $x_{3,jm} = (1, x_{1,jm}, x_{2,jm}, w_{jm})'$ and an unobserved cost shock $\omega_{jm}$. As in Episode 5, the supply side adds moment conditions that involve the demand parameters.</p>
 <p><strong>From demand to costs.</strong> The first-order conditions written above can be solved for the markups. For given demand parameters, in market $m$:
 \begin{align*}
     p_m - mc_m &amp;= \eta_m(\theta_2, \alpha) = \left[\Lambda_m - H \odot \Gamma_m\right]^{-1} s_m,
@@ -9205,7 +9212,7 @@ So we can still concentrate out $(\beta, \gamma)$ with one linear IV-GMM formula
     \frac{d\eta_m}{d\theta_2'} &amp;= \frac{\partial \eta_m}{\partial \delta_m'}\frac{d\delta_m}{d\theta_2'} + \frac{\partial \eta_m}{\partial \theta_2'}.
 \end{align*}
 JAX computes the partial derivatives; $d\delta_m/d\theta_2'$ comes from the implicit function theorem, as before.</p>
-<p>The weighting matrix follows the same two steps. In the first step, $W$ is block diagonal, with $(Z_D'Z_D/N)^{-1}$ and $(Z_S'Z_S/N)^{-1}$ on the diagonal. In the second step, $W = \widehat\Omega^{-1}$, where $\widehat\Omega$ is computed from each product's pair of moment contributions $(z_{D,jm}\widehat\xi_{jm}, z_{S,jm}\widehat\omega_{jm})$. A product's demand and cost shocks can therefore be correlated.</p>
+<p>The weighting matrix follows the same two steps. In the first step, $W$ is block diagonal, with $(Z_D'Z_D/N)^{-1}$ and $(Z_S'Z_S/N)^{-1}$ on the diagonal. In the second step, $W = \widehat\Omega^{-1}$, where $\widehat\Omega$ is computed from each product's pair of moment contributions $(z_{D,jm}\widehat\xi_{jm}, z_{S,jm}\widehat\omega_{jm})$. A product's demand and cost shocks can therefore be correlated. Here we use product-level moments to compare with PyBLP's robust weighting, rather than summing them within markets as in Episode 5.</p>
 </div>
 </div>
 </div>
@@ -9415,8 +9422,8 @@ JAX computes the partial derivatives; $d\delta_m/d\theta_2'$ comes from the impl
 <span class="n">display</span><span class="p">(</span><span class="n">joint_table</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
 
 <span class="n">g_joint</span> <span class="o">=</span> <span class="n">Z_stacked</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">e_joint</span> <span class="o">/</span> <span class="n">N</span>
-<span class="n">J_joint</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">N</span> <span class="o">*</span> <span class="n">g_joint</span> <span class="o">@</span> <span class="n">W_joint_2</span> <span class="o">@</span> <span class="n">g_joint</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"J = </span><span class="si">{</span><span class="n">J_joint</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, p-value = </span><span class="si">{</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">chi2</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">J_joint</span><span class="p">,</span><span class="w"> </span><span class="n">Z_stacked</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">Z_stacked</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> moments, 10 parameters)"</span><span class="p">)</span>
+<span class="n">test_joint</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">N</span> <span class="o">*</span> <span class="n">g_joint</span> <span class="o">@</span> <span class="n">W_joint_2</span> <span class="o">@</span> <span class="n">g_joint</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Statistic = </span><span class="si">{</span><span class="n">test_joint</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, p-value = </span><span class="si">{</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">chi2</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">test_joint</span><span class="p">,</span><span class="w"> </span><span class="n">Z_stacked</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">Z_stacked</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> moments, 10 parameters)"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -9557,7 +9564,7 @@ JAX computes the partial derivatives; $d\delta_m/d\theta_2'$ comes from the impl
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>J = 12.191, p-value = 0.512 (23 moments, 10 parameters)
+<pre>Statistic = 12.191, p-value = 0.512 (23 moments, 10 parameters)
 </pre>
 </div>
 </div>
@@ -9576,7 +9583,7 @@ JAX computes the partial derivatives; $d\delta_m/d\theta_2'$ comes from the impl
 <li>the standard error of the price coefficient falls from $0.090$ to $0.016$, and that of $\widehat\pi_p$ from $0.029$ to $0.017$;</li>
 <li>the coefficients on $x_1$ and $x_2$ barely change: their standard errors were already small.</li>
 </ul>
-<p>Why does this work so well? The cost shock is small (standard deviation $0.08$, against $0.5$ for $\xi$). A wrong value of $\alpha$ or $\sigma_p$ implies wrong markups, hence marginal costs that the cost shifters cannot explain, with residuals that move with the rivals' characteristics. The $J$ test does not reject the $13$ over-identifying restrictions ($p = 0.51$).</p>
+<p>Why does this work so well? The cost shock is small (standard deviation $0.08$, against $0.5$ for $\xi$). A wrong value of $\alpha$ or $\sigma_p$ implies wrong markups, hence marginal costs that the cost shifters cannot explain, with residuals that move with the rivals' characteristics. The overidentification test does not reject the $13$ over-identifying restrictions ($p = 0.51$).</p>
 <p>The gain comes from extra assumptions: Bertrand pricing with known ownership, and the right cost function. If either is wrong, the supply moments can bias the demand estimates instead of sharpening them (Conlon and Gortmaker, 2020).</p>
 </div>
 </div>
@@ -9588,7 +9595,8 @@ JAX computes the partial derivatives; $d\delta_m/d\theta_2'$ comes from the impl
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Optimal-instruments">Optimal instruments<a class="anchor-link" href="#Optimal-instruments">¶</a></h2><h3 id="Demand-only">Demand only<a class="anchor-link" href="#Demand-only">¶</a></h3><p>We start with the demand-only estimator. We follow the approximation of Berry, Levinsohn and Pakes (1999), the "approximate" method of PyBLP, starting from our efficient GMM estimates $(\widehat{\theta}_2, \widehat{\theta}_1)$:</p>
+<h2 id="Optimal-instruments">Optimal instruments<a class="anchor-link" href="#Optimal-instruments">¶</a></h2><p>The two GMM steps changed the weights on the same moments. Let us do something else. Suppose a product has no close competitor. Would a small increase in taste dispersion have the same effect on its recovered mean utility as for a product surrounded by close substitutes ? The derivatives we computed for the standard errors tell us how sensitive each observation is. We would like to exploit that information without using a function of the realized demand shock as an instrument.</p>
+<h3 id="Demand-only">Demand only<a class="anchor-link" href="#Demand-only">¶</a></h3><p>We start with the demand-only estimator. We follow the approximation of Berry, Levinsohn and Pakes (1999), the "approximate" method of PyBLP, starting from our efficient GMM estimates $(\widehat{\theta}_2, \widehat{\theta}_1)$:</p>
 <ol>
 <li>Back out the marginal costs from the first-order conditions, $\widehat{mc} = p - \Lambda^{-1}\left[s + (H \odot \Gamma)(p - \widehat{mc})\right]$; with one product per firm, $\widehat{mc}_j = p_j - s_j / (\Lambda_{jj} - \Gamma_{jj})$.</li>
 <li>Regress $\widehat{mc}$ on the exogenous cost shifters $(1, x_1, x_2, w)$, and keep the predicted values: we set the unobserved cost shock to its mean, $\omega = 0$.</li>
@@ -10094,7 +10102,8 @@ Correlation between xi and omega: 0.05033296538135842
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Benchmark:-PyBLP">Benchmark: PyBLP<a class="anchor-link" href="#Benchmark:-PyBLP">¶</a></h2><p>Finally, we estimate the same model with <a href="https://pyblp.readthedocs.io">PyBLP</a> (Conlon and Gortmaker, 2020), giving it the same data, the same simulated consumers and the same instruments. Two options make PyBLP compute exactly what we computed: <code>center_moments=False</code> (we did not center the moments when computing $\widehat{\Omega}$), and a tight tolerance for the contraction.</p>
+<h2 id="Benchmark:-PyBLP">Benchmark: PyBLP<a class="anchor-link" href="#Benchmark:-PyBLP">¶</a></h2><p>We have two checks to make. Do we get the same estimates when we give both implementations the same instruments ? And how long do they take on this particular problem ? The timing says nothing about models our specialized code cannot estimate.</p>
+<p>Finally, we estimate the same model with <a href="https://pyblp.readthedocs.io" rel="noopener" target="_blank">PyBLP</a> (Conlon and Gortmaker, 2020), giving it the same data, the same simulated consumers and the same instruments. Two options make PyBLP compute exactly what we computed: <code>center_moments=False</code> (we did not center the moments when computing $\widehat{\Omega}$), and a tight tolerance for the contraction.</p>
 </div>
 </div>
 </div>
@@ -10698,7 +10707,7 @@ Beta Estimates (Robust SEs in Parentheses):
 <li>Our hand-coded NFXP estimator and PyBLP give the same estimates and standard errors, to four decimals, for the demand-only two-step efficient GMM estimator and optimal instruments.</li>
 <li>With the usual instruments, the linear parameters and the income interaction are precisely estimated ($\widehat{\pi}_p = 0.32$, s.e. $0.03$: mean income varies across markets). The random coefficient on the price is not: $\widehat{\sigma}_p = 0.23$, with a standard error of $0.25$. This is typical: the nonlinear parameters are identified by how substitution responds to the choice set, a much weaker source of variation.</li>
 <li>The approximate optimal instruments shrink the standard errors substantially: from $0.25$ to $0.07$ for $\sigma_p$, and from $0.090$ to $0.025$ for the price coefficient. The point estimates also move, and $\widehat{\sigma}_1 = 1.30$ (s.e. $0.12$) ends up further from its true value than before: this is a single simulated dataset, and the optimal instruments are only as good as the first-step estimates they are built on.</li>
-<li>The $J$ test does not reject the over-identifying restrictions ($p = 0.18$).</li>
+<li>The overidentification test does not reject the over-identifying restrictions ($p = 0.18$).</li>
 <li>The supply side helps a lot, if it is correctly specified. Stacking the cost residuals with the demand residuals shrinks the standard error of $\widehat\sigma_p$ from $0.25$ to $0.04$, and that of the price coefficient from $0.090$ to $0.016$. This only works with supply instruments that shift markups without shifting costs: with the exogenous cost shifters alone, the cost moments would just pin down $\gamma$.</li>
 <li>With the supply side, the optimal instruments combine the two equations through the inverse covariance of $(\xi, \omega)$. They give the most precise estimates of the episode (s.e. $0.012$ for $\sigma_p$).</li>
 <li>Our code and PyBLP give the same two-step estimates, with and without supply. Our code ran two to two and a half times faster here, but it is written for this one model.</li>

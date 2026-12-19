@@ -7872,12 +7872,12 @@ p_{jm} &amp;= mc_{jm} + \frac{1}{\alpha(1-s_{jm}(p_{jm}))}.
 mc_{jm} &amp;= \gamma_0 + \gamma_w w_{jm} + x_{jm}'\gamma + \omega_{jm}.
 \end{align*}</p>
 <p>Here $w_{jm}$ is an observed cost shifter. It affects marginal cost and therefore equilibrium prices, but it does not enter consumer utility directly. The term $\omega_{jm}$ is an unobserved cost shock.</p>
-<p>This structure gives us the IV logic. A valid instrument must shift equilibrium prices, but must be excluded from demand:
+<p>We want an instrument $Z_{jm}$ that helps predict price after accounting for $x_{jm}$, and that is uncorrelated with unobserved quality. Writing the first condition after partialling out the included characteristics (denoted by a tilde), we need
 \begin{align*}
-\operatorname{Cov}(Z_{jm},p_{jm}) &amp;\neq 0,\\
-\operatorname{Cov}(Z_{jm},\xi_{jm}) &amp;= 0.
+E[\widetilde Z_{jm}\widetilde p_{jm}] &amp;\neq 0,\\
+E[Z_{jm}\xi_{jm}] &amp;= 0.
 \end{align*}</p>
-<p>In the simulation, true marginal cost (mc_{jm}) is available to us because we generated the data. We first use it as an oracle instrument to illustrate the IV logic as clearly as possible. In real data, marginal costs are usually not observed. The realistic analogue is to use observed cost shifters such as (w_{jm}), or BLP-style instruments based on rival product characteristics.</p>
+<p>We will first try true marginal cost, which we know because we generated the data. This is what we mean by <em>oracle</em> in the tables below. We still have to explain why it is a valid instrument in our simulation.</p>
 </div>
 </div>
 </div>
@@ -8557,7 +8557,15 @@ Notes:
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>First: see a first-best IV. If we could observe the true marginal cost, it would be an ideal instrument, theoretically grounded in the FOC of the firm's profit maximization problem.</p>
+<p>Suppose the car manufacturer gave us the exact marginal cost of producing each car. Could we use it as an instrument for price ?</p>
+<p>The first-order condition tells us why a change in marginal cost should affect the price. But why should marginal cost be uncorrelated with unobserved quality ?</p>
+<p>In our simulation, we drew $x_{jm}$ and $w_{jm}$ independently of $\xi_{jm}$. So, looking back at our cost equation,
+\begin{align*}
+\operatorname{Cov}(mc_{jm},\xi_{jm}) &amp;= \operatorname{Cov}(\omega_{jm},\xi_{jm}).
+\end{align*}
+We also drew $\omega_{jm}$ and $\xi_{jm}$ independently. This is why the second condition holds here.</p>
+<p>Now think of a car with particularly good sound insulation. Consumers value it, it costs money to install, and we forgot to include it in our dataset. The same omitted characteristic would show up in both $\xi_{jm}$ and $\omega_{jm}$. Even if the manufacturer measured costs perfectly, we would have a problem !</p>
+<p>Let us try marginal cost in the simulation we actually ran.</p>
 </div>
 </div>
 </div>
@@ -8621,7 +8629,9 @@ Debiased: False
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>And indeed, the estimates are very close to the true value. But using the marginal cost as an instrument is not realistic: we do not observe it ! At best, we may have access to a cost-shifter like $w$.</p>
+<p>We get $-0.689$ for the price coefficient, very close to $-0.7$ on this draw.</p>
+<p>There are two reasons why we might prefer a cost shifter $w$ to marginal cost itself. First, we are more likely to observe it. Second, we might be willing to assume that the price of steel is uncorrelated with unobserved car quality without being willing to say the same about the entire marginal cost of producing a car.</p>
+<p>Suppose steel becomes more expensive, holding the car's characteristics fixed. In our model, this affects consumers through the price of the car. Better sound insulation would make the car more attractive even at the old price. Let us use $w$ alone as our excluded instrument.</p>
 </div>
 </div>
 </div>
@@ -9449,6 +9459,7 @@ Debiased: False
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>The average is close to $-0.7$ in all four cases. We see quite a bit of dispersion when we use the cost shifter alone. The standard deviation of the estimated price coefficient is about $0.110$, compared to $0.074$ with the BLP instruments. Adding the cost shifter to the BLP instruments brings it down to $0.073$. We could hardly have guessed this from our first table.</p>
+<p>The RMSEs with true marginal cost and with the cost shifter and BLP instruments together are $0.0717$ and $0.0728$. We drew the cost and demand shocks independently in all 500 samples. Repeating the exercise tells us how well the instruments perform under that assumption, not whether we should make it in an application.</p>
 <p>What about our two other coefficients ?</p>
 </div>
 </div>

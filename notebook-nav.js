@@ -23,10 +23,11 @@
                 ["/EmpiricalIO/IO_Ep5.html", "Episode 5", "Chamberlain Optimal Instruments"],
                 ["/EmpiricalIO/IO_Ep6.html", "Episode 6", "Estimating Demand and Supply Simultaneously"],
                 ["/EmpiricalIO/IO_Ep7.html", "Episode 7", "Generalized Extreme Value Models (GEV)"],
-                ["/EmpiricalIO/IO_Ep8.html", "Episode 8", "BLP"],
+                ["/EmpiricalIO/IO_Ep8.html", "Episode 8", "Berry, Levinsohn and Pakes (1995)"],
                 ["/EmpiricalIO/IO_Ep9.html", "Episode 9", "Berry and Jia (2010): Airline Demand and Supply"],
                 ["/EmpiricalIO/IO_Ep10.html", "Episode 10", "MPEC"],
                 ["/EmpiricalIO/IO_Ep11.html", "Episode 11", "Merger Simulation"],
+                ["/EmpiricalIO/IO_Ep12.html", "Episode 12", "Berry (1992): Static Entry Games"],
             ],
             experimental: [
                 ["/EmpiricalIO/IO_OptimalPrice.html", "Optional reading", "Learning the Expected-Price Instrument"],
@@ -122,7 +123,7 @@
             "Davis-and-Schiraldi's-flexible-coefficient-MNL": "7#Davis-and-Schiraldi's-flexible-coefficient-MNL",
             "Could-we-have-chosen-a-model-from-the-initial-shares-?": "7#Could-we-have-chosen-a-model-from-the-initial-shares-?",
             "Where-this-approach-comes-from": "7#Where-this-approach-comes-from",
-            "Episode-6:-BLP": "8#Episode-8:-BLP",
+            "Episode-6:-BLP": "8#Episode-8:-Berry,-Levinsohn-and-Pakes-(1995)",
             "Why-random-coefficients?-Substitution-patterns": "8#Why-random-coefficients?-Substitution-patterns",
             "The-random-coefficients-logit-model": "8#The-random-coefficients-logit-model",
             "The-same-utility-in-matrix-notation": "8#The-same-utility-in-matrix-notation",
@@ -151,7 +152,7 @@
             "References": "8#References"
         },
         "7": {
-            "Episode-7:-BLP": "8#Episode-8:-BLP",
+            "Episode-7:-BLP": "8#Episode-8:-Berry,-Levinsohn-and-Pakes-(1995)",
             "Why-random-coefficients?-Substitution-patterns": "8#Why-random-coefficients?-Substitution-patterns",
             "The-random-coefficients-logit-model": "8#The-random-coefficients-logit-model",
             "The-same-utility-in-matrix-notation": "8#The-same-utility-in-matrix-notation",
@@ -188,6 +189,7 @@
             "A-remark-on-the-sign-of-the-standard-deviations": "10#A-remark-on-the-sign-of-the-standard-deviations"
         },
         "8": {
+            "Episode-8:-BLP": "8#Episode-8:-Berry,-Levinsohn-and-Pakes-(1995)",
             "Episode-8:-MPEC": "10#Episode-10:-MPEC",
             "The-principle": "10#The-principle",
             "BLP-as-an-MPEC": "10#BLP-as-an-MPEC",
@@ -239,8 +241,9 @@
         var redirects = previous[episode[1]];
         if (redirects && Object.prototype.hasOwnProperty.call(redirects, fragment) && !document.getElementById(fragment)) {
             var target = redirects[fragment].split("#");
+            // A same-page fragment change does not reload the script. Still build the sidebar and pager.
             window.location.replace("/EmpiricalIO/IO_Ep" + target[0] + ".html" + window.location.search + "#" + encodeURIComponent(target[1]));
-            return;
+            if (target[0] !== episode[1]) return;
         }
     }
     var current = -1;

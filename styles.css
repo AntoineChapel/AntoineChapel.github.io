@@ -292,6 +292,20 @@ p {
     font-size: 1.08rem;
 }
 
+a[href="#why-these-notes"] {
+    white-space: nowrap;
+}
+
+#why-these-notes {
+    max-width: 760px;
+    margin-bottom: 38px;
+    scroll-margin-top: 90px;
+}
+
+#why-these-notes:not(:target) {
+    display: none;
+}
+
 .section {
     border-top: 1px solid var(--line);
     padding-top: 34px;
@@ -466,6 +480,11 @@ p {
 
     .page-shell {
         padding-top: 42px;
+    }
+
+    #why-these-notes {
+        scroll-margin-top: 196px;
+        padding: 20px;
     }
 
     .hero,

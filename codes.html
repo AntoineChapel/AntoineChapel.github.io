@@ -6,7 +6,7 @@
         <link rel="stylesheet" href="styles.css" />
         <title>Notes and Code | Antoine Chapel</title>
     </head>
-    <body>
+    <body id="top">
         <header class="site-header">
             <nav class="site-nav" aria-label="Main navigation">
                 <a class="site-logo" href="index.html">Antoine Chapel</a>
@@ -25,8 +25,49 @@
             <div class="page-title">
                 <p class="eyebrow">Notes and Code</p>
                 <h1>Computational Economics and Learning Notes</h1>
-                <p>Selected notebooks, lecture notes, and coding projects.</p>
+                <p>
+                    Selected notebooks, lecture notes, and coding projects
+                    —&nbsp;<a href="#why-these-notes">Why these notes</a>
+                </p>
             </div>
+
+            <section class="panel" id="why-these-notes" aria-labelledby="why-heading" tabindex="-1">
+                <h2 id="why-heading">Why these notes</h2>
+                <p>
+                    I have learnt a lot of economics from Alfred Galichon’s
+                    <a href="https://www.math-econ-code.org/" target="_blank" rel="noopener">math+econ+code</a>
+                    masterclass and from the
+                    <a href="https://quantecon.org/" target="_blank" rel="noopener">QuantEcon</a>
+                    project. This part of my website is meant to be in the same spirit,
+                    but focuses on static and dynamic methods in empirical industrial
+                    organization (IO) and on structural matching. I am grateful to the
+                    professors who taught me IO: Marleen Marra, Alfred Galichon,
+                    Gautam Gowrisankaran and Andrey Simonov. I am also grateful to
+                    John Stachurski for introducing me to Google JAX.
+                </p>
+                <p>
+                    The results in these notes are standard and available elsewhere.
+                    The notes simply reflect how I like to present these topics and methods.
+                    I flag anything nonstandard as “experimental”. Typically, we start
+                    by simulating data and then re-estimate the parameters from the
+                    simulated data. I use Jupyter notebooks throughout because they make
+                    it easy to combine theory and code. Unless otherwise noted, the model
+                    we estimate is correctly specified: it is the same model we used to
+                    generate the data.
+                </p>
+                <p>
+                    I have tried to make these notes accessible to a motivated
+                    undergraduate or master’s student. More advanced treatments are
+                    available elsewhere, but these notes may also be useful as a
+                    refresher for PhD students (me included). These notes are meant
+                    to be permanently under construction.
+                    If you spot a mistake, you are most welcome to email me at
+                    <a href="mailto:ac5452@columbia.edu">ac5452@columbia.edu</a>
+                    or submit a pull request to
+                    <a href="https://github.com/AntoineChapel/AntoineChapel.github.io" target="_blank" rel="noopener">my website’s GitHub repository</a>.
+                </p>
+                <p><a href="#top">Close note</a></p>
+            </section>
 
             <section class="section" id="matching-estimation">
                 <div class="section-heading">

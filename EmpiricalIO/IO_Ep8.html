@@ -7841,7 +7841,7 @@ These formulas are very restrictive:</p>
 <li><strong>Cross elasticities.</strong> The cross elasticity of $j$ with respect to $k$'s price does not depend on $j$ at all. When the price of $k$ goes up, every other product gains demand in proportion to its market share, whether or not it is similar to $k$. Equivalently, the <em>diversion ratio</em> from $k$ to $j$, the share of $k$'s lost sales that go to $j$, is $s_j / (1 - s_k)$. If a luxury car raises its price, the logit model predicts that its buyers move to a cheap compact as readily as to another luxury car, as long as the two have the same market share. This is the independence of irrelevant alternatives (IIA) property.</li>
 <li><strong>Own elasticities.</strong> Up to $(1 - s_j)$, the own elasticity is proportional to the price: expensive products are mechanically more price elastic. In the Bertrand equilibrium of Episode 3, the markup $p_j - mc_j = 1/(\alpha(1 - s_j))$ is almost the same for every product.</li>
 </ul>
-<p>These patterns are imposed by the functional form, not learned from the data. They matter for almost everything we do with a demand model: markups, merger simulation (Episode 11), the welfare effects of new products, or of taxes.</p>
+<p>These patterns are imposed by the functional form, not learned from the data. They matter for almost everything we do with a demand model: markups, merger simulation, the welfare effects of new products, or of taxes.</p>
 <h2 id="The-random-coefficients-logit-model">The random coefficients logit model<a class="anchor-link" href="#The-random-coefficients-logit-model">¶</a></h2><p>Let $i$ index consumers, $j$ products, and $m$ markets. A product has a price $p_{jm}$ and $K$ other characteristics $x_{jm,1},\ldots,x_{jm,K}$. In this example I set the common inside-good intercept to zero and impose this restriction in estimation. Start with the utility of one consumer for one product:
 \begin{align*}
     u_{ijm} &amp;= -\alpha_{im}p_{jm}
@@ -7954,7 +7954,7 @@ the Jacobian of the moments with respect to all the parameters $(\theta_2, \thet
 <li>a <strong>random coefficient on $x_1$</strong>, with standard deviation $\sigma_1 = 1$: $\beta_{1,im}=0.8+\nu_{im,1}$;</li>
 <li><strong>demographics</strong>: $D_{im}$ is centered log income. Its mean varies across markets (uniform on $[-0.5, 0.5]$), with a within-market standard deviation of $0.5$. We draw $I = 200$ consumers per market. As in most Monte Carlo studies, the econometrician observes the same consumer draws that generated the data, so there is no simulation error.</li>
 </ul>
-<p>I draw the two characteristics and the cost shifter independently from the uniform distribution on $[0,1]$. Marginal cost is $0.5+0.05(x_1+x_2)+0.35w+\omega$. The independent normal shocks $\xi$ and $\omega$ have mean zero and standard deviations $0.5$ and $0.08$. We will use these markets again for MPEC and merger simulation.</p>
+<p>I draw the two characteristics and the cost shifter independently from the uniform distribution on $[0,1]$. Marginal cost is $0.5+0.05(x_1+x_2)+0.35w+\omega$. The independent normal shocks $\xi$ and $\omega$ have mean zero and standard deviations $0.5$ and $0.08$.</p>
 <p>In this simulation $\theta_1=(-\alpha,\beta_1,\beta_2)\prime$ and $\theta_2=(\sigma_p,\sigma_1,\pi_p)\prime$. In the Python code, <code>beta_true</code> stores the full $\theta_1$ vector (including price), <code>theta_true</code> stores just $\beta$, and <code>theta2_true</code> stores $\theta_2$.</p>
 </div>
 </div>
@@ -8089,7 +8089,7 @@ with $\Lambda = \text{diag}\left(\frac{1}{I}\sum_i \alpha_i q_{ij}\right)$ and $
 \begin{align*}
     p &amp;= mc + \Lambda^{-1}\left[s + (H \odot \Gamma)(p - mc)\right].
 \end{align*}
-In the logit model ($\alpha_i = \alpha$), this is exactly the formula $p_j = mc_j + 1/(\alpha(1 - s_j))$ of Episode 3. We iterate on it in each market, as in Episode 3. We write the function with a general ownership matrix, since we will reuse it for merger simulation.</p>
+In the logit model ($\alpha_i = \alpha$), this is exactly the formula $p_j = mc_j + 1/(\alpha(1 - s_j))$ of Episode 3. We iterate on it in each market, as in Episode 3. We write the function with a general ownership matrix.</p>
 </div>
 </div>
 </div>
@@ -8591,7 +8591,7 @@ Name: parameter, dtype: float64
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>We keep the last $\delta$ in memory and use it as the starting value of the next contraction: consecutive values of $\theta_2$ are close, so this saves many iterations. We also count the evaluations of the objective and the iterations of the contraction, which we will compare with MPEC in Episode 10.</p>
+<p>We keep the last $\delta$ in memory and use it as the starting value of the next contraction: consecutive values of $\theta_2$ are close, so this saves many iterations. We also count the evaluations of the objective and the iterations of the contraction.</p>
 </div>
 </div>
 </div>
@@ -10666,7 +10666,7 @@ Beta Estimates (Robust SEs in Parentheses):
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>We save the estimates: <a href="/EmpiricalIO/IO_Ep11.html">Episode 11</a> uses them for merger simulation.</p>
+<p>We save the estimates for later use.</p>
 </div>
 </div>
 </div>
@@ -10714,7 +10714,6 @@ Beta Estimates (Robust SEs in Parentheses):
 </ul>
 <h2 id="Next-episode">Next episode<a class="anchor-link" href="#Next-episode">¶</a></h2><p><em>Optional:</em> the <a href="/EmpiricalIO/IO_OptimalPrice.html">expected-price notebook</a> isolates the price-prediction step in the simpler Berry (1994) model. In random-coefficients BLP, expected price alone does not give the instruments for the nonlinear parameters: those also depend on conditional expectations of the share-inversion derivatives.</p>
 <p>In <a href="/EmpiricalIO/IO_Ep9.html">Episode 9</a> we put together the nested logit of Episode 7 and the random coefficients of this episode. We will estimate demand and supply on the airline data of Berry and Jia (2010).</p>
-<p>Every evaluation of the NFXP objective solves the contraction mapping in every market, to a very tight tolerance. In <a href="/EmpiricalIO/IO_Ep10.html">Episode 10</a>, we introduce an alternative approach, MPEC (Su and Judd, 2012; Dubé, Fox and Su, 2012): instead of nesting the fixed point inside the optimization, we let a constrained optimizer search over $\theta_2$ and $\delta$ at the same time, with the market share equations as constraints.</p>
 <h2 id="References">References<a class="anchor-link" href="#References">¶</a></h2><ul>
 <li>Berry, S. (1994). Estimating Discrete-Choice Models of Product Differentiation. <em>RAND Journal of Economics</em>.</li>
 <li>Berry, S., Levinsohn, J., and Pakes, A. (1995). Automobile Prices in Market Equilibrium. <em>Econometrica</em>.</li>

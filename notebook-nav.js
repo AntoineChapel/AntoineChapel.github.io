@@ -9,7 +9,7 @@
             items: [
                 ["/Matching/Matching_Ep1.html", "Episode 1", "Choo–Siow"],
                 ["/Matching/Matching_Ep2.html", "Episode 2", "Galichon–Salanié"],
-                ["/Matching/Matching_Ep3.html", "Episode 3", "Fox"],
+                ["/Matching/Matching_Ep3.html", "Episode 3", "Fox\u00a0🚧"],
             ],
         },
         "empirical-io": {
@@ -22,12 +22,12 @@
                 ["/EmpiricalIO/IO_Ep4.html", "Episode 4", "GMM Refresher"],
                 ["/EmpiricalIO/IO_Ep5.html", "Episode 5", "Chamberlain Optimal Instruments"],
                 ["/EmpiricalIO/IO_Ep6.html", "Episode 6", "Estimating Demand and Supply Simultaneously"],
-                ["/EmpiricalIO/IO_Ep7.html", "Episode 7", "Generalized Extreme Value Models (GEV)"],
-                ["/EmpiricalIO/IO_Ep8.html", "Episode 8", "Berry, Levinsohn and Pakes (1995)"],
-                ["/EmpiricalIO/IO_Ep9.html", "Episode 9", "Berry and Jia (2010): Airline Demand and Supply"],
-                ["/EmpiricalIO/IO_Ep10.html", "Episode 10", "MPEC"],
-                ["/EmpiricalIO/IO_Ep11.html", "Episode 11", "Merger Simulation"],
-                ["/EmpiricalIO/IO_Ep12.html", "Episode 12", "Berry (1992): Static Entry Games"],
+                ["/EmpiricalIO/IO_Ep7.html", "Episode 7", "Generalized Extreme Value Models (GEV)\u00a0🚧"],
+                ["/EmpiricalIO/IO_Ep8.html", "Episode 8", "Berry, Levinsohn and Pakes (1995)\u00a0🚧"],
+                ["/EmpiricalIO/IO_Ep9.html", "Episode 9", "Berry and Jia (2010): Airline Demand and Supply\u00a0🚧"],
+                ["/EmpiricalIO/IO_Ep10.html", "Episode 10", "MPEC\u00a0🚧"],
+                ["/EmpiricalIO/IO_Ep11.html", "Episode 11", "Merger Simulation\u00a0🚧"],
+                ["/EmpiricalIO/IO_Ep12.html", "Episode 12", "Berry (1992): Static Entry Games\u00a0🚧"],
             ],
             experimental: [
                 ["/EmpiricalIO/IO_OptimalPrice.html", "Optional reading", "Learning the Expected-Price Instrument"],
@@ -273,8 +273,10 @@
     }
 
     // Sidebar
-    var sidebar = el("aside", { class: "ac-sidebar", id: "ac-sidebar", "aria-label": series.title });
-    sidebar.appendChild(el("a", { class: "ac-series", href: series.home }, [series.title]));
+    var bayes = SERIES["bayesian-methods"];
+    var sidebarSeries = series === bayes ? SERIES["empirical-io"] : series;
+    var sidebar = el("aside", { class: "ac-sidebar", id: "ac-sidebar", "aria-label": sidebarSeries.title });
+    sidebar.appendChild(el("a", { class: "ac-series", href: sidebarSeries.home }, [sidebarSeries.title]));
     function episodeList(items, tag) {
         var list = el(tag, { class: "ac-episodes" });
         items.forEach(function (item) {
@@ -289,10 +291,14 @@
         });
         return list;
     }
-    sidebar.appendChild(episodeList(series.items, "ol"));
-    if (series.experimental) {
-        sidebar.appendChild(el("a", { class: "ac-series ac-experimental", href: "/codes.html#experimental-notebooks" }, ["Experimental Notebooks"]));
-        sidebar.appendChild(episodeList(series.experimental, "ul"));
+    if (series !== bayes) sidebar.appendChild(episodeList(series.items, "ol"));
+    if (sidebarSeries.experimental) {
+        // List Bayesian notebooks here without changing their own previous/next sequence.
+        var bayesLinks = bayes.items.map(function (item) {
+            return [item[0], bayes.title + " · " + item[1], item[2]];
+        });
+        sidebar.appendChild(el("a", { class: "ac-series ac-experimental", href: "/codes.html#experimental-notebooks" }, ["Experimental Notebooks ☢️"]));
+        sidebar.appendChild(episodeList(sidebarSeries.experimental.concat(bayesLinks), "ul"));
     }
     document.body.appendChild(sidebar);
     document.body.classList.add("ac-has-sidebar");

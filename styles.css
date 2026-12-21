@@ -311,7 +311,9 @@ a[href="#why-these-notes"] {
     padding-top: 34px;
 }
 
-.section[id] {
+.section[id],
+.notebook-subsection,
+#bayesian-methods {
     scroll-margin-top: 90px;
 }
 
@@ -321,7 +323,6 @@ a[href="#why-these-notes"] {
 
 .notebook-subsection {
     margin-top: 32px;
-    scroll-margin-top: 90px;
 }
 
 .section-heading {
@@ -387,7 +388,7 @@ a[href="#why-these-notes"] {
     border-color: var(--accent);
 }
 
-.resource-card span {
+.resource-card span:not([role="img"]) {
     display: block;
     color: var(--muted);
     font-size: 0.92rem;
@@ -482,8 +483,14 @@ a[href="#why-these-notes"] {
         padding-top: 42px;
     }
 
+    #why-these-notes,
+    .section[id],
+    .notebook-subsection,
+    #bayesian-methods {
+        scroll-margin-top: 208px;
+    }
+
     #why-these-notes {
-        scroll-margin-top: 196px;
         padding: 20px;
     }
 

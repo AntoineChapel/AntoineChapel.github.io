@@ -7922,7 +7922,7 @@ The objective is a simple quadratic function of $\eta$, and the moment equations
 <span class="n">K</span> <span class="o">=</span> <span class="mi">2</span>            <span class="c1"># product characteristics</span>
 <span class="n">I</span> <span class="o">=</span> <span class="mi">200</span>          <span class="c1"># simulated consumers per market</span>
 
-<span class="c1"># Mean tastes (same as Episode 3)</span>
+<span class="c1"># Mean price and characteristic coefficients</span>
 <span class="n">alpha_true</span> <span class="o">=</span> <span class="mf">0.7</span>
 <span class="n">theta_true</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">])</span>
 <span class="n">beta_true</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="n">alpha_true</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">])</span>   <span class="c1"># linear parameters: (price, x1, x2)</span>
@@ -7933,10 +7933,10 @@ The objective is a simple quadratic function of $\eta$, and the moment equations
 <span class="n">pi_p_true</span> <span class="o">=</span> <span class="mf">0.3</span>      <span class="c1"># income x price</span>
 <span class="n">theta2_true</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">sigma_p_true</span><span class="p">,</span> <span class="n">sigma_1_true</span><span class="p">,</span> <span class="n">pi_p_true</span><span class="p">])</span>
 
-<span class="c1"># Demand shock strength (1.5 in Episode 3)</span>
+<span class="c1"># Demand shock standard deviation</span>
 <span class="n">xi_scale</span> <span class="o">=</span> <span class="mf">0.5</span>
 
-<span class="c1"># Marginal cost parameters (same as Episode 3)</span>
+<span class="c1"># Marginal cost parameters</span>
 <span class="n">gamma_0</span> <span class="o">=</span> <span class="mf">0.5</span>
 <span class="n">gamma_x</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">])</span>
 <span class="n">gamma_w</span> <span class="o">=</span> <span class="mf">0.35</span>
@@ -8038,7 +8038,7 @@ The objective is a simple quadratic function of $\eta$, and the moment equations
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">key</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">key</span><span class="p">(</span><span class="mi">123</span><span class="p">)</span>
 <span class="n">key_X</span><span class="p">,</span> <span class="n">key_xi</span><span class="p">,</span> <span class="n">key_w</span><span class="p">,</span> <span class="n">key_omega</span><span class="p">,</span> <span class="n">key_nu</span><span class="p">,</span> <span class="n">key_D</span><span class="p">,</span> <span class="n">key_income</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
 
-<span class="c1"># Product characteristics, demand shocks, cost shifter and cost shocks, as in Episode 3</span>
+<span class="c1"># Product characteristics, demand shocks, cost shifter and cost shocks</span>
 <span class="n">X</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">key_X</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">J</span><span class="p">,</span> <span class="n">K</span><span class="p">))</span>
 <span class="n">xi</span> <span class="o">=</span> <span class="n">xi_scale</span> <span class="o">*</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">key_xi</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">J</span><span class="p">))</span>
 <span class="n">w</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">key_w</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">J</span><span class="p">))</span>

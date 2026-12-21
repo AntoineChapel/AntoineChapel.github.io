@@ -7818,13 +7818,13 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>In <a href="/EmpiricalIO/IO_Ep3.html">Episode 3</a>, we ran an IV regression with the cost shifter, another one with the characteristics of the competitors, and a last one with all the instruments. We obtained three different price coefficients. In the last regression, what did the package do with the disagreement between the first two ?</p>
-<p>Let us go back to the very same data. Call $y$ the log of the ratio of the market share of a product to the share of the outside good. Give me three numbers, $b_p,b_1,b_2$, and I can compute an implied demand shock for each product:
+<p>In <a href="/EmpiricalIO/IO_Ep3.html">Episode 3</a>, we ran an IV regression with the cost shifter, another with the characteristics of the competitors, and a third with both. If you are familiar with instrumental variables (IV) and two-stage least squares (2SLS) as ways of dealing with endogeneity, there was nothing surprising there.</p>
+<p>Take the regression with the cost shifter alone. We had one excluded instrument for one endogenous regressor, price. Let $X$ collect price, a constant and the two own characteristics, and let $Z$ collect the cost shifter and the same three controls. The standard IV estimator solves $Z'(y-X\widehat\beta)=0$:
 \begin{align*}
-  \xi_{jm}(b) &amp;= y_{jm}-b_p p_{jm}-b_1 x_{1jm}-b_2 x_{2jm}.
+    \widehat{\beta}_{\text{IV}} &amp;= (Z'X)^{-1}Z'y.
 \end{align*}
-What would make me doubt your three numbers ? Suppose that every time the cost shifter $w$ is large, your implied demand shock also tends to be large. We drew $w$ independently of a mean-zero demand shock. We would therefore expect the average of $w\xi(b)$ to be close to zero at the true coefficients.</p>
-<p>We can make the same argument for each of the two characteristics and for each of the two sums of rivals' characteristics. This gives us <strong>five averages to bring close to zero with three coefficients</strong>. Which average should we worry about most ? This is the question behind the Generalized Method of Moments (Hansen, 1982).</p>
+Now add the two sums of competitors' characteristics. We have six equations for four coefficients. What should we do if the equations disagree ?</p>
+<p>We can still use 2SLS. It is one particular answer to this question, and the Generalized Method of Moments (GMM) gives us a way to see why. Before going into more complicated demand estimation techniques that rely on GMM, let us refresh our memory on the principles underlying this method.</p>
 </div>
 </div>
 </div>
@@ -7835,8 +7835,7 @@ What would make me doubt your three numbers ? Suppose that every time the cost s
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="The-Generalized-Method-of-Moments">The Generalized Method of Moments<a class="anchor-link" href="#The-Generalized-Method-of-Moments">¶</a></h2><p>For instance, the observation $T_i$ above is one row of our dataframe, and $g(T_i,\beta)$ is the column of five products of instruments and residuals. Now forget about demand for a minute.</p>
-<p>We observe data $T_i$, $i = 1, \dots, N$ (in this episode, $T_i$ collects the outcome $y_i$, the regressors $x_i$ and, later, the instruments $z_i$), and want to estimate a parameter $\beta \in \mathbb{R}^K$, whose true value is $\beta_0$. The economic model does not need to deliver a full likelihood. It only needs to deliver $L$ <strong>moment conditions</strong>: functions $g(T_i, \beta) \in \mathbb{R}^L$ whose expectation is zero at the true parameter:
+<h2 id="The-Generalized-Method-of-Moments">The Generalized Method of Moments<a class="anchor-link" href="#The-Generalized-Method-of-Moments">¶</a></h2><p>We observe data $T_i$, $i = 1, \dots, N$ (in this episode, $T_i$ collects the outcome $y_i$, the regressors $x_i$ and, later, the instruments $z_i$), and want to estimate a parameter $\beta \in \mathbb{R}^K$, whose true value is $\beta_0$. The economic model does not need to deliver a full likelihood. It only needs to deliver $L$ <strong>moment conditions</strong>: functions $g(T_i, \beta) \in \mathbb{R}^L$ whose expectation is zero at the true parameter:
 \begin{align*}
     \mathbb{E}\left[g(T_i, \beta_0)\right] &amp;= 0.
 \end{align*}
@@ -7844,9 +7843,9 @@ We replace the expectation by its sample analogue:
 \begin{align*}
     g_N(\beta) &amp;= \frac{1}{N}\sum_{i=1}^N g(T_i, \beta).
 \end{align*}
-If $L = K$, we can usually find $\widehat{\beta}$ such that $g_N(\widehat{\beta}) = 0$ exactly. If $L &gt; K$, we have more equations than unknowns, and in a finite sample we cannot set all of them to zero at once. Instead, we make them as close to zero as possible, according to a quadratic distance:
+In the linear examples below, think of the problem as a system of $L$ equations in $K$ unknowns. If $L = K$ and the linear system has full rank, we can find $\widehat{\beta}$ such that $g_N(\widehat{\beta}) = 0$ exactly. If $L&lt;K$, the linear moment conditions cannot pin down all the coefficients: the model is <strong>under-identified</strong>. If $L &gt; K$, we have more equations than unknowns, and in a finite sample we generally cannot set all of them to zero at once. Instead, we make them as close to zero as possible, according to a quadratic distance:
 \begin{align*}
-    \widehat{\beta} &amp;= \arg\min_{\beta} \; Q_N(\beta) = g_N(\beta)' \, W \, g_N(\beta),
+    \widehat{\beta} &amp;= \arg\min_{\beta} \; Q_N(\beta), \qquad Q_N(\beta) = g_N(\beta)' \, W \, g_N(\beta),
 \end{align*}
 where $W$ is an $L \times L$ positive definite <strong>weighting matrix</strong>. If I expressed $w$ in cents rather than dollars, its moment would be 100 times as large. With $W=I$, its contribution to the objective would be 10,000 times as large ! Nothing about the economics has changed. We will check below how 2SLS avoids this problem.</p>
 <h3 id="How-precise-is-the-estimate-?">How precise is the estimate ?<a class="anchor-link" href="#How-precise-is-the-estimate-?">¶</a></h3><p>Two things matter here. How much do our moments vary from sample to sample ($S$) ? And by how much do they move when we change a coefficient ($G$) ? If the answer to the second question is “very little”, even small sampling errors can move our estimate a lot. For independent observations, under the usual identification and regularity conditions, $\widehat{\beta}$ is consistent and asymptotically normal:
@@ -7856,8 +7855,8 @@ where $W$ is an $L \times L$ positive definite <strong>weighting matrix</strong>
 with
 \begin{align*}
     G &amp;= \mathbb{E}\left[\frac{\partial g(T_i, \beta_0)}{\partial \beta'}\right] \quad (L \times K), \qquad S = \mathbb{E}\left[g(T_i, \beta_0) \, g(T_i, \beta_0)'\right] \quad (L \times L).
-\end{align*}
-Many familiar estimators are special cases: OLS, IV, 2SLS, and even maximum likelihood (where the moment conditions are the first-order conditions of the likelihood, the score).</p>
+\end{align*}</p>
+<p>For these formulas, I recommend Fumio Hayashi’s excellent textbook <a href="https://press.princeton.edu/books/hardcover/9780691010182/econometrics" rel="noopener" target="_blank"><em>Econometrics</em> (2000)</a>. Many familiar estimators are special cases of GMM: OLS, IV and 2SLS. Even the first-order conditions of a regular, interior maximum likelihood problem are moment conditions: the average score is zero.</p>
 </div>
 </div>
 </div>
@@ -7872,11 +7871,21 @@ Many familiar estimators are special cases: OLS, IV, 2SLS, and even maximum like
 \begin{align*}
     y_i &amp;= x_i'\beta + \varepsilon_i,
 \end{align*}
-with $x_i \in \mathbb{R}^K$. The OLS assumption is that the regressors are uncorrelated with the error: $\mathbb{E}[x_i \varepsilon_i] = 0$. This is a set of $K$ moment conditions:
+with $x_i \in \mathbb{R}^K$. Suppose that the first entry of $x_i$ is $1$, to fit a constant. The OLS moment condition $\mathbb{E}[x_i\varepsilon_i]=\mathbf{0}$ is really a set of $K$ moment conditions. To see why, write out the vector:
+\begin{align*}
+    \mathbb{E}[x_i\varepsilon_i] &amp;= \mathbb{E}\begin{bmatrix}
+        \varepsilon_i \\
+        x_{i2}\varepsilon_i \\
+        \vdots \\
+        x_{iK}\varepsilon_i
+    \end{bmatrix} = \mathbf{0}.
+\end{align*}
+The first equation says that the error has mean zero. Given this first equation, the other $K-1$ say that each remaining regressor is uncorrelated with the error. In the sample, the first equation will make the residuals sum to zero.</p>
+<p>Now replace the unobserved error by the residual at a trial value of $\beta$:
 \begin{align*}
     g(T_i, \beta) &amp;= x_i\,(y_i - x_i'\beta), \qquad g_N(\beta) = \frac{1}{N} X'(y - X\beta).
 \end{align*}
-Here $L = K$, so we can set the sample moments exactly to zero:
+Here $L = K$. If $X$ has full column rank, we can set the sample moments exactly to zero:
 \begin{align*}
     X'(y - X\widehat{\beta}) = 0 \quad \Leftrightarrow \quad \widehat{\beta} = (X'X)^{-1}X'y.
 \end{align*}
@@ -7907,12 +7916,12 @@ Since $g_N$ is linear in $\beta$, the minimizer of $Q_N(\beta) = g_N(\beta)' W g
 \end{align*}
 For the variance, $G = -\mathbb{E}[z_i x_i']$ is estimated by $-Z'X/N$, and $S = \mathbb{E}[\varepsilon_i^2 z_i z_i']$ by $\frac{1}{N}\sum_i \widehat{\varepsilon}_i^2 z_i z_i'$.</p>
 <h3 id="Just-identified-vs.-over-identified">Just-identified vs. over-identified<a class="anchor-link" href="#Just-identified-vs.-over-identified">¶</a></h3><ul>
-<li><strong>Just-identified</strong> ($L = K$): there are exactly as many instruments as regressors. $Z'X$ is square and invertible, and:
+<li><strong>Just-identified</strong> ($L = K$): there are exactly as many instruments as regressors. $Z'X$ is square. If it is invertible, we have:
 \begin{align*}
   \widehat{\beta}_{IV} &amp;= (Z'X)^{-1}Z'y.
 \end{align*}
 As with OLS, the sample moments are set exactly to zero, and <strong>the weighting matrix does not matter</strong>.</li>
-<li><strong>Over-identified</strong> ($L &gt; K$): there are more instruments than regressors. No $\beta$ sets all the sample moments to zero, and $W$ decides how we trade off one moment against another. Two standard choices are:<ul>
+<li><strong>Over-identified</strong> ($L &gt; K$): there are more instruments than regressors. In general, no $\beta$ sets all the sample moments to zero, and $W$ decides how we trade off one moment against another. Two standard choices are:<ul>
 <li><strong>2SLS</strong>: $W = \left(\frac{1}{N}Z'Z\right)^{-1}$. This is the efficient choice if the errors are homoskedastic.</li>
 <li><strong>Efficient (two-step) GMM</strong>: $W = \widehat{S}^{-1}$. This choice minimizes the asymptotic variance among all GMM estimators using these moments; the variance then simplifies to $(G'S^{-1}G)^{-1}/N$. Since $S$ depends on the residuals, we proceed in two steps: estimate with 2SLS, compute the residuals and $\widehat{S}$, then re-estimate with $W = \widehat{S}^{-1}$.</li>
 </ul>
@@ -7941,18 +7950,18 @@ under the null hypothesis that all moment conditions hold, where $\widehat{\beta
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="Back-to-Berry-(1994)">Back to Berry (1994)<a class="anchor-link" href="#Back-to-Berry-(1994)">¶</a></h2><p>We reuse the model and the data of <a href="/EmpiricalIO/IO_Ep3.html">Episode 3</a>. In each of $M = 50$ markets, $J = 15$ single-product firms sell differentiated goods. The utility of consumer $i$ for product $j$ in market $m$ is:
 \begin{align*}
-    u_{ijm} &amp;= x_{jm}'\theta - \alpha p_{jm} + \xi_{jm} + \varepsilon_{ijm}, \qquad \varepsilon_{ijm} \sim_{\text{iid}} \text{Gumbel},
+    u_{ijm} &amp;= \theta_0 + x_{jm}'\theta - \alpha p_{jm} + \xi_{jm} + \varepsilon_{ijm}, \qquad \varepsilon_{ijm} \sim_{\text{iid}} \text{Gumbel},
 \end{align*}
 and the Berry (1994) inversion gives a linear equation in the parameters:
 \begin{align*}
-    \log\left(\frac{s_{jm}}{s_{0m}}\right) &amp;= -\alpha p_{jm} + x_{jm}'\theta + \xi_{jm}.
+    \log\left(\frac{s_{jm}}{s_{0m}}\right) &amp;= -\alpha p_{jm} + \theta_0 + x_{jm}'\theta + \xi_{jm}.
 \end{align*}
 Firms observe the demand shock $\xi_{jm}$ and set prices in a Bertrand equilibrium:
 \begin{align*}
     p_{jm} &amp;= mc_{jm} + \frac{1}{\alpha(1-s_{jm})}, \qquad mc_{jm} = \gamma_0 + \gamma_w w_{jm} + x_{jm}'\gamma + \omega_{jm},
 \end{align*}
-so the price is endogenous. In the notation of the theory section, an observation $i$ is a product-market pair $(j, m)$, so $N = M \times J = 750$. The outcome is $y_{jm} = \log(s_{jm}/s_{0m})$, the regressors are $x_{jm} = (p_{jm}, x_{1jm}, x_{2jm})$ (there is no constant in the model), and the parameter is $\beta = (-\alpha, \theta_1, \theta_2)$, with true value $(-0.7, 0.8, 0.6)$. The instruments are the exogenous characteristics, the cost shifter $w_{jm}$, and the two BLP instruments (sums of the rivals' characteristics).</p>
-<p>Prices are linked within markets. What we need here is that the demand moment contributions are uncorrelated across products. In this simulation the shocks are independent with mean zero conditional on the exogenous market characteristics, so the instrument times shock has this property. With real data, we would at least cluster by market.</p>
+so the price is endogenous. In the notation of the theory section, an observation $i$ is a product-market pair $(j, m)$, so $N = M \times J = 750$. The outcome is $y_{jm} = \log(s_{jm}/s_{0m})$, and $x_{jm}=(x_{1jm},x_{2jm})'$ collects the two characteristics. I put price first in the regression, followed by a constant and the two characteristics. Thus $\beta = (-\alpha, \theta_0, \theta_1, \theta_2)'$, with true value $(-0.7,-1,0.8,0.6)'$. The instruments are a constant, the two characteristics, the cost shifter $w_{jm}$, and the two sums of rivals' characteristics.</p>
+<p>Prices are linked within markets. In this simulation the demand shocks are independent conditional on the exogenous variables of the entire market, with conditional mean zero. For our IV regressions the moment contributions of different products are therefore uncorrelated. We use product-level robust standard errors here. In <a href="/EmpiricalIO/IO_Ep3.html">Episode 3</a> we allowed for correlation within markets. In an application I would do the same.</p>
 </div>
 </div>
 </div>
@@ -7976,6 +7985,8 @@ so the price is endogenous. In the notation of the theory section, an observatio
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">statsmodels.formula.api</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">smf</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">linearmodels.iv</span><span class="w"> </span><span class="kn">import</span> <span class="n">IV2SLS</span><span class="p">,</span> <span class="n">IVGMM</span>
+
+<span class="n">jax</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="s2">"jax_enable_x64"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -8039,94 +8050,94 @@ so the price is endogenous. In the notation of the theory section, an observatio
 <tr style="text-align: right;">
 <th></th>
 <th>market_ids</th>
-<th>product_ids</th>
-<th>shares</th>
-<th>prices</th>
 <th>x1</th>
 <th>x2</th>
 <th>demand_instruments0</th>
-<th>mc_true</th>
+<th>prices</th>
+<th>shares</th>
 <th>outside share</th>
 <th>logratio</th>
 <th>demand_instruments1</th>
 <th>demand_instruments2</th>
+<th>product_ids</th>
+<th>mc_true</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <th>0</th>
 <td>0</td>
-<td>0</td>
-<td>0.004487</td>
-<td>2.216928</td>
 <td>0.311737</td>
 <td>0.171598</td>
 <td>0.183158</td>
-<td>0.781918</td>
-<td>0.048176</td>
-<td>-2.373709</td>
-<td>7.915671</td>
+<td>2.344558</td>
+<td>0.010402</td>
+<td>0.22444</td>
+<td>-3.071648</td>
+<td>7.915670</td>
 <td>7.657978</td>
+<td>0</td>
+<td>0.900971</td>
 </tr>
 <tr>
 <th>1</th>
 <td>0</td>
-<td>1</td>
-<td>0.001273</td>
-<td>2.267322</td>
 <td>0.037933</td>
 <td>0.381706</td>
 <td>0.862042</td>
-<td>0.836930</td>
-<td>0.048176</td>
-<td>-3.633762</td>
-<td>8.189475</td>
+<td>2.830375</td>
+<td>0.003172</td>
+<td>0.22444</td>
+<td>-4.259230</td>
+<td>8.189474</td>
 <td>7.447870</td>
+<td>1</td>
+<td>1.397257</td>
 </tr>
 <tr>
 <th>2</th>
 <td>0</td>
-<td>2</td>
-<td>0.009043</td>
-<td>2.063396</td>
 <td>0.519684</td>
 <td>0.304478</td>
 <td>0.115692</td>
-<td>0.621789</td>
-<td>0.048176</td>
-<td>-1.672898</td>
-<td>7.707723</td>
-<td>7.525098</td>
+<td>2.153480</td>
+<td>0.019169</td>
+<td>0.22444</td>
+<td>-2.460305</td>
+<td>7.707722</td>
+<td>7.525097</td>
+<td>2</td>
+<td>0.696988</td>
 </tr>
 <tr>
 <th>3</th>
 <td>0</td>
-<td>3</td>
-<td>0.017060</td>
-<td>2.099433</td>
 <td>0.254136</td>
 <td>0.439862</td>
 <td>0.323540</td>
-<td>0.646068</td>
-<td>0.048176</td>
-<td>-1.038156</td>
-<td>7.973272</td>
+<td>2.322050</td>
+<td>0.025319</td>
+<td>0.22444</td>
+<td>-2.182062</td>
+<td>7.973271</td>
 <td>7.389714</td>
+<td>3</td>
+<td>0.856369</td>
 </tr>
 <tr>
 <th>4</th>
 <td>0</td>
-<td>4</td>
-<td>0.176472</td>
-<td>2.349051</td>
 <td>0.753439</td>
 <td>0.989069</td>
 <td>0.270088</td>
-<td>0.614354</td>
-<td>0.048176</td>
-<td>1.298297</td>
-<td>7.473969</td>
-<td>6.840507</td>
+<td>2.479080</td>
+<td>0.154275</td>
+<td>0.22444</td>
+<td>-0.374871</td>
+<td>7.473968</td>
+<td>6.840506</td>
+<td>4</td>
+<td>0.789912</td>
 </tr>
 </tbody>
 </table>
@@ -8142,7 +8153,7 @@ so the price is endogenous. In the notation of the theory section, an observatio
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="OLS,-written-as-GMM">OLS, written as GMM<a class="anchor-link" href="#OLS,-written-as-GMM">¶</a></h3><p>We stack the data into the outcome vector $y$, the matrix of regressors $X = [p, x_1, x_2]$ and, depending on the estimator, a matrix of instruments $Z$. We then write the GMM machinery once, and reuse it for every estimator below.</p>
+<h3 id="OLS,-written-as-GMM">OLS, written as GMM<a class="anchor-link" href="#OLS,-written-as-GMM">¶</a></h3><p>We stack the data into the outcome vector $y$, the matrix of regressors $X = [p, 1, x_1, x_2]$ and, depending on the estimator, a matrix of instruments $Z$. We then write the GMM machinery once, and reuse it for every estimator below.</p>
 </div>
 </div>
 </div>
@@ -8156,13 +8167,16 @@ so the price is endogenous. In the notation of the theory section, an observatio
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">build_arrays</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
     <span class="n">y</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"logratio"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
-    <span class="n">X</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">data</span><span class="p">[[</span><span class="s2">"prices"</span><span class="p">,</span> <span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">data</span><span class="p">[[</span><span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+    <span class="n">controls</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">jnp</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)),</span> <span class="n">x</span><span class="p">])</span>
+    <span class="n">X</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">data</span><span class="p">[</span><span class="s2">"prices"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">controls</span><span class="p">])</span>
 
-    <span class="c1"># Just-identified: exogenous characteristics + the cost shifter w</span>
-    <span class="n">Z_just</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">data</span><span class="p">[[</span><span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">,</span> <span class="s2">"demand_instruments0"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+    <span class="c1"># Just-identified: the three controls and the cost shifter w</span>
+    <span class="n">Z_just</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">controls</span><span class="p">,</span> <span class="n">data</span><span class="p">[</span><span class="s2">"demand_instruments0"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()])</span>
 
-    <span class="c1"># Over-identified: + the two BLP instruments</span>
-    <span class="n">Z_over</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">data</span><span class="p">[[</span><span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">,</span> <span class="s2">"demand_instruments0"</span><span class="p">,</span> <span class="s2">"demand_instruments1"</span><span class="p">,</span> <span class="s2">"demand_instruments2"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+    <span class="c1"># Over-identified: add the two sums over rivals</span>
+    <span class="n">rivals</span> <span class="o">=</span> <span class="n">data</span><span class="p">[[</span><span class="s2">"demand_instruments1"</span><span class="p">,</span> <span class="s2">"demand_instruments2"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+    <span class="n">Z_over</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">Z_just</span><span class="p">,</span> <span class="n">rivals</span><span class="p">])</span>
     <span class="k">return</span> <span class="n">y</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">Z_just</span><span class="p">,</span> <span class="n">Z_over</span>
 
 
@@ -8259,7 +8273,7 @@ so the price is endogenous. In the notation of the theory section, an observatio
     <span class="n">gmm_objective</span><span class="p">,</span>
     <span class="n">beta_init</span><span class="p">,</span>
     <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">W_identity</span><span class="p">),</span>
-    <span class="n">method</span><span class="o">=</span><span class="s2">"BFGS"</span><span class="p">,</span>
+    <span class="n">method</span><span class="o">=</span><span class="s2">"BFGS"</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"gtol"</span><span class="p">:</span> <span class="mf">1e-10</span><span class="p">},</span>
 <span class="p">)</span>
 <span class="n">beta_ols_numerical</span> <span class="o">=</span> <span class="n">numerical</span><span class="o">.</span><span class="n">x</span>
 
@@ -8267,14 +8281,16 @@ so the price is endogenous. In the notation of the theory section, an observatio
 <span class="n">beta_ols_gmm</span> <span class="o">=</span> <span class="n">gmm_estimate</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">W_identity</span><span class="p">)</span>
 <span class="n">se_ols_gmm</span> <span class="o">=</span> <span class="n">gmm_standard_errors</span><span class="p">(</span><span class="n">beta_ols_gmm</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">W_identity</span><span class="p">)</span>
 
-<span class="n">ols_model</span> <span class="o">=</span> <span class="n">smf</span><span class="o">.</span><span class="n">ols</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="n">formula</span><span class="o">=</span><span class="s2">"logratio ~ 0 + prices + x1 + x2"</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">cov_type</span><span class="o">=</span><span class="s2">"HC0"</span><span class="p">)</span> <span class="c1">#HC0 is the plain White sandwich</span>
+<span class="n">ols_model</span> <span class="o">=</span> <span class="n">smf</span><span class="o">.</span><span class="n">ols</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="n">formula</span><span class="o">=</span><span class="s2">"logratio ~ 1 + prices + x1 + x2"</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">cov_type</span><span class="o">=</span><span class="s2">"HC0"</span><span class="p">)</span> <span class="c1">#HC0 is the plain White sandwich</span>
 
+<span class="n">order</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"prices"</span><span class="p">,</span> <span class="s2">"Intercept"</span><span class="p">,</span> <span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">]</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">beta_ols_numerical</span><span class="p">,</span> <span class="n">beta_ols_gmm</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"OLS as GMM (numerical):  "</span><span class="p">,</span> <span class="n">beta_ols_numerical</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"OLS as GMM (closed form):"</span><span class="p">,</span> <span class="n">beta_ols_gmm</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"OLS (statsmodels):       "</span><span class="p">,</span> <span class="n">ols_model</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"OLS (statsmodels):       "</span><span class="p">,</span> <span class="n">ols_model</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="n">order</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"SE, OLS as GMM:          "</span><span class="p">,</span> <span class="n">se_ols_gmm</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"SE, OLS (statsmodels):   "</span><span class="p">,</span> <span class="n">ols_model</span><span class="o">.</span><span class="n">bse</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"SE, OLS (statsmodels):   "</span><span class="p">,</span> <span class="n">ols_model</span><span class="o">.</span><span class="n">bse</span><span class="p">[</span><span class="n">order</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
 </pre></div>
 </div>
 </div>
@@ -8287,12 +8303,12 @@ so the price is endogenous. In the notation of the theory section, an observatio
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>OLS as GMM (numerical):   [-0.41204423  0.20018137 -0.04692201]
-OLS as GMM (closed form): [-0.41195717  0.19978307 -0.04691603]
-OLS (statsmodels):        [-0.41196121  0.19982846 -0.04694327]
+<pre>OLS as GMM (numerical):   [ 0.05908192 -2.82897392  0.67330494  0.44039157]
+OLS as GMM (closed form): [ 0.05908192 -2.82897393  0.67330494  0.44039157]
+OLS (statsmodels):        [ 0.05908192 -2.82897393  0.67330494  0.44039157]
 
-SE, OLS as GMM:           [0.06725452 0.18401098 0.18848266]
-SE, OLS (statsmodels):    [0.06725475 0.18401209 0.18848254]
+SE, OLS as GMM:           [0.1185908  0.30110297 0.12154384 0.12113241]
+SE, OLS (statsmodels):    [0.1185908  0.30110297 0.12154384 0.12113241]
 </pre>
 </div>
 </div>
@@ -8305,7 +8321,7 @@ SE, OLS (statsmodels):    [0.06725475 0.18401209 0.18848254]
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The three computations agree, up to rounding (by default, JAX computes in single precision): OLS is GMM with the moments $\mathbb{E}[x_{jm}\xi_{jm}] = 0$. And, as in Episode 3, the estimates are biased: the price coefficient is far from its true value $-0.7$. Recasting OLS as GMM does not fix a wrong moment condition.</p>
+<p>All three computations agree. But OLS asks that the residual be orthogonal to price, among other things. The firm knows $\xi_{jm}$ when it sets its price. As in Episode 3, our estimate has the wrong sign. Writing the regression as GMM does not make the moment condition true.</p>
 </div>
 </div>
 </div>
@@ -8316,7 +8332,7 @@ SE, OLS (statsmodels):    [0.06725475 0.18401209 0.18848254]
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Just-identified-IV">Just-identified IV<a class="anchor-link" href="#Just-identified-IV">¶</a></h3><p>We now instrument the price with the cost shifter $w$: $Z = [x_1, x_2, w]$, so $L = K = 3$. We estimate with the IV formula and with two very different weighting matrices.</p>
+<h3 id="Just-identified-IV">Just-identified IV<a class="anchor-link" href="#Just-identified-IV">¶</a></h3><p>We now instrument the price with the cost shifter $w$: $Z = [1, x_1, x_2, w]$, so $L = K = 4$. We estimate with the IV formula and with two very different weighting matrices.</p>
 </div>
 </div>
 </div>
@@ -8332,8 +8348,8 @@ SE, OLS (statsmodels):    [0.06725475 0.18401209 0.18848254]
 <span class="n">beta_iv</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">Z_just</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">X</span><span class="p">,</span> <span class="n">Z_just</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">y</span><span class="p">)</span>
 
 <span class="c1"># GMM with two arbitrary weighting matrices</span>
-<span class="n">W_a</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-<span class="n">W_b</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]))</span>
+<span class="n">W_a</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">W_b</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">]))</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"IV formula:       "</span><span class="p">,</span> <span class="n">beta_iv</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"GMM, W = identity:"</span><span class="p">,</span> <span class="n">gmm_estimate</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">Z_just</span><span class="p">,</span> <span class="n">W_a</span><span class="p">))</span>
@@ -8352,11 +8368,11 @@ SE, OLS (statsmodels):    [0.06725475 0.18401209 0.18848254]
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>IV formula:        [-0.652225    0.66474056  0.42994416]
-GMM, W = identity: [-0.6522176   0.66472673  0.42992753]
-GMM, W = diagonal: [-0.6522129   0.6647188   0.42991734]
+<pre>IV formula:        [-0.6581924  -1.06752215  0.73795632  0.5148393 ]
+GMM, W = identity: [-0.6581924  -1.06752215  0.73795632  0.5148393 ]
+GMM, W = diagonal: [-0.6581924  -1.06752215  0.73795632  0.5148393 ]
 
-SE: [0.09949619 0.24402152 0.23523244]
+SE: [0.13019142 0.33721704 0.12452036 0.12481113]
 </pre>
 </div>
 </div>
@@ -8369,7 +8385,7 @@ SE: [0.09949619 0.24402152 0.23523244]
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>We changed the weights and got the same answer. With three independent equations for three coefficients we managed to set all three averages to zero, up to numerical precision. Now add two columns to $Z$, but leave the three coefficients exactly where they are. Which averages are still zero ?</p>
+<p>We changed the weights and got the same answer. With four independent equations for four coefficients we managed to set all four averages to zero, up to numerical precision. Now add two columns to $Z$, but leave the four coefficients exactly where they are. Which averages are still zero ?</p>
 </div>
 </div>
 </div>
@@ -8380,7 +8396,7 @@ SE: [0.09949619 0.24402152 0.23523244]
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Over-identified-IV:-2SLS-and-the-efficient-weighting-matrix">Over-identified IV: 2SLS and the efficient weighting matrix<a class="anchor-link" href="#Over-identified-IV:-2SLS-and-the-efficient-weighting-matrix">¶</a></h3><p>We add the two BLP instruments: $Z = [x_1, x_2, w, \text{BLP}_1, \text{BLP}_2]$, so $L = 5 &gt; K = 3$. Let us compare the previous IV regression with 2SLS, with $W = (Z'Z/N)^{-1}$:</p>
+<h3 id="Over-identified-IV:-2SLS-and-the-efficient-weighting-matrix">Over-identified IV: 2SLS and the efficient weighting matrix<a class="anchor-link" href="#Over-identified-IV:-2SLS-and-the-efficient-weighting-matrix">¶</a></h3><p>We add the two BLP instruments: $Z = [1, x_1, x_2, w, \text{BLP}_1, \text{BLP}_2]$, so $L = 6 &gt; K = 4$. Let us compare the previous IV regression with 2SLS, with $W = (Z'Z/N)^{-1}$:</p>
 </div>
 </div>
 </div>
@@ -8410,8 +8426,8 @@ SE: [0.09949619 0.24402152 0.23523244]
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>2SLS: [-0.6724599   0.70389736  0.47010645]
-SE:   [0.06843717 0.1932035  0.19530769]
+<pre>2SLS: [-0.65803785 -1.06790169  0.73794239  0.51482326]
+SE:   [0.12973315 0.33611924 0.12453458 0.12478292]
 </pre>
 </div>
 </div>
@@ -8425,7 +8441,7 @@ SE:   [0.06843717 0.1932035  0.19530769]
 <div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">moment_names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">,</span> <span class="s2">"Cost shifter"</span><span class="p">,</span> <span class="s2">"Rivals x1"</span><span class="p">,</span> <span class="s2">"Rivals x2"</span><span class="p">]</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">moment_names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Constant"</span><span class="p">,</span> <span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">,</span> <span class="s2">"Cost shifter"</span><span class="p">,</span> <span class="s2">"Rivals x1"</span><span class="p">,</span> <span class="s2">"Rivals x2"</span><span class="p">]</span>
 <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"IV with w"</span><span class="p">:</span> <span class="n">sample_moments</span><span class="p">(</span><span class="n">beta_iv</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">Z_over</span><span class="p">),</span>
               <span class="s2">"2SLS with all instruments"</span><span class="p">:</span> <span class="n">sample_moments</span><span class="p">(</span><span class="n">beta_2sls</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">Z_over</span><span class="p">)},</span>
              <span class="n">index</span><span class="o">=</span><span class="n">moment_names</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
@@ -8465,9 +8481,14 @@ SE:   [0.06843717 0.1932035  0.19530769]
 </thead>
 <tbody>
 <tr>
-<th>x1</th>
+<th>Constant</th>
 <td>0.000000</td>
 <td>-0.000000</td>
+</tr>
+<tr>
+<th>x1</th>
+<td>0.000000</td>
+<td>0.000000</td>
 </tr>
 <tr>
 <th>x2</th>
@@ -8477,17 +8498,17 @@ SE:   [0.06843717 0.1932035  0.19530769]
 <tr>
 <th>Cost shifter</th>
 <td>-0.000000</td>
-<td>0.003758</td>
+<td>-0.000012</td>
 </tr>
 <tr>
 <th>Rivals x1</th>
-<td>-0.047065</td>
-<td>-0.002846</td>
+<td>0.002109</td>
+<td>0.002108</td>
 </tr>
 <tr>
 <th>Rivals x2</th>
-<td>-0.055630</td>
-<td>-0.012122</td>
+<td>-0.003440</td>
+<td>-0.003439</td>
 </tr>
 </tbody>
 </table>
@@ -8503,7 +8524,7 @@ SE:   [0.06843717 0.1932035  0.19530769]
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The first regression makes the cost shifter moment zero and leaves the two rivals' moments unrestricted. The second gives up the exact fit on $w$ to accommodate the other two. The moments on $x_1$ and $x_2$ remain zero: those characteristics are in the regression and instrument themselves.</p>
+<p>The first regression makes the cost shifter moment zero and leaves the two rivals' moments unrestricted. The second gives up the exact fit on $w$ to accommodate the other two. The moments on $1$, $x_1$ and $x_2$ remain zero: these three variables are in the regression and instrument themselves.</p>
 <p>Now suppose I made a mistake when preparing the dataframe and multiplied the cost shifter by 100. Let us change only that column, and run the two estimators again.</p>
 </div>
 </div>
@@ -8522,7 +8543,7 @@ SE:   [0.06843717 0.1932035  0.19530769]
     <span class="k">return</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">gmm_estimate</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">Z</span><span class="p">,</span> <span class="n">weight</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span> <span class="k">for</span> <span class="n">weight</span> <span class="ow">in</span> <span class="p">[</span><span class="n">identity</span><span class="p">,</span> <span class="n">W</span><span class="p">]]</span>
 
 
-<span class="n">Z_cents</span> <span class="o">=</span> <span class="n">Z_over</span><span class="o">.</span><span class="n">at</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">multiply</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+<span class="n">Z_cents</span> <span class="o">=</span> <span class="n">Z_over</span><span class="o">.</span><span class="n">at</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">multiply</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
 <span class="n">check</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Dollars"</span><span class="p">:</span> <span class="n">price_estimates</span><span class="p">(</span><span class="n">Z_over</span><span class="p">),</span> <span class="s2">"Cents"</span><span class="p">:</span> <span class="n">price_estimates</span><span class="p">(</span><span class="n">Z_cents</span><span class="p">)},</span>
                      <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"Identity"</span><span class="p">,</span> <span class="s2">"2SLS"</span><span class="p">])</span>
 <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="o">*</span><span class="n">check</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"2SLS"</span><span class="p">],</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">)</span>
@@ -8564,13 +8585,13 @@ SE:   [0.06843717 0.1932035  0.19530769]
 <tbody>
 <tr>
 <th>Identity</th>
-<td>-0.67033</td>
-<td>-0.55974</td>
+<td>-0.64939</td>
+<td>-0.65752</td>
 </tr>
 <tr>
 <th>2SLS</th>
-<td>-0.67246</td>
-<td>-0.67246</td>
+<td>-0.65804</td>
+<td>-0.65804</td>
 </tr>
 </tbody>
 </table>
@@ -8586,8 +8607,8 @@ SE:   [0.06843717 0.1932035  0.19530769]
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Look at the second row: we get $-0.67246$ in both cases. With the identity matrix we go from $-0.67033$ to $-0.55974$. Multiplying one column by 100 does not change the space onto which we project prices in the first stage. With the identity matrix we have done something very different: we have told the estimator to pay much more attention to the cost shifter.</p>
-<p>Suppose instead that the demand shock is more variable for some products than for others. Which moment is estimated most precisely ? We do not observe $\xi$, but we now have an estimate of it for every product. This gives us a way to estimate the noise in the five averages, including their covariances.</p>
+<p>Look at the second row: we get $-0.65804$ in both cases. With the identity matrix we go from $-0.64939$ to $-0.65752$. Multiplying one column by 100 does not change the space onto which we project prices in the first stage. With the identity matrix we have done something very different: we have told the estimator to pay much more attention to the cost shifter.</p>
+<p>Suppose instead that the demand shock is more variable for some products than for others. Which moment is estimated most precisely ? We do not observe $\xi$, but we now have an estimate of it for every product. This gives us a way to estimate the noise in the six averages, including their covariances.</p>
 <p>For two-step GMM, we use the 2SLS residuals $\widehat{\xi}_{jm}$ to estimate the covariance of the moments,
 \begin{align*}
     \widehat{S} &amp;= \frac{1}{N}\sum_{j,m} \widehat{\xi}_{jm}^2 \, z_{jm} z_{jm}',
@@ -8624,8 +8645,8 @@ and re-estimate with $W = \widehat{S}^{-1}$:</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Two-step GMM: [-0.6722866   0.7077398   0.46475285]
-SE:           [0.0684184  0.19227955 0.19419713]
+<pre>Two-step GMM: [-0.65732479 -1.06992458  0.73896295  0.51392343]
+SE:           [0.12891845 0.33406007 0.12397987 0.12428486]
 </pre>
 </div>
 </div>
@@ -8650,11 +8671,11 @@ SE:           [0.0684184  0.19227955 0.19419713]
 <div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">formula</span> <span class="o">=</span> <span class="s2">"logratio ~ 0 + x1 + x2 + [prices ~ demand_instruments0 + demand_instruments1 + demand_instruments2]"</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">formula</span> <span class="o">=</span> <span class="s2">"logratio ~ 1 + x1 + x2 + [prices ~ demand_instruments0 + demand_instruments1 + demand_instruments2]"</span>
 <span class="n">iv_2sls_model</span> <span class="o">=</span> <span class="n">IV2SLS</span><span class="o">.</span><span class="n">from_formula</span><span class="p">(</span><span class="n">formula</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">cov_type</span><span class="o">=</span><span class="s2">"robust"</span><span class="p">)</span>
 <span class="n">iv_gmm_model</span> <span class="o">=</span> <span class="n">IVGMM</span><span class="o">.</span><span class="n">from_formula</span><span class="p">(</span><span class="n">formula</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
 
-<span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"prices"</span><span class="p">,</span> <span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">]</span>
+<span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"prices"</span><span class="p">,</span> <span class="s2">"Intercept"</span><span class="p">,</span> <span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">]</span>
 <span class="n">check</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
     <span class="s2">"2SLS (ours)"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">beta_2sls</span><span class="p">),</span>
     <span class="s2">"2SLS (linearmodels)"</span><span class="p">:</span> <span class="n">iv_2sls_model</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="n">names</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
@@ -8662,6 +8683,8 @@ SE:           [0.0684184  0.19227955 0.19419713]
     <span class="s2">"GMM (linearmodels)"</span><span class="p">:</span> <span class="n">iv_gmm_model</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="n">names</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
 <span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">names</span><span class="p">)</span>
 <span class="n">display</span><span class="p">(</span><span class="n">check</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">se_2sls</span><span class="p">,</span> <span class="n">iv_2sls_model</span><span class="o">.</span><span class="n">std_errors</span><span class="p">[</span><span class="n">names</span><span class="p">],</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-7</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">se_gmm</span><span class="p">,</span> <span class="n">iv_gmm_model</span><span class="o">.</span><span class="n">std_errors</span><span class="p">[</span><span class="n">names</span><span class="p">],</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-7</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -8701,24 +8724,31 @@ SE:           [0.0684184  0.19227955 0.19419713]
 <tbody>
 <tr>
 <th>prices</th>
-<td>-0.672460</td>
-<td>-0.672459</td>
-<td>-0.672287</td>
-<td>-0.672286</td>
+<td>-0.658038</td>
+<td>-0.658038</td>
+<td>-0.657325</td>
+<td>-0.657325</td>
+</tr>
+<tr>
+<th>Intercept</th>
+<td>-1.067902</td>
+<td>-1.067902</td>
+<td>-1.069925</td>
+<td>-1.069925</td>
 </tr>
 <tr>
 <th>x1</th>
-<td>0.703897</td>
-<td>0.703894</td>
-<td>0.707740</td>
-<td>0.707738</td>
+<td>0.737942</td>
+<td>0.737942</td>
+<td>0.738963</td>
+<td>0.738963</td>
 </tr>
 <tr>
 <th>x2</th>
-<td>0.470106</td>
-<td>0.470106</td>
-<td>0.464753</td>
-<td>0.464751</td>
+<td>0.514823</td>
+<td>0.514823</td>
+<td>0.513923</td>
+<td>0.513923</td>
 </tr>
 </tbody>
 </table>
@@ -8734,7 +8764,7 @@ SE:           [0.0684184  0.19227955 0.19419713]
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>2SLS reproduces the "IV: all" column of Episode 3, and two-step GMM is almost identical to it. This is what the theory predicts here: in our simulation, $\xi_{jm}$ is homoskedastic, so $S = \sigma^2_\xi \, \mathbb{E}[z_{jm} z_{jm}']$, and the efficient weighting matrix is proportional to the 2SLS one. Re-weighting the moments would matter with heteroskedastic, or correlated, demand shocks.</p>
+<p>2SLS reproduces the "Cost shifter + BLP" column of Episode 3, and two-step GMM is almost identical to it. This is what the theory predicts here: in our simulation, $\xi_{jm}$ is homoskedastic, so $S = \sigma^2_\xi \, \mathbb{E}[z_{jm} z_{jm}']$, and the efficient weighting matrix is proportional to the 2SLS one. Re-weighting the moments could matter with heteroskedastic demand shocks.</p>
 </div>
 </div>
 </div>
@@ -8745,7 +8775,7 @@ SE:           [0.0684184  0.19227955 0.19419713]
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Testing-the-over-identifying-restrictions-on-our-sample">Testing the over-identifying restrictions on our sample<a class="anchor-link" href="#Testing-the-over-identifying-restrictions-on-our-sample">¶</a></h3><p>We had five moments, and used three coefficients to fit them. Are the remaining discrepancies large relative to sampling noise ? We multiply the minimized second-step criterion by $N$ and compare the result with a chi-square distribution with $5-3=2$ degrees of freedom.</p>
+<h3 id="Testing-the-over-identifying-restrictions-on-our-sample">Testing the over-identifying restrictions on our sample<a class="anchor-link" href="#Testing-the-over-identifying-restrictions-on-our-sample">¶</a></h3><p>We had six moments, and used four coefficients to fit them. Are the remaining discrepancies large relative to sampling noise ? We multiply the minimized second-step criterion by $N$ and compare the result with a chi-square distribution with $6-4=2$ degrees of freedom.</p>
 </div>
 </div>
 </div>
@@ -8780,8 +8810,8 @@ SE:           [0.0684184  0.19227955 0.19419713]
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Statistic = 0.086, p-value = 0.958
-Statistic (linearmodels) = 0.086
+<pre>Statistic = 0.008, p-value = 0.996
+Statistic (linearmodels) = 0.008
 </pre>
 </div>
 </div>
@@ -8794,7 +8824,7 @@ Statistic (linearmodels) = 0.086
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>A statistic of $0.086$ with two degrees of freedom gives a p-value of $0.958$. There is very little disagreement here. Would we take this as proof that the cost shifter is exogenous ? No. For instance, if all the instruments led us to the same wrong price coefficient, they could agree very well with one another.</p>
+<p>A statistic of $0.008$ with two degrees of freedom gives a p-value of $0.996$. There is very little disagreement here. Would we take this as proof that the cost shifter is exogenous ? No. For instance, if all the instruments led us to the same wrong price coefficient, they could agree very well with one another.</p>
 </div>
 </div>
 </div>
@@ -8806,6 +8836,7 @@ Statistic (linearmodels) = 0.086
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="Repeating-the-experiment">Repeating the experiment<a class="anchor-link" href="#Repeating-the-experiment">¶</a></h3><p>We know the price coefficient is $-0.7$. On one draw the estimator closest to it could simply have been lucky. Let us read draws 0 to 499 as in Episode 3. Read the next table in pairs. From IV with $w$ to 2SLS we add instruments. From 2SLS to two-step GMM we keep the instruments and change the weights.</p>
+<p>For each regression, save the price coefficient and its own robust standard error. We will use both in a minute.</p>
 </div>
 </div>
 </div>
@@ -8819,6 +8850,7 @@ Statistic (linearmodels) = 0.086
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">num_simulations</span> <span class="o">=</span> <span class="mi">500</span>
 <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">standard_errors</span> <span class="o">=</span> <span class="p">[]</span>
 
 <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_simulations</span><span class="p">):</span>
     <span class="n">sim</span> <span class="o">=</span> <span class="n">berry</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">s</span><span class="p">]</span>
@@ -8829,7 +8861,8 @@ Statistic (linearmodels) = 0.086
     <span class="n">b_iv</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">Z_just_s</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">X_s</span><span class="p">,</span> <span class="n">Z_just_s</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">y_s</span><span class="p">)</span>
 
     <span class="c1"># 2SLS and two-step GMM</span>
-    <span class="n">b_2sls</span> <span class="o">=</span> <span class="n">gmm_estimate</span><span class="p">(</span><span class="n">y_s</span><span class="p">,</span> <span class="n">X_s</span><span class="p">,</span> <span class="n">Z_over_s</span><span class="p">,</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">Z_over_s</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">Z_over_s</span> <span class="o">/</span> <span class="n">N</span><span class="p">))</span>
+    <span class="n">W_s</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">Z_over_s</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">Z_over_s</span> <span class="o">/</span> <span class="n">N</span><span class="p">)</span>
+    <span class="n">b_2sls</span> <span class="o">=</span> <span class="n">gmm_estimate</span><span class="p">(</span><span class="n">y_s</span><span class="p">,</span> <span class="n">X_s</span><span class="p">,</span> <span class="n">Z_over_s</span><span class="p">,</span> <span class="n">W_s</span><span class="p">)</span>
     <span class="n">W_eff</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">moment_covariance</span><span class="p">(</span><span class="n">b_2sls</span><span class="p">,</span> <span class="n">y_s</span><span class="p">,</span> <span class="n">X_s</span><span class="p">,</span> <span class="n">Z_over_s</span><span class="p">))</span>
     <span class="n">b_gmm</span> <span class="o">=</span> <span class="n">gmm_estimate</span><span class="p">(</span><span class="n">y_s</span><span class="p">,</span> <span class="n">X_s</span><span class="p">,</span> <span class="n">Z_over_s</span><span class="p">,</span> <span class="n">W_eff</span><span class="p">)</span>
     <span class="n">stat_s</span><span class="p">,</span> <span class="n">p_s</span> <span class="o">=</span> <span class="n">hansen_test</span><span class="p">(</span><span class="n">b_gmm</span><span class="p">,</span> <span class="n">y_s</span><span class="p">,</span> <span class="n">X_s</span><span class="p">,</span> <span class="n">Z_over_s</span><span class="p">,</span> <span class="n">W_eff</span><span class="p">)</span>
@@ -8842,9 +8875,34 @@ Statistic (linearmodels) = 0.086
         <span class="s2">"Hansen rejects"</span><span class="p">:</span> <span class="n">p_s</span> <span class="o">&lt;</span> <span class="mf">0.05</span><span class="p">,</span>
     <span class="p">})</span>
 
+    <span class="n">standard_errors</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+        <span class="s2">"OLS"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">gmm_standard_errors</span><span class="p">(</span><span class="n">b_ols</span><span class="p">,</span> <span class="n">y_s</span><span class="p">,</span> <span class="n">X_s</span><span class="p">,</span> <span class="n">X_s</span><span class="p">,</span> <span class="n">W_identity</span><span class="p">)[</span><span class="mi">0</span><span class="p">]),</span>
+        <span class="s2">"IV (w only)"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">gmm_standard_errors</span><span class="p">(</span><span class="n">b_iv</span><span class="p">,</span> <span class="n">y_s</span><span class="p">,</span> <span class="n">X_s</span><span class="p">,</span> <span class="n">Z_just_s</span><span class="p">,</span> <span class="n">W_a</span><span class="p">)[</span><span class="mi">0</span><span class="p">]),</span>
+        <span class="s2">"2SLS"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">gmm_standard_errors</span><span class="p">(</span><span class="n">b_2sls</span><span class="p">,</span> <span class="n">y_s</span><span class="p">,</span> <span class="n">X_s</span><span class="p">,</span> <span class="n">Z_over_s</span><span class="p">,</span> <span class="n">W_s</span><span class="p">)[</span><span class="mi">0</span><span class="p">]),</span>
+        <span class="s2">"Two-step GMM"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">gmm_standard_errors</span><span class="p">(</span><span class="n">b_gmm</span><span class="p">,</span> <span class="n">y_s</span><span class="p">,</span> <span class="n">X_s</span><span class="p">,</span> <span class="n">Z_over_s</span><span class="p">,</span> <span class="n">W_eff</span><span class="p">)[</span><span class="mi">0</span><span class="p">]),</span>
+    <span class="p">})</span>
+
 <span class="n">results</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+<span class="n">standard_errors</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">standard_errors</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">standard_errors</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">and</span> <span class="p">(</span><span class="n">standard_errors</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
 </pre></div>
 </div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=gmm-coverage">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="How-often-do-we-get-it-right-?">How often do we get it right ?<a class="anchor-link" href="#How-often-do-we-get-it-right-?">¶</a></h3><p>Suppose I gave you just one of these samples. You could not compute the standard deviation of 500 estimates. You could, however, report a 95% confidence interval for the price coefficient. On draw $r$ it would be
+\begin{align*}
+    \left[\widehat b_{p,r}-1.96\,\widehat{\mathrm{se}}_r,\quad
+          \widehat b_{p,r}+1.96\,\widehat{\mathrm{se}}_r\right].
+\end{align*}
+<strong>Coverage</strong> is the percentage of these intervals that contain the true value, $-0.7$. If the intervals deliver the advertised 95%, we should get about 475 out of 500. Why not check how often the estimates are close to their own average ? Even a badly biased estimator can be tightly concentrated around the wrong number. Look at OLS below.</p>
 </div>
 </div>
 </div>
@@ -8856,14 +8914,19 @@ Statistic (linearmodels) = 0.086
 <div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">estimators</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"OLS"</span><span class="p">,</span> <span class="s2">"IV (w only)"</span><span class="p">,</span> <span class="s2">"2SLS"</span><span class="p">,</span> <span class="s2">"Two-step GMM"</span><span class="p">]</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">summarize</span><span class="p">(</span><span class="n">estimates</span><span class="p">,</span> <span class="n">true_value</span><span class="p">,</span> <span class="n">standard_errors</span><span class="p">):</span>
+    <span class="n">errors</span> <span class="o">=</span> <span class="n">estimates</span> <span class="o">-</span> <span class="n">true_value</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"Mean"</span><span class="p">:</span> <span class="n">estimates</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+        <span class="s2">"Bias"</span><span class="p">:</span> <span class="n">errors</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+        <span class="s2">"Std. dev."</span><span class="p">:</span> <span class="n">estimates</span><span class="o">.</span><span class="n">std</span><span class="p">(),</span>
+        <span class="s2">"RMSE"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">((</span><span class="n">errors</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span>
+        <span class="s2">"Coverage"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">standard_errors</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="p">})</span>
 
-<span class="n">summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-    <span class="s2">"Mean of price coef."</span><span class="p">:</span> <span class="n">results</span><span class="p">[</span><span class="n">estimators</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
-    <span class="s2">"Bias"</span><span class="p">:</span> <span class="n">results</span><span class="p">[</span><span class="n">estimators</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="p">(</span><span class="o">-</span><span class="n">alpha_true</span><span class="p">),</span>
-    <span class="s2">"Std. dev."</span><span class="p">:</span> <span class="n">results</span><span class="p">[</span><span class="n">estimators</span><span class="p">]</span><span class="o">.</span><span class="n">std</span><span class="p">(),</span>
-<span class="p">})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
-<span class="n">display</span><span class="p">(</span><span class="n">summary</span><span class="p">)</span>
+<span class="n">estimators</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"OLS"</span><span class="p">,</span> <span class="s2">"IV (w only)"</span><span class="p">,</span> <span class="s2">"2SLS"</span><span class="p">,</span> <span class="s2">"Two-step GMM"</span><span class="p">]</span>
+<span class="n">summary</span> <span class="o">=</span> <span class="n">summarize</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="n">estimators</span><span class="p">],</span> <span class="o">-</span><span class="n">alpha_true</span><span class="p">,</span> <span class="n">standard_errors</span><span class="p">[</span><span class="n">estimators</span><span class="p">])</span>
+<span class="n">display</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Hansen test rejection rate at 5%: </span><span class="si">{</span><span class="n">results</span><span class="p">[</span><span class="s1">'Hansen rejects'</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
@@ -8896,35 +8959,45 @@ Statistic (linearmodels) = 0.086
 <thead>
 <tr style="text-align: right;">
 <th></th>
-<th>Mean of price coef.</th>
+<th>Mean</th>
 <th>Bias</th>
 <th>Std. dev.</th>
+<th>RMSE</th>
+<th>Coverage</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <th>OLS</th>
-<td>-0.4289</td>
-<td>0.2711</td>
-<td>0.0679</td>
+<td>0.0789</td>
+<td>0.7789</td>
+<td>0.1245</td>
+<td>0.7888</td>
+<td>0.0</td>
 </tr>
 <tr>
 <th>IV (w only)</th>
-<td>-0.7060</td>
-<td>-0.0060</td>
-<td>0.1099</td>
+<td>-0.7063</td>
+<td>-0.0063</td>
+<td>0.1385</td>
+<td>0.1385</td>
+<td>94.2</td>
 </tr>
 <tr>
 <th>2SLS</th>
-<td>-0.7007</td>
-<td>-0.0007</td>
-<td>0.0729</td>
+<td>-0.7057</td>
+<td>-0.0057</td>
+<td>0.1386</td>
+<td>0.1386</td>
+<td>94.2</td>
 </tr>
 <tr>
 <th>Two-step GMM</th>
-<td>-0.7005</td>
-<td>-0.0005</td>
-<td>0.0735</td>
+<td>-0.7059</td>
+<td>-0.0059</td>
+<td>0.1391</td>
+<td>0.1391</td>
+<td>94.0</td>
 </tr>
 </tbody>
 </table>
@@ -8934,7 +9007,7 @@ Statistic (linearmodels) = 0.086
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Hansen test rejection rate at 5%: 0.064
+<pre>Hansen test rejection rate at 5%: 0.054
 </pre>
 </div>
 </div>
@@ -8947,13 +9020,13 @@ Statistic (linearmodels) = 0.086
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Takeaways">Takeaways<a class="anchor-link" href="#Takeaways">¶</a></h2><ul>
-<li>OLS is biased: over 500 simulations, its price coefficient averages $-0.43$, against a true value of $-0.70$. Rewriting OLS as GMM does not help, because the moment condition $\mathbb{E}[x_{jm}\xi_{jm}] = 0$ is wrong.</li>
-<li>All the IV-GMM estimators are centered close to the true value. Adding the two BLP instruments to the cost shifter (over-identification) lowers the standard deviation of the price coefficient from $0.110$ to $0.073$, and gives us a test: the overidentification test rejects in 6.4% of the simulations, close to its nominal 5% size.</li>
-<li>The efficient weighting matrix brings nothing here ($0.0735$ vs. $0.0729$ for 2SLS): with homoskedastic demand shocks, 2SLS is already efficient among the estimators that use these five moments, and estimating $\widehat{S}$ only adds a little noise.</li>
-</ul>
-<p>For each of our five moments we chose an instrument first, and then asked how much weight to give it. But why did we choose these five instruments in the first place ? In <a href="/EmpiricalIO/IO_Ep5.html">Episode 5</a> we will start with a simpler question: if $z$ is a valid instrument and the first stage is curved, why use $z$ itself rather than a function of $z$ ?</p>
+<h2 id="Takeaways">Takeaways<a class="anchor-link" href="#Takeaways">¶</a></h2><p>Of our 500 OLS estimates, 472 lie within 1.96 standard deviations of their own average. Yet <strong>not one</strong> of the 500 OLS confidence intervals contains $-0.7$. Why ? The estimates are centered around $0.079$. We have a fairly precise answer to the wrong question.</p>
+<p>With the cost shifter, 471 of the 500 intervals cover the true value (94.2%). We get 94.2% for 2SLS and 94.0% for two-step GMM. With 500 draws, the Monte Carlo standard error of a coverage rate near 95% is about one percentage point. I would not rank the three methods on these differences.</p>
+<p>Adding the sums of rivals' characteristics hardly changes the standard deviation of the price estimate ($0.1385$ versus $0.1386$). Recall how little of the variation in price they explained in Episode 3. What do we gain by including them ? We can test the over-identifying restrictions. At the 5% level, we reject in 5.4% of the samples. This is a test of the moments jointly, not of the coverage of a confidence interval.</p>
+<p>We also gained very little by estimating the efficient weighting matrix. With homoskedastic demand shocks, 2SLS is already efficient among the estimators that use these six moments. But why did we choose these six instruments in the first place ? In <a href="/EmpiricalIO/IO_Ep5.html">Episode 5</a> we will start with a simpler question: if $z$ is a valid instrument and the first stage is curved, why use $z$ itself rather than a function of $z$ ?</p>
 <h2 id="References">References<a class="anchor-link" href="#References">¶</a></h2><ul>
+<li>Hayashi, F. (2000). <em>Econometrics</em>. Princeton University Press.</li>
+<li>Morris, T. P., White, I. R., and Crowther, M. J. (2019). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6492164/" rel="noopener" target="_blank">Using simulation studies to evaluate statistical methods</a>, Section 5.2.</li>
 <li>Berry, S., Levinsohn, J., and Pakes, A. (1995). Automobile Prices in Market Equilibrium. <em>Econometrica</em>.</li>
 <li>Berry, S. (1994). Estimating Discrete-Choice Models of Product Differentiation. <em>RAND Journal of Economics</em>.</li>
 <li>Hansen, L. P. (1982). Large Sample Properties of Generalized Method of Moments Estimators. <em>Econometrica</em>.</li>

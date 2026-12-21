@@ -53,8 +53,9 @@ def feasible_optimal_price_instrument(data, beta_first_step, return_shares=False
 
     # Step 4: equilibrium prices when xi = 0 and omega = 0
     characteristics = jnp.array(data[["x1", "x2"]].to_numpy()).reshape(M, J, K)
-    v_hat = characteristics @ theta_hat
+    v_hat = theta_hat[0] + characteristics @ theta_hat[1:]
     p_star, s_star = solve_prices_many_markets(v_hat, jnp.zeros((M, J)), mc_predicted, alpha_hat, price_damping, num_price_iter)
+    assert float(jnp.max(jnp.abs(p_star - mc_predicted - 1 / (alpha_hat * (1 - s_star))))) < 1e-8
     if return_shares:
         return p_star.reshape(-1), s_star.reshape(-1)
     return p_star.reshape(-1)
@@ -70,11 +71,11 @@ def oracle_optimal_price_instrument(data, key, num_draws=100):
     omega_draws = omega_scale * jax.random.normal(key_omega, shape=(num_draws, M, J))
 
     # True mean utilities and marginal costs, for each draw
-    v = jnp.broadcast_to(characteristics @ theta_true, (num_draws, M, J))
+    v = jnp.broadcast_to(theta_true[0] + characteristics @ theta_true[1:], (num_draws, M, J))
     mc_draws = gamma_0 + characteristics @ gamma_x + gamma_w * w + omega_draws
 
     # Solve the equilibrium for every (draw, market) pair, then average the prices over draws
-    p_draws, _ = solve_prices_many_markets(
+    p_draws, s_draws = solve_prices_many_markets(
         v.reshape(num_draws * M, J),
         xi_draws.reshape(num_draws * M, J),
         mc_draws.reshape(num_draws * M, J),
@@ -82,14 +83,16 @@ def oracle_optimal_price_instrument(data, key, num_draws=100):
         price_damping,
         num_price_iter,
     )
+    errors = p_draws - mc_draws.reshape(-1, J) - 1 / (alpha_true * (1 - s_draws))
+    assert float(jnp.max(jnp.abs(errors))) < 1e-8
     return p_draws.reshape(num_draws, M, J).mean(axis=0).reshape(-1)
 
 
 def optimal_iv(y, X, price_instrument):
-    # Just-identified IV with the instruments (E[p|z], x1, x2): beta = (A'X)^{-1} A'y
-    A = jnp.column_stack([price_instrument, X[:, 1], X[:, 2]])
+    # Just-identified IV with the instruments (E[p|z], 1, x1, x2): beta = (A'X)^{-1} A'y
+    A = jnp.column_stack([price_instrument, X[:, 1:]])
     beta = jnp.linalg.solve(A.T @ X, A.T @ y)
-    se = gmm_standard_errors(beta, y, X, A, jnp.eye(3))
+    se = gmm_standard_errors(beta, y, X, A, jnp.eye(X.shape[1]))
     return beta, se
 """
 

@@ -25,7 +25,7 @@
                 ["/EmpiricalIO/IO_Ep8.html", "Episode 8", "Berry, Levinsohn and Pakes (1995)\u00a0🚧"],
             ],
             experimental: [
-                ["/EmpiricalIO/IO_OptimalPrice.html", "Optional reading", "Learning the Expected-Price Instrument"],
+                ["/EmpiricalIO/IO_Ep5b.html", "Optional reading", "Machine-learned optimal instruments"],
             ],
         },
         "bayesian-methods": {

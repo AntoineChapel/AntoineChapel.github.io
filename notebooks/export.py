@@ -26,7 +26,7 @@ PAGES = {
     "IO_Ep6_Supply": ("EmpiricalIO/IO_Ep6.html", "Empirical IO, Episode 6: Estimating Demand and Supply Simultaneously", "empirical-io"),
     "IO_Ep5_Chamberlain": ("EmpiricalIO/IO_Chamberlain.html", "Empirical IO, Episode 7: Chamberlain Optimal Instruments", "empirical-io"),
     "IO_Ep8_BLP": ("EmpiricalIO/IO_Ep8.html", "Empirical IO, Episode 8: Berry, Levinsohn and Pakes (1995)", "empirical-io"),
-    "IO_Ep5b_MLInstruments": ("EmpiricalIO/IO_Ep5b.html", "Empirical IO, Archive: Machine-Learned Optimal Instruments", "empirical-io"),
+    "IO_Ep5b_MLInstruments": ("EmpiricalIO/IO_Ep5b.html", "Empirical IO, Experimental: Machine-learned optimal instruments", "empirical-io"),
     "IO_OptimalPrice": ("EmpiricalIO/IO_OptimalPrice.html", "Empirical IO: Learning the Expected-Price Instrument", "empirical-io"),
     "Bayes_Ep1_Binary": ("BayesSeries/Bayes_Ep1.html", "Bayesian Methods, Episode 1: The mean of binary data", "bayesian-methods"),
     "Bayes_Ep2_Logit": ("BayesSeries/Bayes_Ep2.html", "Bayesian Methods, Episode 2: Multinomial Discrete Choice", "bayesian-methods"),

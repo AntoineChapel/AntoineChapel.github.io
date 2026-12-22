@@ -7971,12 +7971,12 @@ the Jacobian of the moments with respect to all the parameters $(\theta_2, \thet
 <span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
 <span class="n">jax</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="s2">"jax_enable_x64"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span> <span class="c1">#double precision: the contraction mapping needs a tight tolerance</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>  <span class="c1"># host-array interop only: pandas, SciPy, plots, PyBLP and JSON</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">chi2</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">jax.scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">chi2</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">linearmodels.iv</span><span class="w"> </span><span class="kn">import</span> <span class="n">IV2SLS</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pyblp</span>
@@ -8176,14 +8176,18 @@ In the logit model ($\alpha_i = \alpha$), this is exactly the formula $p_j = mc_
 <div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Checking that all first-order conditions hold</span>
-<span class="n">foc_errors</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">M</span><span class="p">):</span>
-    <span class="n">delta_m</span> <span class="o">=</span> <span class="n">v</span><span class="p">[</span><span class="n">m</span><span class="p">]</span> <span class="o">-</span> <span class="n">alpha_true</span> <span class="o">*</span> <span class="n">p_eq</span><span class="p">[</span><span class="n">m</span><span class="p">]</span> <span class="o">+</span> <span class="n">xi</span><span class="p">[</span><span class="n">m</span><span class="p">]</span>
-    <span class="n">s</span><span class="p">,</span> <span class="n">Lambda</span><span class="p">,</span> <span class="n">Gamma</span> <span class="o">=</span> <span class="n">demand_derivatives</span><span class="p">(</span><span class="n">delta_m</span><span class="p">,</span> <span class="n">p_eq</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">X</span><span class="p">[</span><span class="n">m</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">nu</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">D</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">theta2_true</span><span class="p">,</span> <span class="o">-</span><span class="n">alpha_true</span><span class="p">)</span>
-    <span class="n">foc</span> <span class="o">=</span> <span class="n">s</span> <span class="o">+</span> <span class="p">(</span><span class="n">single_product</span> <span class="o">*</span> <span class="p">(</span><span class="n">Gamma</span> <span class="o">-</span> <span class="n">jnp</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">Lambda</span><span class="p">)))</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">p_eq</span><span class="p">[</span><span class="n">m</span><span class="p">]</span> <span class="o">-</span> <span class="n">mc</span><span class="p">[</span><span class="n">m</span><span class="p">])</span>
-    <span class="n">foc_errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">foc</span><span class="p">))))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Largest violation of a first-order condition:"</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">foc_errors</span><span class="p">))</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Checking that all first-order conditions hold, batched across markets</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">foc_one_market</span><span class="p">(</span><span class="n">v_m</span><span class="p">,</span> <span class="n">xi_m</span><span class="p">,</span> <span class="n">p_m</span><span class="p">,</span> <span class="n">mc_m</span><span class="p">,</span> <span class="n">x1_m</span><span class="p">,</span> <span class="n">nu_m</span><span class="p">,</span> <span class="n">D_m</span><span class="p">,</span> <span class="n">theta2</span><span class="p">,</span> <span class="n">beta_p</span><span class="p">,</span> <span class="n">ownership</span><span class="p">):</span>
+    <span class="n">delta_m</span> <span class="o">=</span> <span class="n">v_m</span> <span class="o">+</span> <span class="n">beta_p</span> <span class="o">*</span> <span class="n">p_m</span> <span class="o">+</span> <span class="n">xi_m</span>
+    <span class="n">s</span><span class="p">,</span> <span class="n">Lambda</span><span class="p">,</span> <span class="n">Gamma</span> <span class="o">=</span> <span class="n">demand_derivatives</span><span class="p">(</span><span class="n">delta_m</span><span class="p">,</span> <span class="n">p_m</span><span class="p">,</span> <span class="n">x1_m</span><span class="p">,</span> <span class="n">nu_m</span><span class="p">,</span> <span class="n">D_m</span><span class="p">,</span> <span class="n">theta2</span><span class="p">,</span> <span class="n">beta_p</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">s</span> <span class="o">+</span> <span class="p">(</span><span class="n">ownership</span> <span class="o">*</span> <span class="p">(</span><span class="n">Gamma</span> <span class="o">-</span> <span class="n">jnp</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">Lambda</span><span class="p">)))</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">p_m</span> <span class="o">-</span> <span class="n">mc_m</span><span class="p">)</span>
+
+
+<span class="n">foc_errors</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">jit</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">vmap</span><span class="p">(</span>
+    <span class="n">foc_one_market</span><span class="p">,</span> <span class="n">in_axes</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="p">))(</span><span class="n">v</span><span class="p">,</span> <span class="n">xi</span><span class="p">,</span> <span class="n">p_eq</span><span class="p">,</span> <span class="n">mc</span><span class="p">,</span> <span class="n">X</span><span class="p">[:,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">nu</span><span class="p">,</span> <span class="n">D</span><span class="p">,</span> <span class="n">theta2_true</span><span class="p">,</span> <span class="o">-</span><span class="n">alpha_true</span><span class="p">,</span> <span class="n">single_product</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Largest violation of a first-order condition:"</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">foc_errors</span><span class="p">))))</span>
 </pre></div>
 </div>
 </div>
@@ -8196,7 +8200,7 @@ In the logit model ($\alpha_i = \alpha$), this is exactly the formula $p_j = mc_
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Largest violation of a first-order condition: 1.1102230246251565e-16
+<pre>Largest violation of a first-order condition: 6.944409875424378e-17
 </pre>
 </div>
 </div>
@@ -8212,24 +8216,27 @@ In the logit model ($\alpha_i = \alpha$), this is exactly the formula $p_j = mc_
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1">#Now, we build a dataset we may see in the real world</span>
 
+<span class="c1"># Pandas is the data-frame boundary; all numeric construction stays in JAX.</span>
 <span class="n">product_data</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-    <span class="s2">"market_ids"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">M</span><span class="p">),</span> <span class="n">J</span><span class="p">),</span>
-    <span class="s2">"product_ids"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">J</span><span class="p">),</span> <span class="n">M</span><span class="p">),</span>
-    <span class="s2">"firm_ids"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">J</span><span class="p">),</span> <span class="n">M</span><span class="p">),</span>
+    <span class="s2">"market_ids"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">M</span><span class="p">),</span> <span class="n">J</span><span class="p">)),</span>
+    <span class="s2">"product_ids"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">J</span><span class="p">),</span> <span class="n">M</span><span class="p">)),</span>
+    <span class="s2">"firm_ids"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">J</span><span class="p">),</span> <span class="n">M</span><span class="p">)),</span>
     <span class="s2">"shares"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">s_eq</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>
     <span class="s2">"prices"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">p_eq</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>
     <span class="s2">"x1"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">X</span><span class="p">[:,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>
     <span class="s2">"x2"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">X</span><span class="p">[:,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>
     <span class="s2">"w"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">w</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>
-    <span class="s2">"income_mean"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">income_mean</span><span class="p">),</span> <span class="n">J</span><span class="p">),</span>
+    <span class="s2">"income_mean"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">income_mean</span><span class="p">,</span> <span class="n">J</span><span class="p">)),</span>
 
     <span class="c1"># Hidden DGP objects, for diagnostics only</span>
     <span class="s2">"xi_true"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">xi</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>
     <span class="s2">"mc_true"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">mc</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>
 <span class="p">})</span>
 
-<span class="n">product_data</span><span class="p">[</span><span class="s2">"outside share"</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">product_data</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"market_ids"</span><span class="p">)[</span><span class="s2">"shares"</span><span class="p">]</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"sum"</span><span class="p">)</span>
-<span class="n">product_data</span><span class="p">[</span><span class="s2">"logratio"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">product_data</span><span class="p">[</span><span class="s2">"shares"</span><span class="p">]</span> <span class="o">/</span> <span class="n">product_data</span><span class="p">[</span><span class="s2">"outside share"</span><span class="p">])</span>
+<span class="n">share_matrix</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">s_eq</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">J</span><span class="p">)</span>
+<span class="n">outside_share</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">share_matrix</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">product_data</span><span class="p">[</span><span class="s2">"outside share"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span><span class="n">outside_share</span><span class="p">,</span> <span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">J</span><span class="p">)))</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">product_data</span><span class="p">[</span><span class="s2">"logratio"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">share_matrix</span> <span class="o">/</span> <span class="n">outside_share</span><span class="p">))</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
 
 <span class="n">N</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">product_data</span><span class="p">)</span>
 <span class="n">product_data</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
@@ -8433,22 +8440,35 @@ In the logit model ($\alpha_i = \alpha$), this is exactly the formula $p_j = mc_
 <div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">add_instruments</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="nd">@jax</span><span class="o">.</span><span class="n">jit</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">instrument_arrays</span><span class="p">(</span><span class="n">features</span><span class="p">):</span>
+    <span class="c1"># features has shape (M, J, 3), in the order x1, x2, w.</span>
+    <span class="n">by_feature</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">moveaxis</span><span class="p">(</span><span class="n">features</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>  <span class="c1"># (3, M, J)</span>
+    <span class="n">blp</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">by_feature</span><span class="p">[:</span><span class="mi">2</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">-</span> <span class="n">by_feature</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
+    <span class="n">distances</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">vmap</span><span class="p">(</span>
+        <span class="k">lambda</span> <span class="n">values</span><span class="p">:</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">values</span><span class="p">[:,</span> <span class="p">:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">-</span> <span class="n">values</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">:])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="p">)(</span><span class="n">by_feature</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">by_feature</span><span class="p">,</span> <span class="n">blp</span><span class="p">,</span> <span class="n">distances</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">add_instruments</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
     <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-    <span class="n">instruments</span> <span class="o">=</span> <span class="p">{}</span>
-    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">]:</span>
-        <span class="n">market_total</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"market_ids"</span><span class="p">)[</span><span class="n">x</span><span class="p">]</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"sum"</span><span class="p">)</span>
-        <span class="n">instruments</span><span class="p">[</span><span class="sa">f</span><span class="s2">"blp_</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">market_total</span> <span class="o">-</span> <span class="n">df</span><span class="p">[</span><span class="n">x</span><span class="p">]</span>                     <span class="c1"># BLP instruments</span>
-    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">]:</span>
-        <span class="c1"># differentiation instruments: sum over rivals of the squared distance in x</span>
-        <span class="n">values</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">x</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">J</span><span class="p">)</span>
-        <span class="n">distances</span> <span class="o">=</span> <span class="p">((</span><span class="n">values</span><span class="p">[:,</span> <span class="p">:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">-</span> <span class="n">values</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">:])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-        <span class="n">instruments</span><span class="p">[</span><span class="sa">f</span><span class="s2">"diff_</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">distances</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
-    <span class="n">instruments</span><span class="p">[</span><span class="s2">"w_squared"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"w"</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span>
-    <span class="n">instruments</span><span class="p">[</span><span class="s2">"w_income"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"w"</span><span class="p">]</span> <span class="o">*</span> <span class="n">df</span><span class="p">[</span><span class="s2">"income_mean"</span><span class="p">]</span>                <span class="c1"># demographic interactions</span>
-    <span class="n">instruments</span><span class="p">[</span><span class="s2">"x1_income"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"x1"</span><span class="p">]</span> <span class="o">*</span> <span class="n">df</span><span class="p">[</span><span class="s2">"income_mean"</span><span class="p">]</span>
+    <span class="n">features</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">df</span><span class="p">[[</span><span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">J</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+    <span class="n">by_feature</span><span class="p">,</span> <span class="n">blp</span><span class="p">,</span> <span class="n">distances</span> <span class="o">=</span> <span class="n">instrument_arrays</span><span class="p">(</span><span class="n">features</span><span class="p">)</span>
+    <span class="n">income_mean</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"income_mean"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">J</span><span class="p">)</span>
+    <span class="n">instruments</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"blp_x1"</span><span class="p">:</span> <span class="n">blp</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+        <span class="s2">"blp_x2"</span><span class="p">:</span> <span class="n">blp</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+        <span class="s2">"diff_x1"</span><span class="p">:</span> <span class="n">distances</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+        <span class="s2">"diff_x2"</span><span class="p">:</span> <span class="n">distances</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+        <span class="s2">"diff_w"</span><span class="p">:</span> <span class="n">distances</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span>
+        <span class="s2">"w_squared"</span><span class="p">:</span> <span class="n">by_feature</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span><span class="p">,</span>
+        <span class="s2">"w_income"</span><span class="p">:</span> <span class="n">by_feature</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="n">income_mean</span><span class="p">,</span>
+        <span class="s2">"x1_income"</span><span class="p">:</span> <span class="n">by_feature</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">income_mean</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="c1"># Convert only when assigning JAX results back to pandas.</span>
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">instruments</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-        <span class="n">df</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">values</span>
+        <span class="n">df</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">df</span>
 
 
@@ -8493,12 +8513,26 @@ In the logit model ($\alpha_i = \alpha$), this is exactly the formula $p_j = mc_
 <div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">logit_model</span> <span class="o">=</span> <span class="n">IV2SLS</span><span class="o">.</span><span class="n">from_formula</span><span class="p">(</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="nd">@jax</span><span class="o">.</span><span class="n">jit</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">logit_2sls</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">Z</span><span class="p">):</span>
+    <span class="c1"># Project on the instrument space without forming an N by N matrix.</span>
+    <span class="n">Q</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">qr</span><span class="p">(</span><span class="n">Z</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"reduced"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">lstsq</span><span class="p">(</span><span class="n">Q</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">X</span><span class="p">,</span> <span class="n">Q</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">y</span><span class="p">,</span> <span class="n">rcond</span><span class="o">=</span><span class="kc">None</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+
+<span class="n">names_logit</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"prices"</span><span class="p">,</span> <span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">]</span>
+<span class="n">coef_logit</span> <span class="o">=</span> <span class="n">logit_2sls</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">product_data</span><span class="p">[</span><span class="s2">"logratio"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()),</span>
+                        <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">product_data</span><span class="p">[</span><span class="n">names_logit</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()),</span>
+                        <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">product_data</span><span class="p">[</span><span class="n">instrument_names</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()))</span>
+<span class="n">beta_logit</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">device_get</span><span class="p">(</span><span class="n">coef_logit</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">names_logit</span><span class="p">)</span>
+
+<span class="c1"># Check the coefficients against linearmodels.</span>
+<span class="n">logit_model</span> <span class="o">=</span> <span class="n">IV2SLS</span><span class="o">.</span><span class="n">from_formula</span><span class="p">(</span>
     <span class="s2">"logratio ~ 0 + x1 + x2 + [prices ~ w + w_squared + blp_x1 + blp_x2 + diff_x1 + diff_x2 + diff_w + w_income + x1_income]"</span><span class="p">,</span>
     <span class="n">data</span><span class="o">=</span><span class="n">product_data</span><span class="p">,</span>
 <span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">cov_type</span><span class="o">=</span><span class="s2">"robust"</span><span class="p">)</span>
-
-<span class="n">beta_logit</span> <span class="o">=</span> <span class="n">logit_model</span><span class="o">.</span><span class="n">params</span><span class="p">[[</span><span class="s2">"prices"</span><span class="p">,</span> <span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">]]</span>
+<span class="k">assert</span> <span class="n">jnp</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">coef_logit</span><span class="p">,</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">logit_model</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="n">names_logit</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()),</span>
+                    <span class="n">atol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">beta_logit</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -8515,7 +8549,7 @@ In the logit model ($\alpha_i = \alpha$), this is exactly the formula $p_j = mc_
 <pre>prices   -0.729163
 x1        0.724392
 x2        0.513052
-Name: parameter, dtype: float64
+dtype: float64
 </pre>
 </div>
 </div>
@@ -8650,6 +8684,8 @@ Name: parameter, dtype: float64
         <span class="n">bounds</span><span class="o">=</span><span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)],</span>     <span class="c1"># standard deviations are positive</span>
         <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"gtol"</span><span class="p">:</span> <span class="mf">1e-10</span><span class="p">,</span> <span class="s2">"maxiter"</span><span class="p">:</span> <span class="mi">1_000</span><span class="p">},</span>
     <span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">result</span><span class="o">.</span><span class="n">success</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
     <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
     <span class="n">memory</span><span class="p">[</span><span class="s2">"seconds"</span><span class="p">]</span> <span class="o">=</span> <span class="n">elapsed</span>
 
@@ -8742,7 +8778,7 @@ Name: parameter, dtype: float64
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>CONVERGENCE: RELATIVE REDUCTION OF F &lt;= FACTR*EPSMCH | 5.2 seconds, 15 evaluations, 257,663 contraction iterations
+<pre>CONVERGENCE: RELATIVE REDUCTION OF F &lt;= FACTR*EPSMCH | 4.2 seconds, 15 evaluations, 257,662 contraction iterations
 </pre>
 </div>
 </div>
@@ -8781,14 +8817,15 @@ beta (price, x1, x2):            [-0.70082743  0.86082307  0.62097889]
 <span class="n">se_step2</span> <span class="o">=</span> <span class="n">blp_standard_errors</span><span class="p">(</span><span class="n">theta2_step2</span><span class="p">,</span> <span class="n">delta_step2</span><span class="p">,</span> <span class="n">xi_step2</span><span class="p">,</span> <span class="n">W_2</span><span class="p">,</span> <span class="n">Z</span><span class="p">)</span>
 
 <span class="n">parameter_names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"sigma_p"</span><span class="p">,</span> <span class="s2">"sigma_1"</span><span class="p">,</span> <span class="s2">"pi_p"</span><span class="p">,</span> <span class="s2">"price"</span><span class="p">,</span> <span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">]</span>
-<span class="n">truth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">theta2_true</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">beta_true</span><span class="p">)])</span>
+<span class="n">truth</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">theta2_true</span><span class="p">,</span> <span class="n">beta_true</span><span class="p">])</span>
+<span class="n">logit_column</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">jnp</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">3</span><span class="p">,),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span> <span class="n">coef_logit</span><span class="p">])</span>
 
 <span class="n">results_table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-    <span class="s2">"True"</span><span class="p">:</span> <span class="n">truth</span><span class="p">,</span>
-    <span class="s2">"Logit (2SLS)"</span><span class="p">:</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="o">*</span><span class="n">beta_logit</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()],</span>
-    <span class="s2">"Step 1"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">theta2_step1</span><span class="p">,</span> <span class="n">beta_step1</span><span class="p">]),</span>
+    <span class="s2">"True"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">truth</span><span class="p">),</span>
+    <span class="s2">"Logit (2SLS)"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">logit_column</span><span class="p">),</span>
+    <span class="s2">"Step 1"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">theta2_step1</span><span class="p">,</span> <span class="n">beta_step1</span><span class="p">])),</span>
     <span class="s2">"Step 1 s.e."</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">se_step1</span><span class="p">),</span>
-    <span class="s2">"Step 2"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">theta2_step2</span><span class="p">,</span> <span class="n">beta_step2</span><span class="p">]),</span>
+    <span class="s2">"Step 2"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">theta2_step2</span><span class="p">,</span> <span class="n">beta_step2</span><span class="p">])),</span>
     <span class="s2">"Step 2 s.e."</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">se_step2</span><span class="p">),</span>
 <span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">parameter_names</span><span class="p">)</span>
 <span class="n">display</span><span class="p">(</span><span class="n">results_table</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
@@ -8804,7 +8841,7 @@ beta (price, x1, x2):            [-0.70082743  0.86082307  0.62097889]
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>CONVERGENCE: RELATIVE REDUCTION OF F &lt;= FACTR*EPSMCH | 2.9 seconds, 16 evaluations, 216,480 contraction iterations
+<pre>CONVERGENCE: RELATIVE REDUCTION OF F &lt;= FACTR*EPSMCH | 2.4 seconds, 16 evaluations, 216,482 contraction iterations
 </pre>
 </div>
 </div>
@@ -8920,7 +8957,8 @@ beta (price, x1, x2):            [-0.70082743  0.86082307  0.62097889]
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">g_step2</span> <span class="o">=</span> <span class="n">Z</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">xi_step2</span> <span class="o">/</span> <span class="n">N</span>
 <span class="n">test_stat</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">N</span> <span class="o">*</span> <span class="n">g_step2</span> <span class="o">@</span> <span class="n">W_2</span> <span class="o">@</span> <span class="n">g_step2</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Statistic = </span><span class="si">{</span><span class="n">test_stat</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, p-value = </span><span class="si">{</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">chi2</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">test_stat</span><span class="p">,</span><span class="w"> </span><span class="n">Z</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">6</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">p_value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">chi2</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">test_stat</span><span class="p">,</span> <span class="n">Z</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">6</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Statistic = </span><span class="si">{</span><span class="n">test_stat</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, p-value = </span><span class="si">{</span><span class="n">p_value</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -8972,12 +9010,13 @@ beta (price, x1, x2):            [-0.70082743  0.86082307  0.62097889]
 
 <span class="n">E_true</span> <span class="o">=</span> <span class="n">elasticities_one_market</span><span class="p">(</span><span class="n">true_delta</span><span class="p">,</span> <span class="n">P_data</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">X1_data</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">nu</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">D</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">theta2_true</span><span class="p">,</span> <span class="o">-</span><span class="n">alpha_true</span><span class="p">)</span>
 <span class="n">E_blp</span> <span class="o">=</span> <span class="n">elasticities_one_market</span><span class="p">(</span><span class="n">blp_delta</span><span class="p">,</span> <span class="n">P_data</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">X1_data</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">nu</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">D</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">theta2_step2</span><span class="p">,</span> <span class="n">beta_step2</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-<span class="n">E_logit</span> <span class="o">=</span> <span class="n">elasticities_one_market</span><span class="p">(</span><span class="n">logit_delta</span><span class="p">,</span> <span class="n">P_data</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">X1_data</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">nu</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">D</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">no_heterogeneity</span><span class="p">,</span> <span class="n">beta_logit</span><span class="p">[</span><span class="s2">"prices"</span><span class="p">])</span>
+<span class="n">E_logit</span> <span class="o">=</span> <span class="n">elasticities_one_market</span><span class="p">(</span><span class="n">logit_delta</span><span class="p">,</span> <span class="n">P_data</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">X1_data</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">nu</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">D</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">no_heterogeneity</span><span class="p">,</span> <span class="n">coef_logit</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 
+<span class="n">off_diagonal</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">J</span><span class="p">)</span>
 <span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mf">4.8</span><span class="p">))</span>
 <span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">E</span><span class="p">,</span> <span class="n">title</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="p">[</span><span class="n">E_true</span><span class="p">,</span> <span class="n">E_blp</span><span class="p">,</span> <span class="n">E_logit</span><span class="p">],</span> <span class="p">[</span><span class="s2">"True"</span><span class="p">,</span> <span class="s2">"BLP estimates"</span><span class="p">,</span> <span class="s2">"Logit estimates"</span><span class="p">]):</span>
-    <span class="n">cross</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">E</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">J</span><span class="p">))</span>   <span class="c1"># cross elasticities only (the diagonal is much larger)</span>
-    <span class="n">sns</span><span class="o">.</span><span class="n">heatmap</span><span class="p">(</span><span class="n">cross</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"mako_r"</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">E_true</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">J</span><span class="p">)))),</span> <span class="n">cbar</span><span class="o">=</span><span class="n">ax</span> <span class="ow">is</span> <span class="n">axes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">cross</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">E</span> <span class="o">*</span> <span class="n">off_diagonal</span><span class="p">)</span>   <span class="c1"># JAX calculation; NumPy only at the plotting boundary</span>
+    <span class="n">sns</span><span class="o">.</span><span class="n">heatmap</span><span class="p">(</span><span class="n">cross</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"mako_r"</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">E_true</span> <span class="o">*</span> <span class="n">off_diagonal</span><span class="p">)),</span> <span class="n">cbar</span><span class="o">=</span><span class="n">ax</span> <span class="ow">is</span> <span class="n">axes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Cross-price elasticities: </span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"price of product k"</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"demand for product j"</span><span class="p">)</span>
@@ -9020,13 +9059,14 @@ beta (price, x1, x2):            [-0.70082743  0.86082307  0.62097889]
 <div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">own</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-    <span class="s2">"price"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">P_data</span><span class="p">[</span><span class="n">m</span><span class="p">]),</span>
-    <span class="s2">"x1"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">X1_data</span><span class="p">[</span><span class="n">m</span><span class="p">]),</span>
-    <span class="s2">"True"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">E_true</span><span class="p">)),</span>
-    <span class="s2">"BLP"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">E_blp</span><span class="p">)),</span>
-    <span class="s2">"Logit"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">E_logit</span><span class="p">)),</span>
-<span class="p">})</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"price"</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">order</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">P_data</span><span class="p">[</span><span class="n">m</span><span class="p">])</span>
+<span class="n">own</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s2">"price"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">P_data</span><span class="p">[</span><span class="n">m</span><span class="p">][</span><span class="n">order</span><span class="p">]),</span>
+    <span class="s2">"x1"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">X1_data</span><span class="p">[</span><span class="n">m</span><span class="p">][</span><span class="n">order</span><span class="p">]),</span>
+    <span class="s2">"True"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">E_true</span><span class="p">)[</span><span class="n">order</span><span class="p">]),</span>
+    <span class="s2">"BLP"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">E_blp</span><span class="p">)[</span><span class="n">order</span><span class="p">]),</span>
+    <span class="s2">"Logit"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">E_logit</span><span class="p">)[</span><span class="n">order</span><span class="p">]),</span>
+<span class="p">})</span>
 <span class="n">display</span><span class="p">(</span><span class="n">own</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -9058,21 +9098,21 @@ beta (price, x1, x2):            [-0.70082743  0.86082307  0.62097889]
 <thead>
 <tr style="text-align: right;">
 <th></th>
-<th>5</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
 <th>3</th>
-<th>7</th>
-<th>6</th>
 <th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
 <th>10</th>
 <th>11</th>
-<th>9</th>
 <th>12</th>
-<th>0</th>
-<th>8</th>
-<th>14</th>
-<th>2</th>
 <th>13</th>
-<th>1</th>
+<th>14</th>
 </tr>
 </thead>
 <tbody>
@@ -9224,7 +9264,7 @@ JAX computes the partial derivatives; $d\delta_m/d\theta_2'$ comes from the impl
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Supply side: marginal costs are linear in (1, x1, x2, w), as in the simulation</span>
-<span class="n">X3</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">N</span><span class="p">),</span> <span class="n">product_data</span><span class="p">[[</span><span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()]))</span>   <span class="c1"># shape (N, 4)</span>
+<span class="n">X3</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">jnp</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">N</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">product_data</span><span class="p">[[</span><span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())])</span>   <span class="c1"># shape (N, 4)</span>
 <span class="n">Z_D</span> <span class="o">=</span> <span class="n">Z</span>                                      <span class="c1"># demand instruments, shape (N, 11)</span>
 <span class="n">Z_S</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">jnp</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">N</span><span class="p">),</span> <span class="n">Z_D</span><span class="p">])</span>   <span class="c1"># supply instruments: a constant and all exogenous variables, shape (N, 12)</span>
 
@@ -9248,8 +9288,9 @@ JAX computes the partial derivatives; $d\delta_m/d\theta_2'$ comes from the impl
 
 <span class="c1"># Markups implied by the demand-only estimates, compared with the true ones (known in the simulation)</span>
 <span class="n">markups_step2</span> <span class="o">=</span> <span class="n">markups_many_markets</span><span class="p">(</span><span class="n">delta_step2</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">J</span><span class="p">),</span> <span class="n">P_data</span><span class="p">,</span> <span class="n">X1_data</span><span class="p">,</span> <span class="n">nu</span><span class="p">,</span> <span class="n">D</span><span class="p">,</span> <span class="n">theta2_step2</span><span class="p">,</span> <span class="n">beta_step2</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-<span class="n">true_markups</span> <span class="o">=</span> <span class="n">product_data</span><span class="p">[</span><span class="s2">"prices"</span><span class="p">]</span> <span class="o">-</span> <span class="n">product_data</span><span class="p">[</span><span class="s2">"mc_true"</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Correlation between estimated and true markups:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">corrcoef</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">markups_step2</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="n">true_markups</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">true_markups</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">product_data</span><span class="p">[</span><span class="s2">"prices"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span> <span class="o">-</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">product_data</span><span class="p">[</span><span class="s2">"mc_true"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+<span class="n">markup_correlation</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">corrcoef</span><span class="p">(</span><span class="n">markups_step2</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="n">true_markups</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Correlation between estimated and true markups:"</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">markup_correlation</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
@@ -9262,7 +9303,7 @@ JAX computes the partial derivatives; $d\delta_m/d\theta_2'$ comes from the impl
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Correlation between estimated and true markups: 0.999600549078093
+<pre>Correlation between estimated and true markups: 0.9996005490780896
 </pre>
 </div>
 </div>
@@ -9347,6 +9388,8 @@ JAX computes the partial derivatives; $d\delta_m/d\theta_2'$ comes from the impl
         <span class="n">bounds</span><span class="o">=</span><span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)],</span>   <span class="c1"># standard deviations are positive</span>
         <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"gtol"</span><span class="p">:</span> <span class="mf">1e-10</span><span class="p">,</span> <span class="s2">"maxiter"</span><span class="p">:</span> <span class="mi">1_000</span><span class="p">},</span>
     <span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">result</span><span class="o">.</span><span class="n">success</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
     <span class="n">memory</span><span class="p">[</span><span class="s2">"seconds"</span><span class="p">]</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">memory</span><span class="p">[</span><span class="s1">'seconds'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> seconds, </span><span class="si">{</span><span class="n">memory</span><span class="p">[</span><span class="s1">'objective_evaluations'</span><span class="p">]</span><span class="si">}</span><span class="s2"> evaluations, "</span>
           <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">memory</span><span class="p">[</span><span class="s1">'contraction_iterations'</span><span class="p">]</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> contraction iterations"</span><span class="p">)</span>
@@ -9408,14 +9451,14 @@ JAX computes the partial derivatives; $d\delta_m/d\theta_2'$ comes from the impl
 <span class="n">se_joint</span> <span class="o">=</span> <span class="n">joint_standard_errors</span><span class="p">(</span><span class="n">e_joint</span><span class="p">,</span> <span class="n">dy_joint</span><span class="p">,</span> <span class="n">Z_stacked</span><span class="p">,</span> <span class="n">W_joint_2</span><span class="p">)</span>
 
 <span class="n">joint_names</span> <span class="o">=</span> <span class="n">parameter_names</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"gamma_0"</span><span class="p">,</span> <span class="s2">"gamma_x1"</span><span class="p">,</span> <span class="s2">"gamma_x2"</span><span class="p">,</span> <span class="s2">"gamma_w"</span><span class="p">]</span>
-<span class="n">joint_truth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">truth</span><span class="p">,</span> <span class="p">[</span><span class="n">gamma_0</span><span class="p">,</span> <span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">gamma_x</span><span class="p">),</span> <span class="n">gamma_w</span><span class="p">]])</span>
-<span class="n">no_costs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+<span class="n">joint_truth</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">truth</span><span class="p">,</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">gamma_0</span><span class="p">,</span> <span class="o">*</span><span class="n">gamma_x</span><span class="p">,</span> <span class="n">gamma_w</span><span class="p">])])</span>
+<span class="n">no_costs</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">4</span><span class="p">,),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
 
 <span class="n">joint_table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-    <span class="s2">"True"</span><span class="p">:</span> <span class="n">joint_truth</span><span class="p">,</span>
-    <span class="s2">"Demand only"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">results_table</span><span class="p">[</span><span class="s2">"Step 2"</span><span class="p">],</span> <span class="n">no_costs</span><span class="p">]),</span>
-    <span class="s2">"Demand only s.e."</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">results_table</span><span class="p">[</span><span class="s2">"Step 2 s.e."</span><span class="p">],</span> <span class="n">no_costs</span><span class="p">]),</span>
-    <span class="s2">"Demand + supply"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">psi_joint</span><span class="p">,</span> <span class="n">b_joint</span><span class="p">]),</span>
+    <span class="s2">"True"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">joint_truth</span><span class="p">),</span>
+    <span class="s2">"Demand only"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">results_table</span><span class="p">[</span><span class="s2">"Step 2"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()),</span> <span class="n">no_costs</span><span class="p">])),</span>
+    <span class="s2">"Demand only s.e."</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">results_table</span><span class="p">[</span><span class="s2">"Step 2 s.e."</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()),</span> <span class="n">no_costs</span><span class="p">])),</span>
+    <span class="s2">"Demand + supply"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">psi_joint</span><span class="p">,</span> <span class="n">b_joint</span><span class="p">])),</span>
     <span class="s2">"Demand + supply s.e."</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">se_joint</span><span class="p">),</span>
 <span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">joint_names</span><span class="p">)</span>
 <span class="n">display</span><span class="p">(</span><span class="n">joint_table</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
@@ -9435,14 +9478,14 @@ JAX computes the partial derivatives; $d\delta_m/d\theta_2'$ comes from the impl
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>CONVERGENCE: RELATIVE REDUCTION OF F &lt;= FACTR*EPSMCH | 5.9 seconds, 14 evaluations, 195,569 contraction iterations
+<pre>CONVERGENCE: RELATIVE REDUCTION OF F &lt;= FACTR*EPSMCH | 5.1 seconds, 14 evaluations, 195,570 contraction iterations
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>CONVERGENCE: RELATIVE REDUCTION OF F &lt;= FACTR*EPSMCH | 7.0 seconds, 25 evaluations, 342,027 contraction iterations
+<pre>CONVERGENCE: RELATIVE REDUCTION OF F &lt;= FACTR*EPSMCH | 5.9 seconds, 25 evaluations, 342,040 contraction iterations
 </pre>
 </div>
 </div>
@@ -9630,7 +9673,7 @@ JAX computes the partial derivatives; $d\delta_m/d\theta_2'$ comes from the impl
     <span class="n">mc_hat</span> <span class="o">=</span> <span class="n">recover_costs</span><span class="p">(</span><span class="n">delta_hat</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">J</span><span class="p">),</span> <span class="n">P_data</span><span class="p">,</span> <span class="n">X1_data</span><span class="p">,</span> <span class="n">nu</span><span class="p">,</span> <span class="n">D</span><span class="p">,</span> <span class="n">theta2_hat</span><span class="p">,</span> <span class="n">beta_hat</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">single_product</span><span class="p">)</span>
 
     <span class="c1"># Step 2: predicted marginal costs (omega = 0)</span>
-    <span class="n">C</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">N</span><span class="p">),</span> <span class="n">product_data</span><span class="p">[[</span><span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()]))</span>
+    <span class="n">C</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">jnp</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">N</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">product_data</span><span class="p">[[</span><span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())])</span>
     <span class="n">gamma_hat</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">C</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">C</span><span class="p">,</span> <span class="n">C</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">mc_hat</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>
     <span class="n">mc_predicted</span> <span class="o">=</span> <span class="p">(</span><span class="n">C</span> <span class="o">@</span> <span class="n">gamma_hat</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">J</span><span class="p">)</span>
 
@@ -9641,14 +9684,18 @@ JAX computes the partial derivatives; $d\delta_m/d\theta_2'$ comes from the impl
 
     <span class="c1"># Step 4: derivatives of xi at (delta*, p*)</span>
     <span class="n">jacobian_star</span> <span class="o">=</span> <span class="n">ddelta_dtheta2</span><span class="p">(</span><span class="n">delta_star</span><span class="p">,</span> <span class="n">p_star</span><span class="p">,</span> <span class="n">X1_data</span><span class="p">,</span> <span class="n">nu</span><span class="p">,</span> <span class="n">D</span><span class="p">,</span> <span class="n">theta2_hat</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
-    <span class="n">Z_optimal</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">jacobian_star</span><span class="p">,</span> <span class="n">p_star</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="n">product_data</span><span class="p">[</span><span class="s2">"x1"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">product_data</span><span class="p">[</span><span class="s2">"x2"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()])</span>
+    <span class="n">Z_optimal</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span>
+        <span class="n">jacobian_star</span><span class="p">,</span> <span class="n">p_star</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>
+        <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">product_data</span><span class="p">[</span><span class="s2">"x1"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">product_data</span><span class="p">[</span><span class="s2">"x2"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()),</span>
+    <span class="p">])</span>
     <span class="k">return</span> <span class="n">Z_optimal</span><span class="p">,</span> <span class="n">p_star</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
 
 
 <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
 <span class="n">Z_optimal</span><span class="p">,</span> <span class="n">p_star</span> <span class="o">=</span> <span class="n">optimal_instruments</span><span class="p">(</span><span class="n">theta2_step2</span><span class="p">,</span> <span class="n">beta_step2</span><span class="p">,</span> <span class="n">delta_step2</span><span class="p">)</span>
 <span class="n">time_optimal_instruments</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Correlation between p* and the observed prices:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">corrcoef</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">p_star</span><span class="p">),</span> <span class="n">product_data</span><span class="p">[</span><span class="s2">"prices"</span><span class="p">])[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">price_correlation</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">corrcoef</span><span class="p">(</span><span class="n">p_star</span><span class="p">,</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">product_data</span><span class="p">[</span><span class="s2">"prices"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()))[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Correlation between p* and the observed prices:"</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">price_correlation</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
@@ -9661,7 +9708,7 @@ JAX computes the partial derivatives; $d\delta_m/d\theta_2'$ comes from the impl
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Correlation between p* and the observed prices: 0.9185137612936682
+<pre>Correlation between p* and the observed prices: 0.9185137612936627
 </pre>
 </div>
 </div>
@@ -9694,7 +9741,7 @@ JAX computes the partial derivatives; $d\delta_m/d\theta_2'$ comes from the impl
 <span class="n">time_optimal</span> <span class="o">=</span> <span class="n">time_optimal_instruments</span> <span class="o">+</span> <span class="n">memory</span><span class="p">[</span><span class="s2">"seconds"</span><span class="p">]</span>
 <span class="n">se_opt</span> <span class="o">=</span> <span class="n">blp_standard_errors</span><span class="p">(</span><span class="n">theta2_opt</span><span class="p">,</span> <span class="n">delta_opt</span><span class="p">,</span> <span class="n">xi_opt</span><span class="p">,</span> <span class="n">W_optimal</span><span class="p">,</span> <span class="n">Z</span><span class="p">)</span>
 
-<span class="n">results_table</span><span class="p">[</span><span class="s2">"Optimal IV"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">theta2_opt</span><span class="p">,</span> <span class="n">beta_opt</span><span class="p">])</span>
+<span class="n">results_table</span><span class="p">[</span><span class="s2">"Optimal IV"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">theta2_opt</span><span class="p">,</span> <span class="n">beta_opt</span><span class="p">]))</span>
 <span class="n">results_table</span><span class="p">[</span><span class="s2">"Optimal IV s.e."</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">se_opt</span><span class="p">)</span>
 <span class="n">display</span><span class="p">(</span><span class="n">results_table</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
 
@@ -9711,7 +9758,7 @@ JAX computes the partial derivatives; $d\delta_m/d\theta_2'$ comes from the impl
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>CONVERGENCE: RELATIVE REDUCTION OF F &lt;= FACTR*EPSMCH | 2.8 seconds, 10 evaluations, 157,544 contraction iterations
+<pre>CONVERGENCE: RELATIVE REDUCTION OF F &lt;= FACTR*EPSMCH | 2.1 seconds, 10 evaluations, 157,540 contraction iterations
 </pre>
 </div>
 </div>
@@ -9885,7 +9932,8 @@ Under homoskedasticity, the optimal instruments of Chamberlain (1987) are the $1
 <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
 <span class="n">Z_joint_optimal</span><span class="p">,</span> <span class="n">Sigma_hat</span> <span class="o">=</span> <span class="n">joint_optimal_instruments</span><span class="p">(</span><span class="n">psi_joint</span><span class="p">,</span> <span class="n">b_joint</span><span class="p">,</span> <span class="n">e_joint</span><span class="p">)</span>
 <span class="n">time_joint_optimal</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Estimated standard deviations of xi and omega:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">Sigma_hat</span><span class="p">))))</span>
+<span class="c1"># NumPy converts only the JAX result used by this printed external-facing summary.</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Estimated standard deviations of xi and omega:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">Sigma_hat</span><span class="p">))))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Correlation between xi and omega:"</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">Sigma_hat</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">Sigma_hat</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">Sigma_hat</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])))</span>
 
 <span class="n">W_joint_optimal</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">Z_joint_optimal</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">Z_joint_optimal</span> <span class="o">/</span> <span class="n">N</span><span class="p">)</span>
@@ -9893,9 +9941,13 @@ Under homoskedasticity, the optimal instruments of Chamberlain (1987) are the $1
 <span class="n">time_joint_optimal</span> <span class="o">+=</span> <span class="n">memory</span><span class="p">[</span><span class="s2">"seconds"</span><span class="p">]</span>
 <span class="n">se_joint_opt</span> <span class="o">=</span> <span class="n">joint_standard_errors</span><span class="p">(</span><span class="n">e_joint_opt</span><span class="p">,</span> <span class="n">dy_joint_opt</span><span class="p">,</span> <span class="n">Z_joint_optimal</span><span class="p">,</span> <span class="n">W_joint_optimal</span><span class="p">)</span>
 
-<span class="n">joint_table</span><span class="p">[</span><span class="s2">"Demand only, optimal IV"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">results_table</span><span class="p">[</span><span class="s2">"Optimal IV"</span><span class="p">],</span> <span class="n">no_costs</span><span class="p">])</span>
-<span class="n">joint_table</span><span class="p">[</span><span class="s2">"Demand only, optimal IV s.e."</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">results_table</span><span class="p">[</span><span class="s2">"Optimal IV s.e."</span><span class="p">],</span> <span class="n">no_costs</span><span class="p">])</span>
-<span class="n">joint_table</span><span class="p">[</span><span class="s2">"Demand + supply, optimal IV"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">psi_joint_opt</span><span class="p">,</span> <span class="n">b_joint_opt</span><span class="p">])</span>
+<span class="n">joint_table</span><span class="p">[</span><span class="s2">"Demand only, optimal IV"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span>
+    <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">results_table</span><span class="p">[</span><span class="s2">"Optimal IV"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()),</span> <span class="n">no_costs</span><span class="p">,</span>
+<span class="p">]))</span>
+<span class="n">joint_table</span><span class="p">[</span><span class="s2">"Demand only, optimal IV s.e."</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span>
+    <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">results_table</span><span class="p">[</span><span class="s2">"Optimal IV s.e."</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()),</span> <span class="n">no_costs</span><span class="p">,</span>
+<span class="p">]))</span>
+<span class="n">joint_table</span><span class="p">[</span><span class="s2">"Demand + supply, optimal IV"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">psi_joint_opt</span><span class="p">,</span> <span class="n">b_joint_opt</span><span class="p">]))</span>
 <span class="n">joint_table</span><span class="p">[</span><span class="s2">"Demand + supply, optimal IV s.e."</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">se_joint_opt</span><span class="p">)</span>
 <span class="n">display</span><span class="p">(</span><span class="n">joint_table</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
 </pre></div>
@@ -9911,14 +9963,14 @@ Under homoskedasticity, the optimal instruments of Chamberlain (1987) are the $1
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Estimated standard deviations of xi and omega: [0.50208479 0.07992039]
-Correlation between xi and omega: 0.05033296538135842
+Correlation between xi and omega: 0.05033296538099567
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>CONVERGENCE: RELATIVE REDUCTION OF F &lt;= FACTR*EPSMCH | 5.2 seconds, 16 evaluations, 228,571 contraction iterations
+<pre>CONVERGENCE: RELATIVE REDUCTION OF F &lt;= FACTR*EPSMCH | 4.3 seconds, 16 evaluations, 228,570 contraction iterations
 </pre>
 </div>
 </div>
@@ -10119,9 +10171,10 @@ Correlation between xi and omega: 0.05033296538135842
     <span class="n">pyblp_products</span><span class="p">[</span><span class="sa">f</span><span class="s2">"demand_instruments</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pyblp_products</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
 <span class="n">pyblp_products</span> <span class="o">=</span> <span class="n">pyblp_products</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"firm_ids"</span><span class="p">])</span>  <span class="c1"># demand only: no supply side here</span>
 
+<span class="c1"># Convert JAX simulation draws only at the PyBLP/pandas interoperability boundary.</span>
 <span class="n">agent_data</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-    <span class="s2">"market_ids"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">M</span><span class="p">),</span> <span class="n">I</span><span class="p">),</span>
-    <span class="s2">"weights"</span><span class="p">:</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">I</span><span class="p">,</span>
+    <span class="s2">"market_ids"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">M</span><span class="p">),</span> <span class="n">I</span><span class="p">)),</span>
+    <span class="s2">"weights"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="n">M</span> <span class="o">*</span> <span class="n">I</span><span class="p">,),</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">I</span><span class="p">)),</span>
     <span class="s2">"nodes0"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">nu</span><span class="p">[:,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>   <span class="c1"># taste shock on the price</span>
     <span class="s2">"nodes1"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">nu</span><span class="p">[:,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>   <span class="c1"># taste shock on x1</span>
     <span class="s2">"income"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">D</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>
@@ -10161,7 +10214,7 @@ Correlation between xi and omega: 0.05033296538135842
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>PyBLP: 17.3 seconds
+<pre>PyBLP: 18.0 seconds
 </pre>
 </div>
 </div>
@@ -10181,7 +10234,7 @@ Cumulative Statistics:
 Computation  Optimizer  Optimization   Objective   Fixed Point  Contraction
    Time      Converged   Iterations   Evaluations  Iterations   Evaluations
 -----------  ---------  ------------  -----------  -----------  -----------
- 00:00:17       Yes          23           31          20460        63547   
+ 00:00:18       Yes          23           31          20461        63553
 ===========================================================================
 
 Nonlinear Coefficient Estimates (Robust SEs in Parentheses):
@@ -10256,6 +10309,13 @@ Beta Estimates (Robust SEs in Parentheses):
 <span class="c1"># Computation time, in seconds (s.e. columns: not applicable)</span>
 <span class="n">comparison</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"time (seconds)"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">time_step1</span> <span class="o">+</span> <span class="n">time_step2</span><span class="p">,</span> <span class="n">time_pyblp_2step</span><span class="p">,</span>
                                     <span class="n">time_optimal</span><span class="p">,</span> <span class="n">time_pyblp_optimal</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">check_two_step</span><span class="p">(</span><span class="n">table</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">prefix</span><span class="p">,</span> <span class="n">reference</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"Ours"</span><span class="p">,</span> <span class="s2">"PyBLP"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"s.e. ours"</span><span class="p">,</span> <span class="s2">"s.e. PyBLP"</span><span class="p">)]:</span>
+        <span class="n">ours</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">table</span><span class="o">.</span><span class="n">index</span> <span class="o">!=</span> <span class="s2">"time (seconds)"</span><span class="p">,</span> <span class="n">prefix</span> <span class="o">+</span> <span class="s2">", 2-step"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+        <span class="n">theirs</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">table</span><span class="o">.</span><span class="n">index</span> <span class="o">!=</span> <span class="s2">"time (seconds)"</span><span class="p">,</span> <span class="n">reference</span> <span class="o">+</span> <span class="s2">", 2-step"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+        <span class="k">assert</span> <span class="n">jnp</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">ours</span><span class="p">,</span> <span class="n">theirs</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">5e-5</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>
+
+<span class="n">check_two_step</span><span class="p">(</span><span class="n">comparison</span><span class="p">)</span>
 <span class="n">display</span><span class="p">(</span><span class="n">comparison</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
 </pre></div>
 </div>
@@ -10360,10 +10420,10 @@ Beta Estimates (Robust SEs in Parentheses):
 <tr>
 <th>time (seconds)</th>
 <td>NaN</td>
-<td>8.0238</td>
-<td>17.3205</td>
-<td>3.8346</td>
-<td>7.6062</td>
+<td>6.6364</td>
+<td>17.9884</td>
+<td>3.0478</td>
+<td>8.1498</td>
 <td>NaN</td>
 <td>NaN</td>
 </tr>
@@ -10457,6 +10517,7 @@ Beta Estimates (Robust SEs in Parentheses):
 <span class="c1"># Computation time, in seconds (s.e. columns: not applicable)</span>
 <span class="n">joint_comparison</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"time (seconds)"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">time_joint</span><span class="p">,</span> <span class="n">time_pyblp_joint</span><span class="p">,</span> <span class="n">time_joint_optimal</span><span class="p">,</span> <span class="n">time_pyblp_joint_optimal</span><span class="p">,</span>
                                           <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">]</span>
+<span class="n">check_two_step</span><span class="p">(</span><span class="n">joint_comparison</span><span class="p">)</span>
 <span class="n">display</span><span class="p">(</span><span class="n">joint_comparison</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
 </pre></div>
 </div>
@@ -10630,10 +10691,10 @@ Beta Estimates (Robust SEs in Parentheses):
 <tr>
 <th>time (seconds)</th>
 <td>NaN</td>
-<td>12.8849</td>
-<td>32.9050</td>
-<td>6.5083</td>
-<td>15.4216</td>
+<td>11.0224</td>
+<td>32.0228</td>
+<td>5.5595</td>
+<td>15.4929</td>
 <td>NaN</td>
 <td>NaN</td>
 <td>NaN</td>
@@ -10654,7 +10715,7 @@ Beta Estimates (Robust SEs in Parentheses):
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>With a supply side, our two-step estimates and standard errors are again identical to PyBLP's, to four decimals: the two codes compute the same estimator. The optimal-instrument columns differ, as expected. PyBLP's estimates ($\widehat\sigma_p = 0.172$, $\widehat\sigma_1 = 1.299$) are close to its demand-only optimal-instrument estimates, and its standard errors are larger than ours (for instance $0.029$ against $0.012$ for $\sigma_p$). This is consistent with its block-diagonal one-step weighting matrix, which gives the precise supply moments relatively less weight.</p>
-<p>The last row of each table reports the computation time in seconds. On this machine, our code is two to two and a half times faster than PyBLP for every estimator: $8.0$ against $17.3$ seconds for the demand-only two-step estimator, and $12.9$ against $32.9$ seconds with the supply side. Take these numbers with caution. They come from one run on one machine, and they will change slightly every time the notebook runs. Our times include compiling the JAX functions, which happens on the first call. The codes also differ in more than speed: ours is written for this one model, with the consumer draws fixed and every market the same size, while PyBLP handles a general problem, uses a different fixed-point algorithm (SQUAREM), and runs many numerical checks along the way.</p>
+<p>The last row of each table reports the computation time in seconds. On this run, our code took $6.6$ seconds against $18.0$ for PyBLP for the demand-only two-step estimator, and $11.0$ against $32.0$ with the supply side. Take these numbers with caution. They come from one run on one machine, and they will change slightly every time the notebook runs. Our times include compiling the JAX functions, which happens on the first call. The codes also differ in more than speed: ours is written for this one model, with the consumer draws fixed and every market the same size, while PyBLP handles a general problem, uses a different fixed-point algorithm (SQUAREM), and runs many numerical checks along the way.</p>
 </div>
 </div>
 </div>
@@ -10687,7 +10748,7 @@ Beta Estimates (Robust SEs in Parentheses):
         <span class="s2">"beta_step2"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">beta_step2</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>       <span class="c1"># (price, x1, x2)</span>
         <span class="s2">"theta2_optimal"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">theta2_opt</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
         <span class="s2">"beta_optimal"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">beta_opt</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
-        <span class="s2">"beta_logit"</span><span class="p">:</span> <span class="n">beta_logit</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
+        <span class="s2">"beta_logit"</span><span class="p">:</span> <span class="n">coef_logit</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
     <span class="p">},</span> <span class="n">f</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -10709,7 +10770,7 @@ Beta Estimates (Robust SEs in Parentheses):
 <li>The overidentification test does not reject the over-identifying restrictions ($p = 0.18$).</li>
 <li>The supply side helps a lot, if it is correctly specified. Stacking the cost residuals with the demand residuals shrinks the standard error of $\widehat\sigma_p$ from $0.25$ to $0.04$, and that of the price coefficient from $0.090$ to $0.016$. This only works with supply instruments that shift markups without shifting costs: with the exogenous cost shifters alone, the cost moments would just pin down $\gamma$.</li>
 <li>With the supply side, the optimal instruments combine the two equations through the inverse covariance of $(\xi, \omega)$. They give the most precise estimates of the episode (s.e. $0.012$ for $\sigma_p$).</li>
-<li>Our code and PyBLP give the same two-step estimates, with and without supply. Our code ran two to two and a half times faster here, but it is written for this one model.</li>
+<li>Our code and PyBLP give the same two-step estimates, with and without supply. When comparing computation times, keep in mind that our code is written for this one model.</li>
 </ul>
 <p><a id="Next-episode"></a></p>
 <h2 id="Further-reading">Further reading<a class="anchor-link" href="#Further-reading">¶</a></h2><p><em>Optional:</em> the <a href="/EmpiricalIO/IO_OptimalPrice.html">expected-price notebook</a> isolates the price-prediction step in the simpler Berry (1994) model. In random-coefficients BLP, expected price alone does not give the instruments for the nonlinear parameters: those also depend on conditional expectations of the share-inversion derivatives.</p>

@@ -15,6 +15,11 @@ REPO = Path(__file__).resolve().parent.parent
 
 # notebook name -> (output HTML, page title, series id used by notebook-nav.js)
 PAGES = {
+    "Search_Ep1_EPT": ("EmpiricalSearch/Search_Ep1.html", "Empirical Search, Episode 1: The Eventual Purchase Theorem", "empirical-search"),
+    "Search_Ep2_Demand": ("EmpiricalSearch/Search_Ep2.html", "Empirical Search, Episode 2: Estimating demand with exogenous prices", "empirical-search"),
+    "CausalML_Ep1_PLR": ("CausalML/CausalML_Ep1.html", "Causal ML, Episode 1: Partially linear regression with Lasso", "causal-ml"),
+    "CausalML_Ep2_Forest": ("CausalML/CausalML_Ep2.html", "Causal ML, Episode 2: Random forests", "causal-ml"),
+    "CausalML_Ep3_Network": ("CausalML/CausalML_Ep3.html", "Causal ML, Episode 3: Neural networks", "causal-ml"),
     "Matching_Ep1_ChooSiow": ("Matching/Matching_Ep1.html", "Matching Estimation, Episode 1: Choo–Siow", "matching-estimation"),
     "Matching_Ep2_GalichonSalanie": ("Matching/Matching_Ep2.html", "Matching Estimation, Episode 2: Parametric Estimation -- Galichon and Salanié 2022", "matching-estimation"),
     "Matching_Ep3_Fox": ("Matching/Matching_Ep3.html", "Matching Estimation, Episode 3: Fox", "matching-estimation"),

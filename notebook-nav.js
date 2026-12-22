@@ -2,6 +2,23 @@
 // New episodes: add the series entry and, if available, the public source below.
 (function () {
     var SERIES = {
+        "empirical-search": {
+            title: "Empirical Search",
+            home: "/codes.html#empirical-search",
+            items: [
+                ["/EmpiricalSearch/Search_Ep1.html", "Episode 1", "The Eventual Purchase Theorem\u00a0🚧"],
+                ["/EmpiricalSearch/Search_Ep2.html", "Episode 2", "Estimating demand with exogenous prices\u00a0🚧"],
+            ],
+        },
+        "causal-ml": {
+            title: "Causal ML",
+            home: "/codes.html#causal-ml",
+            items: [
+                ["/CausalML/CausalML_Ep1.html", "Episode 1", "Partially linear regression with Lasso\u00a0🚧"],
+                ["/CausalML/CausalML_Ep2.html", "Episode 2", "Random forests\u00a0🚧"],
+                ["/CausalML/CausalML_Ep3.html", "Episode 3", "Neural networks\u00a0🚧"],
+            ],
+        },
         "matching-estimation": {
             title: "Matching Estimation",
             home: "/codes.html#matching-estimation",
@@ -53,6 +70,11 @@
 
     // The six Math+Econ+Code lectures are HTML-only. Do not invent downloads.
     const sources = {
+        "/EmpiricalSearch/Search_Ep1.html": "/notebooks/Search_Ep1_EPT.ipynb",
+        "/EmpiricalSearch/Search_Ep2.html": "/notebooks/Search_Ep2_Demand.ipynb",
+        "/CausalML/CausalML_Ep1.html": "/notebooks/CausalML_Ep1_PLR.ipynb",
+        "/CausalML/CausalML_Ep2.html": "/notebooks/CausalML_Ep2_Forest.ipynb",
+        "/CausalML/CausalML_Ep3.html": "/notebooks/CausalML_Ep3_Network.ipynb",
         "/Matching/Matching_Ep1.html": "/notebooks/Matching_Ep1_ChooSiow.ipynb",
         "/Matching/Matching_Ep2.html": "/notebooks/Matching_Ep2_GalichonSalanie.ipynb",
         "/Matching/Matching_Ep3.html": "/notebooks/Matching_Ep3_Fox.ipynb",

@@ -34,7 +34,7 @@ def select(path, prefix, stop=None):
     return source
 
 
-# JAX equivalents of Episode 5's two prediction rules for the batched experiment.
+# JAX equivalents of the two prediction rules in the Chamberlain notebook for the batched experiment.
 # Executed with Episode 3's pricing solver and Episode 4's GMM functions below.
 PRICE_BENCHMARKS = """\
 def feasible_optimal_price_instrument(data, beta_first_step, return_shares=False):

@@ -20,13 +20,14 @@
                 ["/EmpiricalIO/IO_Ep2.html", "Episode 2", "Multinomial Logit"],
                 ["/EmpiricalIO/IO_Ep3.html", "Episode 3", "Berry (1994)"],
                 ["/EmpiricalIO/IO_Ep4.html", "Episode 4", "GMM Refresher"],
-                ["/EmpiricalIO/IO_Ep5.html", "Episode 5", "Chamberlain Optimal Instruments"],
+                ["/EmpiricalIO/IO_Ep5.html", "Episode 5", "Berry with multiproduct firms"],
                 ["/EmpiricalIO/IO_Ep6.html", "Episode 6", "Estimating Demand and Supply Simultaneously"],
                 ["/EmpiricalIO/IO_Ep7.html", "Episode 7", "Generalized Extreme Value Models (GEV)\u00a0🚧"],
                 ["/EmpiricalIO/IO_Ep8.html", "Episode 8", "Berry, Levinsohn and Pakes (1995)\u00a0🚧"],
                 ["/EmpiricalIO/IO_Ep9.html", "Episode 9", "Berry and Jia (2010): Airline Demand and Supply\u00a0🚧"],
             ],
             experimental: [
+                ["/EmpiricalIO/IO_Chamberlain.html", "Optional reading", "Chamberlain Optimal Instruments"],
                 ["/EmpiricalIO/IO_OptimalPrice.html", "Optional reading", "Learning the Expected-Price Instrument"],
             ],
         },
@@ -62,6 +63,14 @@
     // Resolve older section bookmarks without hijacking shared headings.
     var previous = {
         "5": {
+            "Is-the-price-at-the-mean-the-mean-price-?": "Chamberlain#Is-the-price-at-the-mean-the-mean-price-?",
+            "Now-predict-markups": "Chamberlain#Now-predict-markups",
+            "First-predict-costs": "Chamberlain#First-predict-costs",
+            "What-if-we-do-not-know-the-curve-?": "Chamberlain#What-if-we-do-not-know-the-curve-?",
+            "Chamberlain-optimal-instruments": "Chamberlain#Chamberlain-optimal-instruments",
+            "Why-not-just-add-a-constant-to-the-first-stage-?": "Chamberlain#Why-not-just-add-a-constant-to-the-first-stage-?",
+            "One-endogenous-variable-and-one-instrument": "Chamberlain#One-endogenous-variable-and-one-instrument",
+            "Episode-5:-Chamberlain-Optimal-Instruments": "Chamberlain#Episode-5:-Chamberlain-Optimal-Instruments",
             "Episode-4:-GMM-Refresher": "4#Episode-4:-GMM-Refresher",
             "The-Generalized-Method-of-Moments": "4#The-Generalized-Method-of-Moments",
             "How-precise-is-the-estimate-?": "4#How-precise-is-the-estimate-?",
@@ -69,12 +78,12 @@
             "IV-GMM": "4#IV-GMM",
             "Just-identified-vs.-over-identified": "4#Just-identified-vs.-over-identified",
             "Testing-the-over-identifying-restrictions": "4#Testing-the-over-identifying-restrictions",
-            "Back-to-Berry-(1994)": "4#Back-to-Berry-(1994)",
+            "Back-to-Berry-(1994)": "Chamberlain#Back-to-Berry-(1994)",
             "OLS,-written-as-GMM": "4#OLS,-written-as-GMM",
             "Just-identified-IV": "4#Just-identified-IV",
             "Over-identified-IV:-2SLS-and-the-efficient-weighting-matrix": "4#Over-identified-IV:-2SLS-and-the-efficient-weighting-matrix",
             "Testing-the-over-identifying-restrictions-on-our-sample": "4#Testing-the-over-identifying-restrictions-on-our-sample",
-            "Repeating-the-experiment": "4#Repeating-the-experiment",
+            "Repeating-the-experiment": "Chamberlain#Repeating-the-experiment",
             "Takeaways": "4#Takeaways",
             "References": "4#References",
             "Episode-5:-Estimating-Demand-and-Supply-Simultaneously": "6#Episode-6:-Estimating-Demand-and-Supply-Simultaneously",
@@ -88,14 +97,14 @@
             "Standard-errors": "6#Standard-errors",
             "Estimation-with-PyBLP": "6#Estimation-with-PyBLP",
             "Monte-Carlo:-Demand-Only-vs.-Demand-and-Supply": "6#Monte-Carlo:-Demand-Only-vs.-Demand-and-Supply",
-            "Where-this-approach-comes-from": "6#Where-this-approach-comes-from",
+            "Where-this-approach-comes-from": "Chamberlain#Where-this-approach-comes-from",
             "Adding-supply-moments-and-optimal-instruments": "6#Estimating-the-Two-Equations-Simultaneously",
             "Hansen's-J-test": "4#Testing-the-over-identifying-restrictions-on-our-sample",
-            "Optimal-instruments": "5#Chamberlain-optimal-instruments"
+            "Optimal-instruments": "Chamberlain#Chamberlain-optimal-instruments"
         },
         "4": {
-            "Optimal-instruments": "5#Chamberlain-optimal-instruments",
-            "Chamberlain-optimal-instruments": "5#Chamberlain-optimal-instruments",
+            "Optimal-instruments": "Chamberlain#Chamberlain-optimal-instruments",
+            "Chamberlain-optimal-instruments": "Chamberlain#Chamberlain-optimal-instruments",
             "Episode-5:-Estimating-Demand-and-Supply-Simultaneously": "6#Episode-6:-Estimating-Demand-and-Supply-Simultaneously",
             "Data-Simulation": "6#The-data-from-Episode-3",
             "Recovering-Marginal-Costs": "6#Recovering-Marginal-Costs",
@@ -192,7 +201,8 @@
         if (redirects && Object.prototype.hasOwnProperty.call(redirects, fragment) && !document.getElementById(fragment)) {
             var target = redirects[fragment].split("#");
             // A same-page fragment change does not reload the script. Still build the sidebar and pager.
-            window.location.replace("/EmpiricalIO/IO_Ep" + target[0] + ".html" + window.location.search + "#" + encodeURIComponent(target[1]));
+            var file = target[0] === "Chamberlain" ? "IO_Chamberlain" : "IO_Ep" + target[0];
+            window.location.replace("/EmpiricalIO/" + file + ".html" + window.location.search + "#" + encodeURIComponent(target[1]));
             if (target[0] !== episode[1]) return;
         }
     }

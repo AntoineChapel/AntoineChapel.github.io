@@ -8343,7 +8343,7 @@ True systematic surplus: phi = basis @ lambda_true
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="Predict-the-matching-table-at-a-trial-surplus">Predict the matching table at a trial surplus<a class="anchor-link" href="#Predict-the-matching-table-at-a-trial-surplus">¶</a></h2><p>The 4,355 hires, 325 unemployed workers and 320 vacancies make up our 5,000 records. A hire counts once in the sample but contributes to both sides of the market. That gives us 4,680 workers and 4,675 firms.</p>
-<p>In Episode 1 we integrated over the Gumbel shocks to solve for the population matching table, then sampled records from that table. Now we work in the other direction. For each trial $\Phi^\lambda$, we solve for the matching table using the observed type counts $\widehat n$ and $\widehat m$.</p>
+<p>In Episode 1 we integrated over the Gumbel shocks to solve for the population matching table, then sampled records from that table. Now we work in the other direction. For the likelihood below, we solve for the matching table at each trial $\Phi^\lambda$ using the observed type counts $\widehat n$ and $\widehat m$. For moment matching we can estimate the surplus and the matching table together.</p>
 <p>Write $a_x=\sqrt{\mu_{x0}}$, $b_y=\sqrt{\mu_{0y}}$ and $K_{xy}=\exp(\Phi^\lambda_{xy}/2)$. The logit matching function gives $\mu_{xy}=a_x K_{xy} b_y$. Counting everyone on each side gives
 \begin{align*}
 a_x^2+a_x (Kb)_x &amp;= n_x,\\
@@ -8476,7 +8476,26 @@ Name: Plug-in likelihood, dtype: float64</pre>
 \begin{align*}
 \sum_{xy}\widehat\mu_{xy}\phi^k_{xy}=\sum_{xy}\mu^\lambda_{xy}(\widehat r)\phi^k_{xy},\qquad k=1,\ldots,5.
 \end{align*}
-For $k=1$ this is the number of hires; for $k=5$ it is the number of same-region hires. With linear surplus and a fixed taste distribution these equations are the first-order conditions of the slides’ moment objective, $\sum_{xy}\widehat\mu_{xy}\Phi^\lambda_{xy}-\mathcal W(\Phi^\lambda,\widehat r)$. Dividing each gap by the observed number of hires leaves its root unchanged.</p>
+For $k=1$ this is the number of hires; for $k=5$ it is the number of same-region hires. With linear surplus and a fixed taste distribution these equations are the first-order conditions of the slides’ moment objective, $\sum_{xy}\widehat\mu_{xy}\Phi^\lambda_{xy}-\mathcal W(\Phi^\lambda,\widehat r)$.</p>
+<h3 id="Poisson-regression-with-two-way-fixed-effects">Poisson regression with two-way fixed effects<a class="anchor-link" href="#Poisson-regression-with-two-way-fixed-effects">¶</a></h3><p>How do we get the predicted hires without running IPFP each time we change $\lambda$? Take logs of the matching function. Let $q$ denote fitted counts. Use one fixed effect per worker type, $\alpha_x=\log q_{x0}$, and one per firm type, $\beta_y=\log q_{0y}$. We have 36 hire cells, six unemployment cells and six vacancy cells:
+\begin{align*}
+\log q_{xy}&amp;=\tfrac12(\Phi^\lambda_{xy}+\alpha_x+\beta_y),\\
+\log q_{x0}&amp;=\alpha_x,\qquad \log q_{0y}=\beta_y.
+\end{align*}
+For example, the middle-A worker and the middle-B job are in different regions and both indices are zero. The predicted number of hires in this cell is $\exp[(\lambda_1+\alpha_x+\beta_y)/2]$. We estimate the two fixed effects along with $\lambda$. We don't plug in the observed single counts.</p>
+<p>Give each hire cell weight 2 and each unemployment or vacancy cell weight 1. For cell $a$, let $C_a$ be its observed count. We maximize the weighted Poisson criterion
+\begin{align*}
+Q(\lambda,\alpha,\beta)=\sum_a w_a\big(C_a\log q_a-q_a\big).
+\end{align*}
+Why the 2? It cancels the $1/2$ in the log count for a hire. The derivatives are
+\begin{align*}
+\frac{\partial Q}{\partial\lambda_k} &amp;= \sum_{xy}(\widehat\mu_{xy}-q_{xy})\phi^k_{xy},\\
+\frac{\partial Q}{\partial\alpha_x} &amp;= \widehat n_x-q_{x0}-\sum_y q_{xy},\\
+\frac{\partial Q}{\partial\beta_y} &amp;= \widehat m_y-q_{0y}-\sum_x q_{xy}.
+\end{align*}
+The first five equations match the hire moments. The other twelve clear the market. For instance, the regression must reproduce all <strong>2,674 same-region hires</strong>, but it need not reproduce the 116 hires in the middle-A × middle-B cell.</p>
+<p>With hires alone, the fixed effects would absorb the level, skill and task coefficients. The unemployment and vacancy rows let us estimate them: these rows contain the corresponding type indicator but none of the five surplus terms. We keep all twelve fixed effects and add no other intercept.</p>
+<p>In the code, <code>X</code> stacks the 48 regression rows in the same order as <code>counts</code>. Each Newton step updates all 17 coefficients. This is Poisson pseudo-maximum likelihood (PPML): we use the Poisson score equations without assuming that the counts are independent Poisson draws. For standard errors we resample the original records below.</p>
 </div>
 </div>
 </div>
@@ -8488,26 +8507,58 @@ For $k=1$ this is the number of hires; for $k=5$ it is the number of same-region
 <div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="nd">@jax</span><span class="o">.</span><span class="n">jit</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">moment_step</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">mu_hat</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">m</span><span class="p">):</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">moments</span><span class="p">(</span><span class="n">b</span><span class="p">):</span>
-        <span class="n">hires</span> <span class="o">=</span> <span class="n">ipfp</span><span class="p">(</span><span class="n">basis</span> <span class="o">@</span> <span class="n">b</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">m</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-        <span class="k">return</span> <span class="n">Z</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">hires</span> <span class="o">-</span> <span class="n">mu_hat</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="o">/</span> <span class="n">mu_hat</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-    <span class="n">gap</span> <span class="o">=</span> <span class="n">moments</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
-    <span class="n">slope</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">jacfwd</span><span class="p">(</span><span class="n">moments</span><span class="p">)(</span><span class="n">b</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">b</span> <span class="o">-</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">slope</span><span class="p">,</span> <span class="n">gap</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">gap</span><span class="p">))</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Stack the rows in the same order as counts: hires, unemployment, vacancies.</span>
+<span class="n">nx</span><span class="p">,</span> <span class="n">ny</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">basis</span><span class="o">.</span><span class="n">shape</span>
+<span class="n">worker_fe</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">nx</span><span class="p">),</span> <span class="n">ny</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">firm_fe</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">ny</span><span class="p">),</span> <span class="p">(</span><span class="n">nx</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">X_hire</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">column_stack</span><span class="p">((</span><span class="n">Z</span><span class="p">,</span> <span class="n">worker_fe</span><span class="p">,</span> <span class="n">firm_fe</span><span class="p">))</span> <span class="o">/</span> <span class="mi">2</span>
+<span class="n">X_single</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">column_stack</span><span class="p">((</span><span class="n">jnp</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">nx</span> <span class="o">+</span> <span class="n">ny</span><span class="p">,</span> <span class="n">k</span><span class="p">)),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">nx</span> <span class="o">+</span> <span class="n">ny</span><span class="p">)))</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">vstack</span><span class="p">((</span><span class="n">X_hire</span><span class="p">,</span> <span class="n">X_single</span><span class="p">))</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">nx</span> <span class="o">*</span> <span class="n">ny</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">nx</span> <span class="o">+</span> <span class="n">ny</span><span class="p">)]</span>
+<span class="k">assert</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">matrix_rank</span><span class="p">(</span><span class="n">X</span><span class="p">)</span> <span class="o">==</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">fit_mm</span><span class="p">(</span><span class="n">mu_hat</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">start</span><span class="p">):</span>
-    <span class="n">b</span> <span class="o">=</span> <span class="n">start</span>
-    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">):</span>
-        <span class="n">next_b</span><span class="p">,</span> <span class="n">error</span> <span class="o">=</span> <span class="n">moment_step</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">mu_hat</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">error</span> <span class="o">&lt;</span> <span class="mf">1e-10</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">b</span>
-        <span class="n">b</span> <span class="o">=</span> <span class="n">next_b</span>
-    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'Hire moments did not match'</span><span class="p">)</span>
+<span class="nd">@jax</span><span class="o">.</span><span class="n">jit</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">poisson</span><span class="p">(</span><span class="n">C</span><span class="p">,</span> <span class="n">start</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">theta</span><span class="p">):</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">X</span> <span class="o">@</span> <span class="n">theta</span><span class="p">)</span>
+        <span class="n">score</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">w</span> <span class="o">*</span> <span class="p">(</span><span class="n">C</span> <span class="o">-</span> <span class="n">q</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">i</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">score</span>
 
-<span class="n">mm</span> <span class="o">=</span> <span class="n">fit_mm</span><span class="p">(</span><span class="n">mu_hat</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">jnp</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">mm</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">terms</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">'Moment matching'</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="n">state</span><span class="p">):</span>
+        <span class="n">i</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">score</span> <span class="o">=</span> <span class="n">state</span>
+        <span class="n">info</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">((</span><span class="n">w</span> <span class="o">*</span> <span class="n">q</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">X</span><span class="p">)</span>  <span class="c1"># negative Hessian</span>
+        <span class="n">step</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">info</span><span class="p">,</span> <span class="n">score</span><span class="p">)</span>
+        <span class="c1"># Limit each change in a log fitted count to one.</span>
+        <span class="n">step</span> <span class="o">/=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="mf">1.</span><span class="p">,</span> <span class="n">jnp</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">X</span> <span class="o">@</span> <span class="n">step</span><span class="p">)))</span>
+        <span class="k">return</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">theta</span> <span class="o">+</span> <span class="n">step</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">keep_going</span><span class="p">(</span><span class="n">state</span><span class="p">):</span>
+        <span class="n">i</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">score</span> <span class="o">=</span> <span class="n">state</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">i</span> <span class="o">&lt;</span> <span class="mi">50</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">score</span><span class="p">))</span> <span class="o">&gt;</span> <span class="mf">1e-10</span><span class="p">)</span>
+
+    <span class="n">_</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">score</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">lax</span><span class="o">.</span><span class="n">while_loop</span><span class="p">(</span><span class="n">keep_going</span><span class="p">,</span> <span class="n">update</span><span class="p">,</span> <span class="n">evaluate</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">start</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">theta</span><span class="p">,</span> <span class="n">jnp</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">score</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fit_mm</span><span class="p">(</span><span class="n">C</span><span class="p">,</span> <span class="n">start</span><span class="p">):</span>
+    <span class="n">theta</span><span class="p">,</span> <span class="n">error</span> <span class="o">=</span> <span class="n">poisson</span><span class="p">(</span><span class="n">C</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">error</span> <span class="o">&lt;=</span> <span class="mf">1e-10</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'Poisson scores did not converge'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">theta</span>
+
+<span class="c1"># Start all fitted counts at the average count. Estimate all 17 coefficients jointly.</span>
+<span class="n">start</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">jnp</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">k</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">nx</span> <span class="o">+</span> <span class="n">ny</span><span class="p">,</span> <span class="n">jnp</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">mean</span><span class="p">()))]</span>
+<span class="n">theta_mm</span> <span class="o">=</span> <span class="n">fit_mm</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span>
+<span class="n">mm</span> <span class="o">=</span> <span class="n">theta_mm</span><span class="p">[:</span><span class="n">k</span><span class="p">]</span>
+<span class="n">q_mm</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">X</span> <span class="o">@</span> <span class="n">theta_mm</span><span class="p">)</span>
+<span class="n">hires_mm</span><span class="p">,</span> <span class="n">unemployed_mm</span><span class="p">,</span> <span class="n">vacant_mm</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">q_mm</span><span class="p">,</span> <span class="p">[</span><span class="n">nx</span> <span class="o">*</span> <span class="n">ny</span><span class="p">,</span> <span class="n">nx</span> <span class="o">*</span> <span class="n">ny</span> <span class="o">+</span> <span class="n">nx</span><span class="p">])</span>
+<span class="n">H_mm</span> <span class="o">=</span> <span class="n">hires_mm</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">nx</span><span class="p">,</span> <span class="n">ny</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">jnp</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">H_mm</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">unemployed_mm</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">jnp</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">H_mm</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="n">vacant_mm</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">)</span>
+<span class="n">observed</span><span class="p">,</span> <span class="n">fitted</span> <span class="o">=</span> <span class="n">Z</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">mu_hat</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">Z</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">hires_mm</span>
+<span class="k">assert</span> <span class="n">jnp</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">fitted</span><span class="p">,</span> <span class="n">observed</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Middle A × middle B: </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">mu_hat</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">])</span><span class="si">}</span><span class="s1"> observed hires, </span><span class="si">{</span><span class="n">H_mm</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">]</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1"> fitted'</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'Coefficient'</span><span class="p">:</span> <span class="n">mm</span><span class="p">,</span> <span class="s1">'Observed total'</span><span class="p">:</span> <span class="n">observed</span><span class="p">,</span>
+              <span class="s1">'Fitted total'</span><span class="p">:</span> <span class="n">fitted</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">terms</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -8517,15 +8568,73 @@ For $k=1$ this is the number of hires; for $k=5$ it is the number of same-region
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Middle A × middle B: 116 observed hires, 110.43 fitted
+</pre>
+</div>
+</div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[10]:</div>
-<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>Level           0.818
-Skill           0.353
-Task           -0.197
-Skill × task    1.161
-Same region     0.929
-Name: Moment matching, dtype: float64</pre>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Coefficient</th>
+<th>Observed total</th>
+<th>Fitted total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Level</th>
+<td>0.818</td>
+<td>4355.0</td>
+<td>4355.0</td>
+</tr>
+<tr>
+<th>Skill</th>
+<td>0.353</td>
+<td>1655.0</td>
+<td>1655.0</td>
+</tr>
+<tr>
+<th>Task</th>
+<td>-0.197</td>
+<td>49.0</td>
+<td>49.0</td>
+</tr>
+<tr>
+<th>Skill × task</th>
+<td>1.161</td>
+<td>2226.0</td>
+<td>2226.0</td>
+</tr>
+<tr>
+<th>Same region</th>
+<td>0.929</td>
+<td>2674.0</td>
+<td>2674.0</td>
+</tr>
+</tbody>
+</table>
+</div>
 </div>
 </div>
 </div>
@@ -8804,7 +8913,7 @@ For middle A × middle B, Episode 1 gave us $Y_{xy}=\log(116^2/(78\times78))=0.7
     <span class="n">n_star</span><span class="p">,</span> <span class="n">m_star</span> <span class="o">=</span> <span class="n">H</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">S</span><span class="p">,</span> <span class="n">H</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="n">T</span>
     <span class="n">hires_per_draw</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">H</span><span class="o">.</span><span class="n">sum</span><span class="p">()))</span>
     <span class="n">draws</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">fit_ml</span><span class="p">(</span><span class="n">C</span><span class="p">,</span> <span class="n">n_star</span><span class="p">,</span> <span class="n">m_star</span><span class="p">,</span> <span class="n">ml</span><span class="p">),</span>
-                            <span class="n">fit_mm</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">n_star</span><span class="p">,</span> <span class="n">m_star</span><span class="p">,</span> <span class="n">mm</span><span class="p">),</span>
+                            <span class="n">fit_mm</span><span class="p">(</span><span class="n">C</span><span class="p">,</span> <span class="n">theta_mm</span><span class="p">)[:</span><span class="n">k</span><span class="p">],</span>
                             <span class="n">fit_md</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">S</span><span class="p">,</span> <span class="n">T</span><span class="p">)]))</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">draws</span><span class="p">)</span><span class="si">}</span><span class="s1"> samples: </span><span class="si">{</span><span class="nb">min</span><span class="p">(</span><span class="n">hires_per_draw</span><span class="p">)</span><span class="si">:</span><span class="s1">,</span><span class="si">}</span><span class="s1"> to </span><span class="si">{</span><span class="nb">max</span><span class="p">(</span><span class="n">hires_per_draw</span><span class="p">)</span><span class="si">:</span><span class="s1">,</span><span class="si">}</span><span class="s1"> hires'</span><span class="p">)</span>
 <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">draws</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">terms</span><span class="p">,</span>
@@ -9019,7 +9128,7 @@ For middle A × middle B, Episode 1 gave us $Y_{xy}=\log(116^2/(78\times78))=0.7
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Where-this-approach-comes-from">Where this approach comes from<a class="anchor-link" href="#Where-this-approach-comes-from">¶</a></h2><p><a href="https://arxiv.org/pdf/2106.02371#page=26">Galichon and Salanié (2022)</a>, <em>Cupid’s Invisible Hand: Social Surplus and Identification in Matching Models</em>, Section 5, lay out likelihood, moment matching and minimum distance. Their paper <a href="https://arxiv.org/abs/2204.00362"><em>Estimating Separable Matching Models</em></a> (2024) develops minimum-distance weighting and a Poisson implementation for the logit case. Here we use the identity weight and solve the moment equations directly.</p>
+<h2 id="Where-this-approach-comes-from">Where this approach comes from<a class="anchor-link" href="#Where-this-approach-comes-from">¶</a></h2><p><a href="https://arxiv.org/pdf/2106.02371#page=26">Galichon and Salanié (2022)</a>, <em>Cupid’s Invisible Hand: Social Surplus and Identification in Matching Models</em>, Section 5, lay out likelihood, moment matching and minimum distance. Their paper <a href="https://onlinelibrary.wiley.com/doi/10.1002/jae.3061"><em>Estimating Separable Matching Models</em></a> (2024) develops minimum-distance weighting and gives the <a href="https://arxiv.org/pdf/2204.00362#page=12">weighted Poisson regression for the logit case</a> in Section 3. We write the fixed effects as log single counts, reversing the signs of the paper’s fixed effects. For minimum distance we use the identity weight.</p>
 </div>
 </div>
 </div>

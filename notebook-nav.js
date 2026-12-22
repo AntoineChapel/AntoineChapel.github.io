@@ -7,7 +7,7 @@
             home: "/codes.html#matching-estimation",
             items: [
                 ["/Matching/Matching_Ep1.html", "Episode 1", "Choo–Siow"],
-                ["/Matching/Matching_Ep2.html", "Episode 2", "Galichon–Salanié"],
+                ["/Matching/Matching_Ep2.html", "Episode 2", "Parametric Estimation -- Galichon and Salanié 2022"],
                 ["/Matching/Matching_Ep3.html", "Episode 3", "Fox\u00a0🚧"],
             ],
         },

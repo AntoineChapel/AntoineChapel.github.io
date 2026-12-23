@@ -7820,9 +7820,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Take a car from Episode 3. I give its manufacturer five of the other fourteen cars in the market. I haven't changed the cost of producing any of them. I haven't changed the cars either. Would you expect the manufacturer to charge the same price as before ?</p>
-<p>Suppose I raise the price of the first car. Some consumers who would have bought it now buy another car. In Episode 3, I lost the sale. Here I might sell them one of my other five cars. I take the profit on those sales into account when choosing the price of the first one.</p>
-<p>Can we use the number of other cars I sell to estimate demand, even if we don't observe a cost shifter ?</p>
+<p>Take a car from Episode 3, and suppose that we give its manufacturer five of the other fourteen cars in the market. If nothing else changes, would you expect the manufacturer to charge the same price as before ? No. This gives us an exploitable source of variation to build an instrument, provided this variation can be defended as exogenous.</p>
 </div>
 </div>
 </div>
@@ -7835,7 +7833,7 @@ a.anchor-link {
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="Which-share-enters-the-markup-?">Which share enters the markup ?<a class="anchor-link" href="#Which-share-enters-the-markup-?">¶</a></h2><p>Keep the logit demand of Episode 3. Omit the market index and let $s_0$ denote the outside share. We still estimate
 \begin{align*}
- \log(s_j/s_0) &amp;= \theta_0 + \theta_1 x_{1j} + \theta_2 x_{2j} - \alpha p_j + \xi_j .
+ \log\left(\frac{s_j}{s_0}\right) &amp;= \theta_0 + \theta_1 x_{1j} + \theta_2 x_{2j} - \alpha p_j + \xi_j .
 \end{align*}
 Here $\alpha&gt;0$. The coefficient on price is $-\alpha$. Firm $f$ owns the products in $\mathcal J_f$ and chooses their prices together, taking its competitors' prices as given. With constant marginal costs $c_k$, its profit per potential buyer is
 \begin{align*}
@@ -7850,7 +7848,7 @@ Under logit, $\partial s_j/\partial p_j=-\alpha s_j(1-s_j)$ and for $k\ne j$, $\
  0 &amp;= \frac{1}{\alpha}-m_j(1-s_j)+\sum_{k\in\mathcal J_f,\ k\ne j} m_k s_k ,\\
  m_j &amp;= \frac{1}{\alpha}+\sum_{k\in\mathcal J_f}m_k s_k .
 \end{align*}
-The last sum is the same whichever car I started with. So I charge the same <strong>markup</strong> on all my cars, even if I charge different prices. <a href="https://www.volkernocke.com/NS-MPF.pdf#page=12" rel="noopener" target="_blank">(2)</a> Call this markup $m_f$ and let $S_f$ be the sum of my cars' shares, measured relative to the whole market, including the outside option. Then
+The last sum is the same whichever car I started with. So I charge the same <em>markup</em> $m_j = m_f$ on all my cars, even if I charge different prices. <a href="https://www.volkernocke.com/NS-MPF.pdf#page=12" rel="noopener" target="_blank">(2)</a> Call this markup $m_f$ and let $S_f$ be the sum of my cars' shares, measured relative to the whole market, including the outside option. Then
 \begin{align*}
  m_f &amp;= \frac{1}{\alpha} + m_f S_f, &amp; m_f &amp;= \frac{1}{\alpha(1-S_f)} .
 \end{align*}
@@ -7865,12 +7863,28 @@ With one car, $S_f=s_j$. With six cars, the share of the first car could be smal
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="The-same-first-order-conditions-in-matrix-form">The same first-order conditions in matrix form<a class="anchor-link" href="#The-same-first-order-conditions-in-matrix-form">¶</a></h2><p>Suppose I sell cars 1 and 2 and you sell car 3. When I choose the price of car 1, I care about what happens to sales of cars 1 and 2. I don't get the profit on car 3. Write a one for each car whose profit I take into account and a zero for the other one. That's the first row of the <strong>ownership matrix</strong>:
+<h2 id="The-same-first-order-conditions-in-matrix-form">The same first-order conditions in matrix form<a class="anchor-link" href="#The-same-first-order-conditions-in-matrix-form">¶</a></h2><p>Suppose I sell car models 1 and 2 and you sell model 3. When I choose the price of car 1, I do so taking into account its impact on sales of cars 1 and 2. I don't get the profit on car 3. Write a one for each car whose profit I take into account and a zero for the other one. That's the first row of the <strong>ownership matrix</strong>:
 \begin{align*}
  \Omega &amp;= \begin{pmatrix}1&amp;1&amp;0\\1&amp;1&amp;0\\0&amp;0&amp;1\end{pmatrix}.
 \end{align*}
 In general, $\Omega_{jk}=1$ if cars $j$ and $k$ have the same owner, including when $j=k$, and zero otherwise. In Episode 3, $\Omega$ was the identity matrix.</p>
-<p>Let $D_{kj}=\partial s_k/\partial p_j$. If I change $p_1$, I want <strong>column 1</strong> of $D$. Transpose $D$ to put those derivatives in row 1. The Hadamard product $\odot$ multiplies corresponding entries, so the zeros in $\Omega$ simply cross out the terms we don't want:
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=85d8dd99-71e1-4536-b4a0-e3249354f758">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Let $D_{kj}=\partial s_k/\partial p_j$:
+\begin{align*}
+D &amp;= \begin{pmatrix}\partial s_1/\partial p_1 &amp; \dots &amp; \partial s_1/\partial p_J\\
+        \dots &amp; \dots &amp; \dots \\
+        \partial s_J/\partial p_1 &amp; \dots &amp; \partial s_J/\partial p_J\end{pmatrix}
+\end{align*}</p>
+<p>If I change $p_1$, I affect <strong>column 1</strong> of $D$. Transpose $D$ to put those derivatives in row 1. The Hadamard product $\odot$ multiplies corresponding entries, so the zeros in $\Omega$ simply cross out the terms we don't want:
 \begin{align*}
  \Omega\odot D^{\top} &amp;=
  \begin{pmatrix}
@@ -7883,19 +7897,13 @@ Multiply the first row by the vector of markups $m=p-c$ and add $s_1$. We get ex
 \begin{align*}
  0 &amp;= s_1 + m_1\frac{\partial s_1}{\partial p_1}
             + m_2\frac{\partial s_2}{\partial p_1}.
-\end{align*}
-More generally, let $f(j)$ denote the owner of car $j$. Restricting the sum to that firm's cars and multiplying by the zeros and ones give us the same thing:
-\begin{align*}
- [(\Omega\odot D^{\top})m]_j &amp;= \sum_{k=1}^J \Omega_{jk}\frac{\partial s_k}{\partial p_j}m_k \\
- &amp;= \sum_{k\in\mathcal J_{f(j)}}\frac{\partial s_k}{\partial p_j}m_k.
-\end{align*}
-Stack the conditions for all prices. With $s$ the vector of inside shares, <a href="https://pyblp.readthedocs.io/en/stable/background.html" rel="noopener" target="_blank">(3)</a>
+\end{align*}</p>
+<p>Stack the conditions for all prices. With $s$ the vector of inside shares, <a href="https://pyblp.readthedocs.io/en/stable/background.html" rel="noopener" target="_blank">(3)</a>
 \begin{align*}
  0 &amp;= s+(\Omega\odot D^{\top})(p-c),\\
- \Delta &amp;=-(\Omega\odot D^{\top}),\\
+ \Delta &amp;\equiv-(\Omega\odot D^{\top}),\\
  p-c &amp;= \Delta^{-1}s.
-\end{align*}
-The minus sign comes from moving the derivative terms to the other side. We haven't made another assumption about how firms set prices. Row $j$ also tells us which shares to add up: $(\Omega s)_j=S_{f(j)}$.</p>
+\end{align*}</p>
 </div>
 </div>
 </div>
@@ -7906,10 +7914,9 @@ The minus sign comes from moving the derivative terms to the other side. We have
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Why-should-counting-cars-work-?">Why should counting cars work ?<a class="anchor-link" href="#Why-should-counting-cars-work-?">¶</a></h2><p>Start with <strong>one car</strong>. Write $v_k=\theta_0+\theta_1 x_{1k}+\theta_2 x_{2k}+\xi_k$ for its mean utility before price. Recall the logit shares from Episode 3. The outside option has mean utility zero, so its numerator is $\exp(0)=1$. <a href="https://www.its.caltech.edu/~mshum/gradio/papers/Berry1994.pdf#page=10" rel="noopener" target="_blank">(1)</a>
+<h2 id="Why-should-counting-cars-work-?">Why should counting cars work ?<a class="anchor-link" href="#Why-should-counting-cars-work-?">¶</a></h2><p>Start with <strong>one car</strong>. Write $v_k=\theta_0+\theta_1 x_{1k}+\theta_2 x_{2k}+\xi_k$ for its mean utility before price. Recall the logit shares from Episode 3.
 \begin{align*}
- L &amp;= 1+\sum_{\ell=1}^J \exp(v_\ell-\alpha p_\ell),\\
- s_k &amp;= \frac{\exp(v_k-\alpha p_k)}{L},\qquad s_0=\frac{1}{L}.
+ s_k &amp;= \frac{\exp(v_k-\alpha p_k)}{1+\sum_{\ell=1}^J \exp(v_\ell-\alpha p_\ell)}
 \end{align*}
 Divide the two shares. The common denominator cancels:
 \begin{align*}
@@ -7929,7 +7936,7 @@ Multiply both sides by $s_0\exp(\alpha m_f)$ and substitute $\alpha m_f=1/(1-S_f
 \begin{align*}
  S_f\exp\!\left(\frac{1}{1-S_f}\right) &amp;= s_0 n_f\exp(v-\alpha c).
 \end{align*}
-Compare two firms <strong>in the same equilibrium</strong>. They face the same $s_0$. On the right, only $n_f$ differs. On the left, both positive factors increase with $S_f$. So the firm with more cars has a larger share and charges a larger markup. We didn't have to hold anyone's price fixed to get this result.</p>
+Compare two firms <strong>in the same equilibrium</strong>. They face the same $s_0$. On the right, only $n_f$ differs. On the left, both positive factors increase with $S_f$.</p>
 </div>
 </div>
 </div>
@@ -7947,13 +7954,7 @@ Compare two firms <strong>in the same equilibrium</strong>. They face the same $
  \frac{S_f}{s_0} &amp;= \exp(-\alpha m_f) A_f.
 \end{align*}
 So in the comparison above, $A_f$ replaces $n_f\exp(v-\alpha c)$. The firm with the larger sum charges the larger markup. A firm with one very attractive car could have a larger share and markup than a firm with three unpopular ones. Why might the number of cars still tell us something about prices ?</p>
-<p><strong>Here is how I generate the data.</strong> In each market, I put the 15 cars in random order. I give six to the first firm, three to the second, two to the third and one each to the other four. I don't look at characteristics, costs or demand shocks when I do this.</p>
-<p>Pick car $j$. Hold the 15 cars fixed and reshuffle their owners. Suppose its owner gets two other cars. Each of the other fourteen has probability $2/14$ of being one of the two. If the owner gets five others, the probability is $5/14$. Call the number of other cars sold by the same firm $C_j=n_{f(j)}-1$. Averaging over these reshuffles, with $a=(a_1,\ldots,a_{15})$ fixed, gives
-\begin{align*}
- E\!\left[A_{f(j)}\mid C_j,a\right]
- &amp;= a_j+\frac{C_j}{14}\sum_{k\ne j}a_k.
-\end{align*}
-When car $j$ goes to the six-car firm rather than the three-car firm, the expected sum is higher by three times the average $a_k$ of the other fourteen cars.</p>
+<p><strong>Here is how I generate the data.</strong> In each market, I put the 15 cars in random order. I give six to the first firm, three to the second, two to the third and one each to the other four. I don't look at characteristics, costs or demand shocks when I do this. If there was a story where buyers care about buying a car from a firm that has few models, then exogeneity would be violated, and our instrument invalid.</p>
 <p>This is a property of our <strong>data-generating process</strong>, not an assumption we need to estimate demand. It doesn't say that the price rises by a fixed amount per car. The markup depends on the firm's share, and all seven firms get to change their prices. We'll check how well the BLP instruments predict those prices.</p>
 <p>We use the <a href="/notebooks/data/berry_gh.npz">500 samples from Episode 3</a>. To run the <a href="/notebooks/IO_Ep5_Multiproduct.ipynb">notebook</a> on its own, save <code>berry_gh.npz</code> and the <a href="/notebooks/data/berry_order.csv">original car orders</a> in a <code>data</code> folder next to it. The orders let us change the code without changing which cars each firm sells. Each of the 500 samples has 50 markets with 15 cars each. We keep the $0.6w$ term in marginal cost but don't give $w$ to the estimator. Let's look at sample 123.</p>
 </div>

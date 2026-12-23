@@ -5,6 +5,8 @@ Usage (from the repository root, with the environment of notebooks/requirements.
     python notebooks/export.py --all                 # execute + export every notebook below
     python notebooks/export.py --no-execute IO_Ep4_GMM  # export only (e.g. after a markdown edit)
 """
+from html import escape
+import json
 import os
 import re
 import subprocess
@@ -66,6 +68,20 @@ def export(name, execute=True):
     out = REPO / out
     jupyter("--to", "html", "--output-dir", str(out.parent), "--output", out.stem, notebook)
     page = out.read_text()
+    # The Lab template ignores figure descriptions. Keep them on the cell so
+    # that they survive re-execution, and fill only that cell's placeholder.
+    placeholder = 'alt="No description has been provided for this image"'
+    for cell in json.loads((REPO / notebook).read_text())["cells"]:
+        alt = cell.get("metadata", {}).get("alt")
+        if not alt or not cell.get("id"):
+            continue
+        before, marker, rest = page.partition(f'id="cell-id={cell["id"]}"')
+        if marker:
+            block, sep, after = rest.partition('id="cell-id=')
+            block = block.replace(placeholder, f'alt="{escape(alt)}"', 1)
+            page = before + marker + block + sep + after
+    theme = '<script src="/theme.js"></script>\n<link rel="stylesheet" href="/theme.css" />\n'
+    page = page.replace("<title>", theme + "<title>", 1)
     body = re.search(r"<body[^>]*>\n?", page)
     page = page[:body.end()] + nav_block(series) + page[body.end():]
     page = re.sub(r"<title>[^<]*</title>", f"<title>{title}</title>", page, count=1)

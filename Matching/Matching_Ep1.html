@@ -3,6 +3,8 @@
 <html lang="en">
 <head><meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/theme.css" />
 <title>Matching Estimation, Episode 1: Choo–Siow</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
 <style type="text/css">
     pre { line-height: 125%; }
@@ -8180,15 +8182,8 @@ Unemployed workers: 0.06945    Vacancies: 0.06945
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="What-is-one-observation?">What is one observation?<a class="anchor-link" href="#What-is-one-observation?">¶</a></h2><p>Suppose there are <strong>10 workers and 10 jobs</strong>. Eight workers have a job. How many rows do I need to describe the market?</p>
-<ul>
-<li>Eight rows say who works where. Each names a worker <strong>and</strong> a firm.</li>
-<li>Two rows list the workers who have no job.</li>
-<li>Two rows list the jobs that nobody filled.</li>
-</ul>
-<p>That makes <strong>12 rows</strong>. If I pick a worker at random, the probability of employment is $8/10$. If I pick a row at random, the probability of seeing a hire is $8/12$. Both answers are right. They answer different questions.</p>
-<p>We will sample <strong>rows</strong>. Imagine linking a complete register of workers to a complete register of jobs at one date. Keep one row per worker, with their employer if they have one. Then append one row for every vacant job. A filled job already appears beside its worker, so we don’t append it again. A worker survey alone would miss the vacancies. Sampling separately from both registers and keeping both copies of each hire would count hires twice.</p>
-<p>This is a sampling assumption: every row on that combined list has the same chance of being selected. Equilibrium tells us what is on the list, not how a statistical agency samples it.</p>
+<h2 id="What-is-one-observation?">What is one observation?<a class="anchor-link" href="#What-is-one-observation?">¶</a></h2><p>Suppose there are 10 workers, 10 jobs and 8 hires. I list each worker once, with the employer’s ID if the worker has a job. I then add the two vacancies. The register has 12 rows: 8 hires, 2 unemployed workers and 2 vacant jobs. A randomly chosen worker is employed with probability $8/10$, whereas a randomly chosen row is a hire with probability $8/12$.</p>
+<p>We sample rows from this register with equal probability. This is an assumption about how we collect the data, not a property of the equilibrium.</p>
 </div>
 </div>
 </div>
@@ -8199,17 +8194,17 @@ Unemployed workers: 0.06945    Vacancies: 0.06945
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="From-equilibrium-masses-to-probabilities">From equilibrium masses to probabilities<a class="anchor-link" href="#From-equilibrium-masses-to-probabilities">¶</a></h3><p>Let $M=\sum_{x,y}\mu_{xy}$ be the mass of hires. The list has one row for each worker, plus a row for each vacancy. Its mass is therefore
+<h3 id="From-equilibrium-masses-to-probabilities">From equilibrium masses to probabilities<a class="anchor-link" href="#From-equilibrium-masses-to-probabilities">¶</a></h3><p>Let $M=\sum_{x,y}\mu_{xy}$ denote the mass of hires. Since each side has mass one, the register has mass
 \begin{align*}
 H&amp;=1+\sum_y\mu_{0y}=2-M.
 \end{align*}
-Here there are 0.930548 hires per worker, so the mass of records is 1.069452. Divide <strong>every</strong> cell by the same $H$:
+Here $M=0.930548$, so $H=1.069452$. Dividing each equilibrium mass by $H$ gives the sampling probabilities:
 \begin{align*}
 p_{xy}&amp;=\mu_{xy}/H,\\
 p_{x0}&amp;=\mu_{x0}/H,\qquad p_{0y}=\mu_{0y}/H.
 \end{align*}
-These are probabilities for one draw from the list. The 36 kinds of hires, six kinds of unemployed workers and six kinds of vacancies exhaust the possibilities. There is no row with neither a worker nor a job.</p>
-<p>This is the worker–firm counterpart of <a href="https://arxiv.org/pdf/2106.02371#page=25">sampling households</a>: a couple is one observation and so is a single person. Galichon and Salanié <a href="https://arxiv.org/pdf/2204.00362#page=14">use this sampling scheme in a simulation</a>. Here the linked register is hypothetical.</p>
+The probability of drawing an unemployed worker of type $x$ is thus $\mu_{x0}/H$, whereas the unemployment rate among type-$x$ workers is $\mu_{x0}/n_x$. All 48 probabilities have the same denominator. It will cancel when we take the ratios of hire and single frequencies below.</p>
+<p>This is the worker–firm counterpart of <a href="https://arxiv.org/pdf/2106.02371#page=25">sampling households</a>: a couple is one row, as is a single person. Galichon and Salanié <a href="https://arxiv.org/pdf/2204.00362#page=14">use this scheme in a simulation</a>. Our linked register is hypothetical.</p>
 </div>
 </div>
 </div>
@@ -8351,16 +8346,10 @@ Percentage of all records in each cell
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Follow-one-cell">Follow one cell<a class="anchor-link" href="#Follow-one-cell">¶</a></h3><p>Take the <strong>middle-skill worker in A</strong> and the <strong>middle-task job in B</strong>. IPFP gives $\mu_{xy}=0.022343$. How often should we see this match? It depends on whom we draw.</p>
-<ul>
-<li>Draw a worker known to be middle A. The probability of a middle-B job is $\mu_{xy}/n_x=13.41\%$.</li>
-<li>Draw a row from the whole list. The probability that it describes this particular type of hire is $\mu_{xy}/H=2.09\%$.</li>
-</ul>
-<p>To see why, the chance that a row contains a middle-A worker is $n_x/H$. Given that it does, the chance of a middle-B job is $\mu_{xy}/n_x$. Multiplying gives
+<h3 id="Follow-one-cell">Follow one cell<a class="anchor-link" href="#Follow-one-cell">¶</a></h3><p>For middle A × middle B, IPFP gives $\mu_{xy}=0.022343$. A middle-A worker gets a middle-B job with probability $\mu_{xy}/n_x=13.41\%$. For a random row of the register we also need the probability $n_x/H$ that it contains a middle-A worker. Hence
 \begin{align*}
-\frac{n_x}{H}\frac{\mu_{xy}}{n_x} &amp;= \frac{\mu_{xy}}{H}.
-\end{align*}
-So we can draw the whole row in one step. We don’t pair a random worker with a random firm. Their joint distribution is precisely what we just solved for.</p>
+p_{xy}=\frac{n_x}{H}\frac{\mu_{xy}}{n_x}=\frac{\mu_{xy}}{H}=2.09\%.
+\end{align*}</p>
 </div>
 </div>
 </div>
@@ -8372,8 +8361,8 @@ So we can draw the whole row in one step. We don’t pair a random worker with a
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><a id="Sample-5,000-hires-and-keep-the-singles"></a></p>
-<h2 id="Draw-5,000-records">Draw 5,000 records<a class="anchor-link" href="#Draw-5,000-records">¶</a></h2><p>Draw independently from the 48 possible cells, with the probabilities in the table. Equivalently, the 48 counts have a multinomial distribution with 5,000 trials. Two draws of the same cell describe two different observations with the same characteristics. We sample <strong>types of records</strong> from a population, not names from a finite roster.</p>
-<p>The table is read across each row, including its last column. We leave out the final, impossible corner. <code>choice</code> draws a cell number and <code>unravel_index</code> gives us its row and column. Only the number of records is fixed. We keep every draw.</p>
+<h2 id="Draw-5,000-records">Draw 5,000 records<a class="anchor-link" href="#Draw-5,000-records">¶</a></h2><p>We draw 5,000 rows independently. Each draw is one of 36 types of hire, six types of unemployed worker or six types of vacancy. The counts therefore follow a multinomial distribution. The sample size is fixed, but the number of hires is random.</p>
+<p><code>choice</code> reads the table row by row, including the last column and last row but omitting the impossible bottom-right cell. <code>unravel_index</code> recovers the worker and job types from the resulting index.</p>
 </div>
 </div>
 </div>
@@ -8470,9 +8459,9 @@ So we can draw the whole row in one step. We don’t pair a random worker with a
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><a id="Draw-the-workers-and-firms"></a></p>
-<p>We expected about 104.5 hires in the first cell, since $5{,}000\times 0.020892\simeq104.5$. We got 116. Solving the market again would give us exactly the same probabilities. Taking another sample would generally give us different counts.</p>
-<h3 id="What-goes-into-the-three-files?">What goes into the three files?<a class="anchor-link" href="#What-goes-into-the-three-files?">¶</a></h3><p>Give each sampled worker a new ID <code>i</code> and each sampled firm a new ID <code>j</code>. A hire creates one worker, one firm and a link between their IDs. An unemployed worker creates only a worker entry. A vacancy creates only a firm entry. The IDs let us reconstruct the original rows; they play no role in determining who matches with whom.</p>
+<p><a id="Draw-the-workers-and-firms"></a><a id="Draw-the-workers-and-the-firms"></a></p>
+<p>For middle A × middle B we expected $5{,}000\times 0.020892\simeq104.5$ hires. We drew 116. A new sample from the same equilibrium would generally give different counts.</p>
+<h3 id="What-goes-into-the-three-files?">What goes into the three files?<a class="anchor-link" href="#What-goes-into-the-three-files?">¶</a></h3><p>Give each sampled worker a new ID <code>i</code> and each sampled firm a new ID <code>j</code>. A hire creates a worker entry, a firm entry and a link between them. Unemployed workers and vacancies enter only their respective rosters. Repeated draws of the same type represent different people or firms.</p>
 </div>
 </div>
 </div>
@@ -8613,12 +8602,13 @@ So we can draw the whole row in one step. We don’t pair a random worker with a
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Set-wages-aside">Set wages aside<a class="anchor-link" href="#Set-wages-aside">¶</a></h3><p>We can also keep wages in a separate file. For this simulation, assign the cost of commuting to the worker: $\alpha_{xy}=-0.9(1-L_{xy})$ and $\gamma_{xy}=\varphi_{xy}-\alpha_{xy}$. This split leaves total surplus unchanged. The worker’s logit odds require $U_{xy}=\log(\mu_{xy}/\mu_{x0})$. Hence the equilibrium wage for that cell is
+<h3 id="Set-wages-aside">Set wages aside<a class="anchor-link" href="#Set-wages-aside">¶</a></h3><p>In equilibrium the log odds give the systematic payoffs <strong>after</strong> the transfer:
 \begin{align*}
-w_{xy}&amp;=\log(\mu_{xy}/\mu_{x0})-\alpha_{xy}\\
-&amp;=\gamma_{xy}-\log(\mu_{xy}/\mu_{0y}).
+U_{xy}&amp;=\log(\mu_{xy}/\mu_{x0})=\alpha_{xy}+w_{xy},\\
+V_{xy}&amp;=\log(\mu_{xy}/\mu_{0y})=\gamma_{xy}-w_{xy}.
 \end{align*}
-The second line checks that firms want to fill exactly the same mass of jobs at that wage. The wage comes from the <strong>population</strong> equilibrium, before any sampling error. We will not use it to estimate surplus.</p>
+To simulate a payroll we need to specify how much each side contributes before the transfer. I assign the commuting cost to the worker, $\alpha_{xy}=-0.9(1-L_{xy})$, and let the firm’s gross output be $\gamma_{xy}=\varphi_{xy}-\alpha_{xy}$. This is a choice I make as the simulator. We will see below what an econometrician could infer without it.</p>
+<p>The equilibrium wage is $w_{xy}=U_{xy}-\alpha_{xy}=\gamma_{xy}-V_{xy}$. I record this <strong>population</strong> wage for each sampled hire in a separate file. We will estimate the surplus without opening that file.</p>
 </div>
 </div>
 </div>
@@ -9277,8 +9267,14 @@ dtype: float64</pre>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="What-changes-if-we-see-wages?">What changes if we see wages?<a class="anchor-link" href="#What-changes-if-we-see-wages?">¶</a></h2><p>In the large-market model, counts identify $U$, $V$ and their sum relative to the outside options, in the assumed shock units. But adding $c_{xy}$ to $\alpha_{xy}$, subtracting it from $\gamma_{xy}$ and lowering the wage by $c_{xy}$ leaves both sides’ payoffs unchanged. Counts alone cannot tell us what the firm paid.</p>
-<p>Now open <a href="https://antoinechapel.github.io/notebooks/data/payroll.csv"><code>payroll.csv</code></a>. Each hire has two IDs and the wage that cleared its type pair in the population. With one wage unit worth one utility unit, subtracting the wage from the worker log odds estimates the nonwage payoff. Adding it to the firm log odds estimates gross output. We use the same middle-A × middle-B hires as before.</p>
+<h2 id="What-changes-if-we-see-wages?">What changes if we see wages?<a class="anchor-link" href="#What-changes-if-we-see-wages?">¶</a></h2><p>Consider the 116 hires of middle-A workers by middle-B firms. The counts alone give us the worker’s systematic payoff and the firm’s profit <strong>after payment of the wage</strong>. There are 78 unemployed middle-A workers and 78 vacant middle-B jobs, so both estimates are $\log(116/78)=0.397$. We know how the two sides divide the surplus, but we cannot tell whether the worker likes the job or is paid to put up with a costly commute. For example, increasing the wage and the commuting cost by the same amount would leave the worker’s payoff unchanged. If gross output also rose by that amount, the firm’s profit would be unchanged too.</p>
+<p>Now open the payroll. The firm pays the worker $w=1.298$ in the model’s utility units. To recover the worker’s nonwage payoff we <strong>subtract</strong> the wage; to recover the firm’s gross output we <strong>add it back</strong>:
+\begin{align*}
+\widehat\alpha&amp;=\widehat U-w=0.397-1.298=-0.901,\\
+\widehat\gamma&amp;=\widehat V+w=0.397+1.298=1.695.
+\end{align*}
+In our model the only nonwage cost is commuting, so we estimate that the trip costs the worker about $0.90$. The wage more than compensates for it, and the firm retains about $0.40$ after paying the wage. Total surplus is unchanged: $1.695-0.901=0.794$, just as we found without payroll.</p>
+<p>This decomposition uses our normalization that one unit of wages transfers one unit of utility. The table separates the population values used to simulate the market from what we estimate with the sampled counts and the observed wage.</p>
 </div>
 </div>
 </div>
@@ -9300,10 +9296,18 @@ dtype: float64</pre>
 <span class="n">gamma_hat</span> <span class="o">=</span> <span class="n">V_hat</span> <span class="o">+</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">w_obs</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
 <span class="k">assert</span> <span class="n">jnp</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">alpha_hat</span> <span class="o">+</span> <span class="n">gamma_hat</span><span class="p">,</span> <span class="n">phi_hat</span><span class="p">)</span>
 <span class="n">w_xy</span> <span class="o">=</span> <span class="n">w_obs</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Equilibrium wage on these </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">mu_hat</span><span class="p">[</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">])</span><span class="si">}</span><span class="s1"> hires: </span><span class="si">{</span><span class="n">w_xy</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'From counts and wage'</span><span class="p">:</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">alpha_hat</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">gamma_hat</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">])],</span>
-              <span class="s1">'True'</span><span class="p">:</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">alpha</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">gamma</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">])]},</span>
-             <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s1">'Worker nonwage payoff'</span><span class="p">,</span> <span class="s1">'Firm gross output'</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">u_xy</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">mu</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">]</span> <span class="o">/</span> <span class="n">mu_x0</span><span class="p">[</span><span class="n">x</span><span class="p">])</span>
+<span class="n">v_xy</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">mu</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">]</span> <span class="o">/</span> <span class="n">mu_0y</span><span class="p">[</span><span class="n">y</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">jnp</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">u_xy</span> <span class="o">+</span> <span class="n">v_xy</span><span class="p">,</span> <span class="n">phi</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">jnp</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">w_xy</span><span class="p">,</span> <span class="n">wage</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Middle A × middle B: </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">mu_hat</span><span class="p">[</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">])</span><span class="si">}</span><span class="s1"> hires, </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">mu_x0_hat</span><span class="p">[</span><span class="n">x</span><span class="p">])</span><span class="si">}</span><span class="s1"> unmatched workers, </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">mu_0y_hat</span><span class="p">[</span><span class="n">y</span><span class="p">])</span><span class="si">}</span><span class="s1"> vacant jobs'</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s1">'Population'</span><span class="p">:</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">u_xy</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">v_xy</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">wage</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">]),</span>
+                                       <span class="nb">float</span><span class="p">(</span><span class="n">alpha</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">gamma</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">phi</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">])],</span>
+    <span class="s1">'Sample + payroll'</span><span class="p">:</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">U_hat</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">V_hat</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">w_xy</span><span class="p">),</span>
+                                         <span class="nb">float</span><span class="p">(</span><span class="n">alpha_hat</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">gamma_hat</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">phi_hat</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">])]</span>
+<span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s1">'After-transfer worker payoff U'</span><span class="p">,</span> <span class="s1">'After-transfer firm payoff V'</span><span class="p">,</span> <span class="s1">'Wage transfer w'</span><span class="p">,</span>
+          <span class="s1">'Pre-transfer worker payoff α'</span><span class="p">,</span> <span class="s1">'Pre-transfer firm gross output γ'</span><span class="p">,</span> <span class="s1">'Total surplus φ'</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -9316,7 +9320,7 @@ dtype: float64</pre>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Equilibrium wage on these 116 hires: 1.298
+<pre>Middle A × middle B: 116 hires, 78 unmatched workers, 78 vacant jobs
 </pre>
 </div>
 </div>
@@ -9341,20 +9345,40 @@ dtype: float64</pre>
 <thead>
 <tr style="text-align: right;">
 <th></th>
-<th>From counts and wage</th>
-<th>True</th>
+<th>Population</th>
+<th>Sample + payroll</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<th>Worker nonwage payoff</th>
-<td>-0.901</td>
-<td>-0.9</td>
+<th>After-transfer worker payoff U</th>
+<td>0.398</td>
+<td>0.397</td>
 </tr>
 <tr>
-<th>Firm gross output</th>
+<th>After-transfer firm payoff V</th>
+<td>0.402</td>
+<td>0.397</td>
+</tr>
+<tr>
+<th>Wage transfer w</th>
+<td>1.298</td>
+<td>1.298</td>
+</tr>
+<tr>
+<th>Pre-transfer worker payoff α</th>
+<td>-0.900</td>
+<td>-0.901</td>
+</tr>
+<tr>
+<th>Pre-transfer firm gross output γ</th>
+<td>1.700</td>
 <td>1.695</td>
-<td>1.7</td>
+</tr>
+<tr>
+<th>Total surplus φ</th>
+<td>0.800</td>
+<td>0.794</td>
 </tr>
 </tbody>
 </table>

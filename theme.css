@@ -1,0 +1,93 @@
+/* One control in either navigation bar. Preserve the printed lecture palette. */
+.site-nav .theme-toggle, .io2 header .theme-toggle, .ac-homebar .theme-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    flex: 0 0 40px; width: 40px; height: 40px; margin: 0; padding: 0;
+    background: none; border: 0; border-radius: 50%; color: var(--accent); cursor: pointer;
+}
+.theme-toggle svg {
+    width: 21px; height: 21px; fill: none; stroke: currentColor;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.theme-toggle[aria-pressed="true"] path:first-child,
+.theme-toggle[aria-pressed="false"] path:last-child { display: none; }
+.site-nav .theme-toggle:hover, .io2 header .theme-toggle:hover { background: #08796b18; }
+.site-nav .theme-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.site-nav .nav-links { margin-left: auto; }
+.site-nav:has(.theme-toggle) { gap: 12px; padding-block: 15px; }
+@media (max-width: 830px) {
+    .site-header .site-nav:has(.theme-toggle) {
+        position: relative; flex-direction: column; align-items: flex-start; gap: 12px;
+    }
+    .site-header .nav-links { margin: 0; justify-content: flex-start; }
+    .site-nav .theme-toggle { position: absolute; top: 9px; right: 0; }
+    .section[id], .notebook-subsection, #bayesian-methods, #why-these-notes { scroll-margin-top: 208px; }
+}
+@media (max-width: 810px) {
+    .io2 .line .brand span { display: none; }
+    .io2 .line .menu { position: fixed; right: 12px; top: 58px; width: min(390px, calc(100% - 24px)); }
+}
+@media (max-width: 400px) {
+    .io2 .line .buttons { gap: 5px; }
+}
+@media (max-width: 355px) {
+    .io2 .line .nav-menu > summary { width: 44px; justify-content: center; }
+    .io2 .line .nav-menu > summary .name { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+}
+@media print { .site-nav .theme-toggle { display: none; } }
+
+@media screen {
+    :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #10191e;
+        --surface: #19252b;
+        --text: #ebf0ef;
+        --muted: #b1c2c8;
+        --line: #35474e;
+        --accent: #80d6c2;
+        --accent-dark: #b2f0df;
+        --link: #98ccff;
+        --warm: #e7b88e;
+        --shadow: 0 18px 45px #0003;
+        --paper: #151e1c;
+        --ink: #edece2;
+        --quiet: #b4c3b9;
+        --rule: #3d4f49;
+        --code: #202c29;
+        background: var(--bg); color: var(--text);
+    }
+    :root[data-theme="dark"] body { background: var(--bg); color: var(--text); }
+    :root[data-theme="dark"] .site-header { background: #10191ef5; border-color: var(--line); }
+    :root[data-theme="dark"] .nav-links a:is(:hover, [aria-current="page"]),
+    :root[data-theme="dark"] .tag-list li { background: #203d3e; border-color: #395754; }
+    :root[data-theme="dark"] .lede { color: #d0dcdf; }
+    :root[data-theme="dark"] .button.primary { color: #0c2222; }
+    :root[data-theme="dark"] .button.primary.lectures { --accent: #62b7bd; --accent-dark: #95dcdf; }
+    :root[data-theme="dark"] body > p a { color: var(--link); }
+
+    /* Set the export's own colors too: some results retain Jupyter markup. */
+    :root[data-theme="dark"] body.jp-Notebook {
+        background: var(--paper); color: var(--ink);
+        --jp-layout-color0: var(--paper); --jp-layout-color1: var(--code);
+        --jp-layout-color2: var(--rule); --jp-border-color1: var(--rule);
+        --jp-content-font-color0: var(--ink); --jp-content-font-color1: var(--ink);
+        --jp-content-font-color2: var(--quiet); --jp-content-link-color: var(--accent);
+        --jp-cell-editor-background: var(--code); --jp-cell-editor-border-color: var(--rule);
+        --jp-mirror-editor-variable-color: var(--ink); --jp-mirror-editor-punctuation-color: var(--ink);
+        --jp-mirror-editor-keyword-color: #d3b5ff; --jp-mirror-editor-operator-color: #eab2db;
+        --jp-mirror-editor-number-color: var(--accent); --jp-mirror-editor-string-color: #ffc296;
+        --jp-mirror-editor-comment-color: var(--quiet); --jp-mirror-editor-builtin-color: #a1d8fa;
+    }
+    [data-theme="dark"] .io2 :is(.contents a > span, .lectures .number) { color: var(--quiet); }
+    [data-theme="dark"] .io2 .contents a[aria-current] > span, [data-theme="dark"] .io2 .question { color: var(--accent); }
+    [data-theme="dark"] .io2 article :is(code, pre, .code-source) { color: var(--ink); }
+    [data-theme="dark"] .code-source :is(.k,.kn,.kd,.kc,.ow,.kr) { color: #d3b5ff; }
+    [data-theme="dark"] .code-source :is(.s,.s1,.s2,.sa,.sd,.se,.si,.sr) { color: #ffc296; }
+    [data-theme="dark"] .code-source :is(.nf,.nb,.nc,.nd) { color: #a1d8fa; }
+    [data-theme="dark"] .code-source :is(.mi,.mf,.m,.mh,.il) { color: var(--accent); }
+    [data-theme="dark"] .code-source :is(.c,.c1,.cm) { color: var(--quiet); }
+    [data-theme="dark"] .code-source .o { color: #eab2db; }
+    [data-theme="dark"] .io2 .result-table :is(table, tbody, th, td) { color: var(--ink); }
+    [data-theme="dark"] .io2 .result-table thead th { color: var(--accent); }
+    [data-theme="dark"] .io2 .result-table tbody tr:hover { background: #2a403b; }
+    [data-theme="dark"] .io2 .jp-RenderedImage img { border-radius: 4px; }
+}

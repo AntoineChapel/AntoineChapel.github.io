@@ -1,4 +1,4 @@
-"""Run the experimental BLP comparison and checkpoint each completed seed.
+"""Run the cost uncertainty experiment and checkpoint each completed seed.
 
 From the repository root with notebooks/requirements.txt installed:
     python notebooks/run_ep5b.py
@@ -10,11 +10,15 @@ import json
 import os
 from pathlib import Path
 
+for variable in ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS'):
+    os.environ[variable] = '1'
+
 import nbformat
+from importlib.metadata import version
 
 HERE = Path(__file__).resolve().parent
 NOTEBOOK = HERE / 'IO_Ep5b_MLInstruments.ipynb'
-RESULT = HERE / 'data' / 'ep5b_comparison.csv'
+RESULT = HERE / 'data' / 'price_risk.csv'
 CHECKPOINT = HERE / 'data' / '.ep5b_checkpoints'
 
 
@@ -26,7 +30,8 @@ def load_model():
     namespace = {}
     for source in sources:
         exec(compile(source, str(NOTEBOOK), 'exec'), namespace)
-    digest = hashlib.sha256('\n'.join(sources).encode()).hexdigest()
+    versions = [version(name) for name in ['numpy', 'pandas', 'scipy']]
+    digest = hashlib.sha256('\n'.join(sources + versions).encode() + Path(__file__).read_bytes()).hexdigest()
     return namespace, digest
 
 
@@ -38,6 +43,7 @@ def main():
     args = parser.parse_args()
     model, digest = load_model()
     seeds, methods = list(model['SEEDS']), model['METHODS']
+    expected = [(n, risk, m) for n in model['SIZES'] for risk in (True, False) for m in methods]
     count = args.count if args.count is not None else len(seeds) - args.start
     if not 0 <= args.start < len(seeds) or not 1 <= count <= len(seeds) - args.start:
         parser.error('--start and --count must select a nonempty slice of the seed list')
@@ -58,19 +64,20 @@ def main():
             tmp = file.with_suffix(f'.{os.getpid()}.tmp')
             tmp.write_text(json.dumps(record, allow_nan=False) + '\n')
             tmp.replace(file)
-            print(f'{seed}: ' + ', '.join(f"{r['method']}: {r['status']}" for r in estimates), flush=True)
+            if seed % 20 == 0:
+                print(f'Completed seed {seed}', flush=True)
         assert record['digest'] == digest
         estimates = record['rows']
-        assert [r['method'] for r in estimates] == methods
+        assert [(r['markets'], r['seasonal'], r['method']) for r in estimates] == expected
         assert all(r['seed'] == seed for r in estimates)
         rows.extend(estimates)
-    if len(rows) == len(seeds) * len(methods):
+    if len(rows) == len(seeds) * len(expected):
         tmp = RESULT.with_suffix(f'.{os.getpid()}.tmp')
-        model['pd'].DataFrame(rows).to_csv(tmp, index=False)
+        model['pd'].DataFrame(rows).to_csv(tmp, index=False, lineterminator='\n')
         tmp.replace(RESULT)
         print(f'Wrote {len(rows)} rows to {RESULT}', flush=True)
     else:
-        print(f'Saved {len(rows) // len(methods)} of {len(seeds)} seeds; final CSV not changed', flush=True)
+        print(f'Saved {len(rows) // len(expected)} of {len(seeds)} seeds; final CSV not changed', flush=True)
 
 
 if __name__ == '__main__':

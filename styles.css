@@ -188,6 +188,11 @@ p {
     color: #ffffff;
 }
 
+.button.primary.lectures {
+    --accent: #115f64;
+    --accent-dark: #0c4549;
+}
+
 .button.primary:hover {
     border-color: var(--accent-dark);
     background: var(--accent-dark);
